@@ -601,6 +601,19 @@ fn tags_and_watchtower_at_every_level() {
     assert!(ok && out.contains("\"weak\"") && out.contains(&r2.to_string()) && !out.contains(SENTINEL) && !out.contains("hunter2"), "{out}");
     let (ok, out) = cli(&url, &key, &["watchtower", "--vault", "Imported"]);
     assert!(ok && out.contains("Weak") && out.contains("no 2FA code saved") && !out.contains("Probe"), "{out}");
+    // Nor what the people dismissed, nor Merge's question a card's last digits: that's what's in it.
+    let (ok, out) = cli(&url, &key, &["watchtower", "--dismissed"]);
+    assert!(!ok && out.contains("only people dismiss"), "{out}");
+    let card = || {
+        let mut it = plaintext_client::plaintext_core::item::template("card");
+        it.title = "Visa".into();
+        it.sections[0].fields.iter_mut().find(|f| f.label == "Number").unwrap().value = "4111111111114242".into();
+        it
+    };
+    let (c1, c2) = (put(&mut alice, &imported, card()), put(&mut alice, &imported, card()));
+    assert!(alice.vaults[&imported].get(&c1).unwrap().subtitle().contains("4242"));
+    let (ok, out) = cli(&url, &key, &["merge", &c1.to_string(), &c2.to_string()]);
+    assert!(!ok && out.contains("Merge into Visa") && !out.contains("4242"), "{out}");
     let (ok, out) = cli(&url, &key, &["tag", "ls"]);
     assert!(ok && out.contains("Personal") && out.contains("Starter Kit") && !out.contains("CSV Import"), "{out}");
     let (ok, out) = cli(&url, &key, &["tag", "rename", "Starter Kit", "Kit", "--vault", "Docs"]);

@@ -13258,6 +13258,137 @@
         }
       }
     },
+    "Breached sites": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مواقع تعرّضت لتسريب"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Websites mit Datenleck"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sitios con filtraciones"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sites compromis"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "लीक हुई साइटें"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Situs yang bocor"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Siti violati"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "情報漏洩のあったサイト"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "유출된 사이트"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sites met een datalek"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Strony z wyciekiem danych"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sites com vazamento"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sites com fugas de dados"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сайты с утечками"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Webbplatser med dataläckor"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เว็บไซต์ที่ข้อมูลรั่วไหล"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Veri sızıntısı yaşayan siteler"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сайти з витоками"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trang web bị rò rỉ"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "发生过数据泄露的网站"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "發生過資料外洩的網站"
+          }
+        }
+      }
+    },
     "Browsers and the CLI": {
       "extractionState": "manual",
       "localizations": {
@@ -15485,6 +15616,137 @@
         }
       }
     },
+    "Changed {date}": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تغيّر في {date}"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geändert: {date}"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cambiado: {date}"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modifié : {date}"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "बदला गया: {date}"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diubah {date}"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modificato: {date}"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "変更日：{date}"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "변경: {date}"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gewijzigd: {date}"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zmieniono: {date}"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alterado: {date}"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alterado: {date}"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Изменено: {date}"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ändrad {date}"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เปลี่ยนเมื่อ {date}"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Değiştirilme: {date}"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Змінено: {date}"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã thay đổi {date}"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "更改于 {date}"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "變更於 {date}"
+          }
+        }
+      }
+    },
     "Changes and merges items, deletes none (merged copies go to Archive)": {
       "extractionState": "manual",
       "localizations": {
@@ -16140,133 +16402,133 @@
         }
       }
     },
-    "Check for breached passwords": {
+    "Check for breached passwords and sites": {
       "extractionState": "manual",
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "البحث عن كلمات المرور المسرّبة"
+            "value": "البحث عن كلمات المرور والمواقع المسرّبة"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nach kompromittierten Passwörtern suchen"
+            "value": "Nach kompromittierten Passwörtern und Websites suchen"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Buscar contraseñas filtradas"
+            "value": "Buscar contraseñas y sitios filtrados"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rechercher les mots de passe compromis"
+            "value": "Rechercher les mots de passe et sites compromis"
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "लीक हुए पासवर्ड की जांच करें"
+            "value": "लीक हुए पासवर्ड और साइटों की जांच करें"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Periksa kata sandi bocor"
+            "value": "Periksa kata sandi dan situs yang bocor"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cerca password compromesse"
+            "value": "Cerca password e siti compromessi"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "漏洩したパスワードをチェック"
+            "value": "漏洩したパスワードとサイトをチェック"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "유출된 비밀번호 확인"
+            "value": "유출된 비밀번호와 사이트 확인"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Controleren op gelekte wachtwoorden"
+            "value": "Controleren op gelekte wachtwoorden en sites"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sprawdzaj hasła z wycieków"
+            "value": "Sprawdzaj hasła i strony z wycieków"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Procurar senhas vazadas"
+            "value": "Procurar senhas e sites vazados"
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "Procurar palavras-passe comprometidas"
+            "value": "Procurar palavras-passe e sites comprometidos"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Искать скомпрометированные пароли"
+            "value": "Искать скомпрометированные пароли и сайты"
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sök efter läckta lösenord"
+            "value": "Sök efter läckta lösenord och webbplatser"
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "ตรวจหารหัสผ่านที่รั่วไหล"
+            "value": "ตรวจหารหัสผ่านและเว็บไซต์ที่รั่วไหล"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sızdırılmış parolaları kontrol et"
+            "value": "Sızdırılmış parolaları ve siteleri kontrol et"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Перевіряти скомпрометовані паролі"
+            "value": "Перевіряти скомпрометовані паролі й сайти"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kiểm tra mật khẩu bị lộ"
+            "value": "Kiểm tra mật khẩu và trang web bị lộ"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "检查已泄露的密码"
+            "value": "检查已泄露的密码和网站"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "檢查已外洩的密碼"
+            "value": "檢查已外洩的密碼和網站"
           }
         }
       }
@@ -31964,6 +32226,268 @@
         }
       }
     },
+    "Dismiss this for this item, on every device": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تجاهل هذا لهذا العنصر، على كل الأجهزة"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das für diesen Eintrag verwerfen, auf allen Geräten"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Descartar esto para este elemento, en todos los dispositivos"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ignorer ceci pour cet élément, sur tous les appareils"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "हर डिवाइस पर, इस आइटम के लिए इसे खारिज करें"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tutup ini untuk item ini, di semua perangkat"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ignora per questo elemento, su tutti i dispositivi"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "すべてのデバイスで、このアイテムのこの項目を非表示にする"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "모든 기기에서 이 항목의 이 알림 닫기"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dit negeren voor dit item, op elk apparaat"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odrzuć to dla tego elementu na wszystkich urządzeniach"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dispensar isto para este item, em todos os dispositivos"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ignorar isto para este item, em todos os dispositivos"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Скрыть это для этой записи на всех устройствах"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avfärda detta för det här objektet, på alla enheter"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ปิดสิ่งนี้สำหรับรายการนี้ในทุกอุปกรณ์"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu öğe için bunu tüm cihazlarda kapat"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Відхилити це для цього запису на всіх пристроях"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bỏ qua điều này cho mục này, trên mọi thiết bị"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在所有设备上为此项目忽略此提示"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在所有裝置上為這個項目忽略此提示"
+          }
+        }
+      }
+    },
+    "Dismiss this for {title}": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تجاهل هذا لـ {title}"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das für {title} verwerfen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Descartar esto para {title}"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ignorer ceci pour {title}"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{title} के लिए इसे खारिज करें"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tutup ini untuk {title}"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ignora per {title}"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{title}のこの項目を非表示にする"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{title}에서 이 알림 닫기"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dit negeren voor {title}"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odrzuć to dla „{title}”"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dispensar isto para {title}"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ignorar isto para {title}"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Скрыть это для «{title}»"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avfärda detta för {title}"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ปิดสิ่งนี้สำหรับ {title}"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{title} için bunu kapat"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Відхилити це для «{title}»"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bỏ qua điều này cho {title}"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "为“{title}”忽略此提示"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "為「{title}」忽略此提示"
+          }
+        }
+      }
+    },
     "Dismiss {title}": {
       "extractionState": "manual",
       "localizations": {
@@ -32222,6 +32746,137 @@
           "stringUnit": {
             "state": "translated",
             "value": "已忽略"
+          }
+        }
+      }
+    },
+    "Dismissed for {title}": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تم التجاهل لـ {title}"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Für {title} verworfen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Descartado para {title}"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ignoré pour {title}"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{title} के लिए खारिज किया गया"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ditutup untuk {title}"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ignorato per {title}"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{title}で非表示にしました"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{title}에서 닫았어요"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Genegeerd voor {title}"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odrzucono dla „{title}”"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dispensado para {title}"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ignorado para {title}"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Скрыто для «{title}»"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avfärdat för {title}"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ปิดสำหรับ {title} แล้ว"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{title} için kapatıldı"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Відхилено для «{title}»"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã bỏ qua cho {title}"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已为“{title}”忽略"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已為「{title}」忽略"
           }
         }
       }
@@ -34213,6 +34868,137 @@
           "stringUnit": {
             "state": "translated",
             "value": "捨棄後會重新從伺服器下載這個保險庫。請先把想保留的內容複製出來。"
+          }
+        }
+      }
+    },
+    "Duplicates": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "العناصر المكررة"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Duplikate"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Duplicados"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Doublons"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "डुप्लिकेट"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Duplikat"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Duplicati"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重複"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "중복 항목"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dubbele items"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Duplikaty"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Duplicados"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Duplicados"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Дубликаты"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dubbletter"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "รายการซ้ำ"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yinelenenler"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Дублікати"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mục trùng lặp"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重复项目"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重複項目"
           }
         }
       }
@@ -36313,6 +37099,268 @@
         }
       }
     },
+    "Expired or expiring soon": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "منتهية أو تنتهي قريبًا"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abgelaufen oder läuft bald ab"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Caducados o a punto de caducar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Expirés ou bientôt expirés"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "समाप्त या जल्द समाप्त होने वाले"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kedaluwarsa atau segera kedaluwarsa"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scaduti o in scadenza"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "期限切れ・まもなく期限切れ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "만료되었거나 곧 만료됨"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verlopen of bijna verlopen"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wygasłe lub wkrótce wygasające"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Expirados ou prestes a expirar"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Expirados ou prestes a expirar"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Истекшие или скоро истекающие"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Har gått ut eller går snart ut"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "หมดอายุหรือใกล้หมดอายุ"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Süresi dolmuş veya yakında dolacak"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Прострочені або скоро закінчуються"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã hết hạn hoặc sắp hết hạn"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已到期或即将到期"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已到期或即將到期"
+          }
+        }
+      }
+    },
+    "Expired {date}": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "انتهى في {date}"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abgelaufen: {date}"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Caducó: {date}"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Expiré : {date}"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "समाप्त: {date}"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kedaluwarsa sejak {date}"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scaduto: {date}"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "期限切れ：{date}"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "만료됨: {date}"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verlopen: {date}"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wygasło: {date}"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Expirou: {date}"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Expirou: {date}"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Истек: {date}"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gick ut {date}"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "หมดอายุแล้วเมื่อ {date}"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Süresi doldu: {date}"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Закінчився: {date}"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã hết hạn {date}"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已于 {date} 到期"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已於 {date} 到期"
+          }
+        }
+      }
+    },
     "Expires": {
       "extractionState": "manual",
       "localizations": {
@@ -36450,7 +37498,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تنتهي صلاحيته في {date}"
+            "value": "ينتهي في {date}"
           }
         },
         "de": {
@@ -36474,13 +37522,13 @@
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "समय-सीमा: {date}"
+            "value": "समाप्ति: {date}"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kedaluwarsa {date}"
+            "value": "Kedaluwarsa pada {date}"
           }
         },
         "it": {
@@ -36534,7 +37582,7 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Går ut: {date}"
+            "value": "Går ut {date}"
           }
         },
         "th": {
@@ -36552,25 +37600,156 @@
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Діє до: {date}"
+            "value": "Закінчується: {date}"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hết hạn: {date}"
+            "value": "Hết hạn {date}"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "到期时间：{date}"
+            "value": "{date} 到期"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "到期時間：{date}"
+            "value": "{date} 到期"
+          }
+        }
+      }
+    },
+    "Expiring": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تنتهي قريبًا"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Läuft ab"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Por caducar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Expiration proche"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "जल्द समाप्त"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Segera kedaluwarsa"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In scadenza"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "期限間近"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "만료 예정"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verloopt"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wygasające"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Expirando"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A expirar"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Истекает срок"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Går ut"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ใกล้หมดอายุ"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Süresi doluyor"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Закінчується строк"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sắp hết hạn"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "即将到期"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "即將到期"
           }
         }
       }
@@ -49963,6 +51142,137 @@
         }
       }
     },
+    "It also downloads Have I Been Pwned’s list of breached sites and compares it with your items here, so nobody learns which sites you use.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ينزّل أيضًا قائمة Have I Been Pwned للمواقع التي تعرّضت لتسريب ويقارنها بعناصرك هنا، فلا يعرف أحد المواقع التي تستخدمها."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Außerdem lädt Plaintext die Liste der Websites mit Datenlecks von Have I Been Pwned herunter und vergleicht sie hier mit deinen Einträgen. So erfährt niemand, welche Websites du nutzt."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "También descarga la lista de sitios con filtraciones de Have I Been Pwned y la compara aquí con tus elementos, así que nadie se entera de qué sitios usas."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext télécharge aussi la liste des sites compromis de Have I Been Pwned et la compare ici avec vos éléments, si bien que personne n’apprend quels sites vous utilisez."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यह Have I Been Pwned की लीक हुई साइटों की सूची भी डाउनलोड करता है और यहीं आपके आइटम से उसका मिलान करता है, ताकि किसी को पता न चले कि आप कौन-सी साइटें इस्तेमाल करते हैं।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext juga mengunduh daftar situs yang bocor dari Have I Been Pwned dan membandingkannya dengan item Anda di sini, sehingga tidak ada yang tahu situs mana yang Anda pakai."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scarica anche l’elenco dei siti violati di Have I Been Pwned e lo confronta qui con i tuoi elementi, così nessuno viene a sapere quali siti usi."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Have I Been Pwnedの情報漏洩サイトの一覧もダウンロードし、ここでアイテムと照合します。そのため、どのサイトを使っているかは誰にも知られません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Have I Been Pwned의 유출된 사이트 목록도 다운로드해서 여기에서 내 항목과 비교해요. 그래서 어떤 사이트를 사용하는지 아무도 알 수 없어요."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext downloadt ook de lijst met gelekte sites van Have I Been Pwned en vergelijkt die hier met je items, zodat niemand te weten komt welke sites je gebruikt."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext pobiera też z Have I Been Pwned listę stron, z których wyciekły dane, i porównuje ją tutaj z Twoimi elementami, więc nikt nie dowiaduje się, z jakich stron korzystasz."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Plaintext também baixa a lista de sites com vazamento do Have I Been Pwned e a compara com seus itens aqui, então ninguém fica sabendo quais sites você usa."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Plaintext também transfere a lista de sites com fugas de dados do Have I Been Pwned e compara-a aqui com os seus itens, pelo que ninguém fica a saber que sites utiliza."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext также загружает из Have I Been Pwned список сайтов с утечками и сравнивает его с вашими записями здесь, поэтому никто не узнает, какими сайтами вы пользуетесь."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext laddar också ner Have I Been Pwneds lista över webbplatser med dataläckor och jämför den med dina objekt här, så att ingen får veta vilka webbplatser du använder."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext ยังดาวน์โหลดรายชื่อเว็บไซต์ที่ข้อมูลรั่วไหลจาก Have I Been Pwned มาเทียบกับรายการของคุณที่นี่ จึงไม่มีใครรู้ว่าคุณใช้เว็บไซต์ใด"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext ayrıca Have I Been Pwned’ın veri sızıntısı yaşayan siteler listesini indirir ve burada öğelerinizle karşılaştırır, böylece hangi siteleri kullandığınızı kimse öğrenmez."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext також завантажує з Have I Been Pwned список сайтів із витоками й порівнює його з вашими записами тут, тож ніхто не дізнається, якими сайтами ви користуєтеся."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext cũng tải danh sách trang web bị rò rỉ của Have I Been Pwned về rồi so sánh với các mục của bạn ngay tại đây, nên không ai biết bạn dùng những trang web nào."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "它还会下载 Have I Been Pwned 的数据泄露网站列表，并在此处与你的项目比对，因此没有人会知道你使用哪些网站。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "它也會下載 Have I Been Pwned 的資料外洩網站清單，並在這裡與你的項目比對，因此沒有人會知道你使用哪些網站。"
+          }
+        }
+      }
+    },
     "It asked from {ip}.": {
       "extractionState": "manual",
       "localizations": {
@@ -50483,6 +51793,137 @@
           "stringUnit": {
             "state": "translated",
             "value": "它佔用的是你的儲存空間：如果其他人都沒有足夠空間，它會對所有人刪除。"
+          }
+        }
+      }
+    },
+    "It gets everything the others have that it doesn’t. The others go to Recently Deleted.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يأخذ كل ما في العناصر الأخرى وليس فيه. وتنتقل العناصر الأخرى إلى المحذوفة مؤخرًا."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Er bekommt alles, was die anderen haben und er nicht. Die anderen kommen zu „Zuletzt gelöscht“."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recibe todo lo que los demás tienen y a él le falta. Los demás van a Eliminados recientemente."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il reçoit tout ce que les autres ont et qu’il n’a pas. Les autres vont dans Suppressions récentes."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "इसे दूसरों की वह हर चीज़ मिल जाती है जो इसमें नहीं है। बाकी आइटम “हाल ही में मिटाए गए” में चले जाते हैं।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Item ini mendapat semua yang dimiliki item lain tetapi belum ada padanya. Item lain masuk ke Baru Dihapus."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Riceve tutto ciò che gli altri hanno e che a lui manca. Gli altri vanno in Eliminati di recente."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ほかのアイテムにあってこのアイテムにないものは、すべて引き継がれます。ほかのアイテムは「最近削除した項目」に移動します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다른 항목에는 있고 이 항목에는 없는 내용을 모두 가져와요. 다른 항목은 “최근 삭제된 항목”으로 이동해요."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Het krijgt alles wat de andere wel hebben en dit item niet. De andere gaan naar Recent verwijderd."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otrzyma wszystko, co mają pozostałe, a czego sam nie ma. Pozostałe trafią do Ostatnio usuniętych."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ele recebe tudo o que os outros têm e ele não. Os outros vão para Apagados recentemente."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recebe tudo o que os outros têm e que lhe falta. Os outros vão para Apagados recentemente."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "В нее попадет все, что есть в остальных и чего нет в ней. Остальные записи переместятся в «Недавно удаленные»."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Det får allt som de andra har och som det självt saknar. De andra hamnar i Nyligen raderade."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "รายการนี้จะได้รับทุกอย่างที่รายการอื่นมีแต่รายการนี้ไม่มี ส่วนรายการอื่นจะย้ายไปที่ “ที่ลบล่าสุด”"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diğerlerinde olup kendisinde olmayan her şeyi alır. Diğerleri Son Silinenler’e gider."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Він отримає все, що є в інших і чого немає в ньому. Інші записи перейдуть у «Нещодавно видалені»."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mục này nhận mọi thứ mà các mục kia có nhưng nó chưa có. Các mục kia chuyển vào Đã xóa gần đây."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "它会获得其他项目有而它没有的所有内容。其他项目会移至“最近删除”。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "它會取得其他項目有而它沒有的所有內容。其他項目會移到「最近刪除」。"
           }
         }
       }
@@ -63246,6 +64687,949 @@
         }
       }
     },
+    "Merge": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "دمج"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zusammenführen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Combinar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fusionner"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "मर्ज करें"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gabungkan"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unisci"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "統合"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "병합"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Samenvoegen"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scal"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mesclar"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Combinar"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Объединить"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slå ihop"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "รวม"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Birleştir"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Об’єднати"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gộp"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "合并"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "合併"
+          }
+        }
+      }
+    },
+    "Merge the copies of {title}": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "دمج نسخ {title}"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kopien von {title} zusammenführen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Combinar las copias de {title}"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fusionner les copies de {title}"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{title} की कॉपियां मर्ज करें"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gabungkan salinan {title}"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unisci le copie di {title}"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{title}のコピーを統合"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{title} 사본 병합"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kopieën van {title} samenvoegen"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scal kopie elementu „{title}”"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mesclar as cópias de {title}"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Combinar as cópias de {title}"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Объединить копии «{title}»"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slå ihop kopiorna av {title}"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "รวมสำเนาของ {title}"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{title} kopyalarını birleştir"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Об’єднати копії «{title}»"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gộp các bản sao của {title}"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "合并“{title}”的副本"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "合併「{title}」的副本"
+          }
+        }
+      }
+    },
+    "Merge {n} items into one?": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "variations": {
+            "plural": {
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "دمج %lld عناصر في عنصر واحد؟"
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "دمج %lld عنصرًا في عنصر واحد؟"
+                }
+              },
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "دمج عنصر واحد؟"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "دمج %lld عنصر في عنصر واحد؟"
+                }
+              },
+              "two": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "دمج عنصرين في عنصر واحد؟"
+                }
+              },
+              "zero": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "دمج %lld عنصر في عنصر واحد؟"
+                }
+              }
+            }
+          }
+        },
+        "de": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld Eintrag zusammenführen?"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld Einträge zu einem zusammenführen?"
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Merge %lld item into one?"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Merge %lld items into one?"
+                }
+              }
+            }
+          }
+        },
+        "es": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "¿Combinar %lld elemento?"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "¿Combinar %lld elementos en uno?"
+                }
+              }
+            }
+          }
+        },
+        "fr": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Fusionner %lld élément ?"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Fusionner %lld éléments en un seul ?"
+                }
+              }
+            }
+          }
+        },
+        "hi": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld आइटम को मर्ज करें?"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld आइटम को मर्ज करके एक बनाएं?"
+                }
+              }
+            }
+          }
+        },
+        "id": {
+          "variations": {
+            "plural": {
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Gabungkan %lld item menjadi satu?"
+                }
+              }
+            }
+          }
+        },
+        "it": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Unire %lld elemento?"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Unire %lld elementi in uno solo?"
+                }
+              }
+            }
+          }
+        },
+        "ja": {
+          "variations": {
+            "plural": {
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld件のアイテムを1つに統合しますか？"
+                }
+              }
+            }
+          }
+        },
+        "ko": {
+          "variations": {
+            "plural": {
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "항목 %lld개를 하나로 병합할까요?"
+                }
+              }
+            }
+          }
+        },
+        "nl": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld item samenvoegen?"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld items samenvoegen tot één?"
+                }
+              }
+            }
+          }
+        },
+        "pl": {
+          "variations": {
+            "plural": {
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Scalić %lld elementy w jeden?"
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Scalić %lld elementów w jeden?"
+                }
+              },
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Scalić %lld element?"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Scalić %lld elementu w jeden?"
+                }
+              }
+            }
+          }
+        },
+        "pt-BR": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Mesclar %lld item?"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Mesclar %lld itens em um só?"
+                }
+              }
+            }
+          }
+        },
+        "pt-PT": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Combinar %lld item?"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Combinar %lld itens num só?"
+                }
+              }
+            }
+          }
+        },
+        "ru": {
+          "variations": {
+            "plural": {
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Объединить %lld записи в одну?"
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Объединить %lld записей в одну?"
+                }
+              },
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Объединить %lld запись?"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Объединить %lld записи в одну?"
+                }
+              }
+            }
+          }
+        },
+        "sv": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Slå ihop %lld objekt?"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Slå ihop %lld objekt till ett?"
+                }
+              }
+            }
+          }
+        },
+        "th": {
+          "variations": {
+            "plural": {
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "รวม %lld รายการเป็นรายการเดียวไหม"
+                }
+              }
+            }
+          }
+        },
+        "tr": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld öğe birleştirilsin mi?"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld öğe tek öğede birleştirilsin mi?"
+                }
+              }
+            }
+          }
+        },
+        "uk": {
+          "variations": {
+            "plural": {
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Об’єднати %lld записи в один?"
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Об’єднати %lld записів в один?"
+                }
+              },
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Об’єднати %lld запис?"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Об’єднати %lld запису в один?"
+                }
+              }
+            }
+          }
+        },
+        "vi": {
+          "variations": {
+            "plural": {
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Gộp %lld mục thành một?"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hans": {
+          "variations": {
+            "plural": {
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "将 %lld 个项目合并为一个？"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hant": {
+          "variations": {
+            "plural": {
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "要將 %lld 個項目合併為一個嗎？"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Merged into {title}": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تم الدمج في {title}"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In {title} zusammengeführt"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Combinado en {title}"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fusionné dans {title}"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{title} में मर्ज किया गया"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Digabungkan ke {title}"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unito a {title}"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{title}に統合しました"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{title}에 병합했어요"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Samengevoegd in {title}"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scalono z „{title}”"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mesclado em {title}"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Combinado em {title}"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Объединено в «{title}»"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sammanslaget i {title}"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "รวมเข้ากับ {title} แล้ว"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{title} içinde birleştirildi"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Об’єднано в «{title}»"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã gộp vào {title}"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已合并到“{title}”"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已合併到「{title}」"
+          }
+        }
+      }
+    },
+    "Merge…": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "دمج…"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zusammenführen…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Combinar…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fusionner…"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "मर्ज करें…"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gabungkan…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unisci…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "統合…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "병합…"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Samenvoegen…"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scal…"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mesclar…"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Combinar…"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Объединить…"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slå ihop…"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "รวม…"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Birleştir…"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Об’єднати…"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gộp…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "合并…"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "合併…"
+          }
+        }
+      }
+    },
     "Month and year": {
       "extractionState": "manual",
       "localizations": {
@@ -69870,6 +72254,137 @@
           "stringUnit": {
             "state": "translated",
             "value": "還沒有一次性驗證碼。"
+          }
+        }
+      }
+    },
+    "No passkey": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بلا مفتاح مرور"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ohne Passkey"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin llave de acceso"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sans clé d’accès"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "पासकी नहीं"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tanpa kunci sandi"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Senza passkey"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "パスキーなし"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "패스키 없음"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geen toegangssleutel"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bez klucza dostępu"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sem chave de acesso"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sem chave de acesso"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Без ключа доступа"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ingen lösennyckel"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ไม่มีพาสคีย์"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geçiş anahtarı yok"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Без ключа доступу"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chưa có khóa truy cập"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无通行密钥"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無密碼金鑰"
           }
         }
       }
@@ -79040,6 +81555,137 @@
           "stringUnit": {
             "state": "translated",
             "value": "配對於 {date}"
+          }
+        }
+      }
+    },
+    "Passkey available": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مفتاح المرور متاح"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Passkey verfügbar"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Llave de acceso disponible"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clé d’accès disponible"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "पासकी उपलब्ध है"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kunci sandi tersedia"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Passkey disponibile"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "パスキーに対応"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "패스키 사용 가능"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toegangssleutel mogelijk"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dostępny klucz dostępu"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chave de acesso disponível"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chave de acesso disponível"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Доступен ключ доступа"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lösennyckel finns"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "รองรับพาสคีย์"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geçiş anahtarı kullanılabilir"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Доступний ключ доступу"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Có hỗ trợ khóa truy cập"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "可使用通行密钥"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "可使用密碼金鑰"
           }
         }
       }
@@ -111007,6 +113653,137 @@
         }
       }
     },
+    "Show this for {title} again": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إظهار هذا لـ {title} مجددًا"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das für {title} wieder anzeigen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volver a mostrar esto para {title}"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afficher de nouveau ceci pour {title}"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{title} के लिए इसे फिर से दिखाएं"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tampilkan lagi ini untuk {title}"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostra di nuovo per {title}"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{title}のこの項目を再表示する"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{title}에서 이 알림 다시 표시"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dit weer tonen voor {title}"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pokaż to ponownie dla „{title}”"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostrar isto de novo para {title}"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostrar isto novamente para {title}"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Снова показывать это для «{title}»"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Visa detta för {title} igen"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "แสดงสิ่งนี้สำหรับ {title} อีกครั้ง"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{title} için bunu yeniden göster"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Знову показувати це для «{title}»"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hiện lại điều này cho {title}"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "再次为“{title}”显示此提示"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "再次為「{title}」顯示此提示"
+          }
+        }
+      }
+    },
     "Show {label} in large type": {
       "extractionState": "manual",
       "localizations": {
@@ -127695,6 +130472,137 @@
         }
       }
     },
+    "The lists of breached sites and of sites that take passkeys come from Have I Been Pwned and 2factorauth (CC BY 4.0).": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قائمة المواقع التي تعرّضت لتسريب وقائمة المواقع التي تقبل مفاتيح المرور من Have I Been Pwned و2factorauth (CC BY 4.0)."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Listen der Websites mit Datenlecks und der Websites, die Passkeys annehmen, stammen von Have I Been Pwned und 2factorauth (CC BY 4.0)."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las listas de sitios con filtraciones y de sitios que admiten llaves de acceso son de Have I Been Pwned y 2factorauth (CC BY 4.0)."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les listes des sites compromis et des sites qui acceptent les clés d’accès viennent de Have I Been Pwned et de 2factorauth (CC BY 4.0)."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "लीक हुई साइटों की सूची और पासकी स्वीकार करने वाली साइटों की सूची Have I Been Pwned और 2factorauth (CC BY 4.0) से आती हैं।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Daftar situs yang bocor dan daftar situs yang menerima kunci sandi berasal dari Have I Been Pwned dan 2factorauth (CC BY 4.0)."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gli elenchi dei siti violati e dei siti che accettano le passkey provengono da Have I Been Pwned e 2factorauth (CC BY 4.0)."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "情報漏洩のあったサイトの一覧とパスキーに対応したサイトの一覧は、Have I Been Pwnedと2factorauthによるものです（CC BY 4.0）。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "유출된 사이트 목록과 패스키를 지원하는 사이트 목록은 Have I Been Pwned와 2factorauth(CC BY 4.0)에서 가져와요."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De lijsten met gelekte sites en met sites die toegangssleutels accepteren, komen van Have I Been Pwned en 2factorauth (CC BY 4.0)."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Listy stron, z których wyciekły dane, i stron obsługujących klucze dostępu pochodzą z Have I Been Pwned i 2factorauth (CC BY 4.0)."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As listas de sites com vazamento e de sites que aceitam chaves de acesso vêm do Have I Been Pwned e do 2factorauth (CC BY 4.0)."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As listas de sites com fugas de dados e de sites que aceitam chaves de acesso provêm do Have I Been Pwned e do 2factorauth (CC BY 4.0)."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Списки сайтов с утечками и сайтов, поддерживающих ключи доступа, взяты из Have I Been Pwned и 2factorauth (CC BY 4.0)."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Listorna över webbplatser med dataläckor och webbplatser som tar emot lösennycklar kommer från Have I Been Pwned och 2factorauth (CC BY 4.0)."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "รายชื่อเว็บไซต์ที่ข้อมูลรั่วไหลและเว็บไซต์ที่รับพาสคีย์มาจาก Have I Been Pwned และ 2factorauth (CC BY 4.0)"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Veri sızıntısı yaşayan sitelerin ve geçiş anahtarı kabul eden sitelerin listeleri Have I Been Pwned ve 2factorauth’tan gelir (CC BY 4.0)."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Списки сайтів із витоками та сайтів, що підтримують ключі доступу, узято з Have I Been Pwned і 2factorauth (CC BY 4.0)."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Danh sách trang web bị rò rỉ và danh sách trang web chấp nhận khóa truy cập lấy từ Have I Been Pwned và 2factorauth (CC BY 4.0)."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "数据泄露网站列表和支持通行密钥的网站列表来自 Have I Been Pwned 和 2factorauth（CC BY 4.0）。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "資料外洩網站清單和支援密碼金鑰的網站清單來自 Have I Been Pwned 和 2factorauth（CC BY 4.0）。"
+          }
+        }
+      }
+    },
     "The numbers match": {
       "extractionState": "manual",
       "localizations": {
@@ -130442,6 +133350,137 @@
           "stringUnit": {
             "state": "translated",
             "value": "保險庫的名稱或說明已變更"
+          }
+        }
+      }
+    },
+    "Their passwords are different. The one you keep stays in use, and the others go to its password history.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كلمات المرور فيها مختلفة. تبقى كلمة مرور العنصر الذي تحتفظ به مستخدمة، وتنتقل الأخرى إلى سجل كلمات المرور فيه."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ihre Passwörter sind verschieden. Das Passwort des Eintrags, den du behältst, bleibt in Gebrauch. Die anderen kommen in seinen Passwortverlauf."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sus contraseñas son distintas. La del elemento que conservas sigue en uso y las demás van a su historial de contraseñas."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leurs mots de passe sont différents. Celui de l’élément que vous gardez reste utilisé, et les autres vont dans son historique des mots de passe."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "इनके पासवर्ड अलग-अलग हैं। जिसे आप रखते हैं उसका पासवर्ड इस्तेमाल में रहता है, और बाकी पासवर्ड उसके पासवर्ड इतिहास में चले जाते हैं।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kata sandinya berbeda. Kata sandi item yang Anda simpan tetap dipakai, dan yang lain masuk ke riwayat kata sandinya."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le password sono diverse. Quella dell’elemento che tieni resta in uso e le altre vanno nella sua cronologia password."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "パスワードが異なります。残すアイテムのパスワードはそのまま使われ、ほかのパスワードはそのアイテムのパスワードの履歴に入ります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "비밀번호가 서로 달라요. 남기는 항목의 비밀번호는 계속 사용되고, 나머지는 그 항목의 비밀번호 기록에 들어가요."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De wachtwoorden zijn verschillend. Het wachtwoord van het item dat je houdt, blijft in gebruik. De andere gaan naar de wachtwoordgeschiedenis van dat item."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ich hasła są różne. Hasło elementu, który zachowasz, pozostanie w użyciu, a pozostałe trafią do jego historii haseł."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As senhas são diferentes. A do item que você mantém continua em uso, e as outras vão para o histórico de senhas dele."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As palavras-passe são diferentes. A do item que mantiver continua em utilização e as outras vão para o respetivo histórico de palavras-passe."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пароли в них разные. Пароль записи, которую вы оставите, продолжит использоваться, а остальные попадут в ее историю паролей."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lösenorden är olika. Lösenordet i objektet du behåller fortsätter att användas, och de andra hamnar i dess lösenordshistorik."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "รหัสผ่านของรายการเหล่านี้ไม่เหมือนกัน รหัสผ่านของรายการที่เก็บไว้จะยังใช้งานต่อ ส่วนรหัสผ่านอื่นจะไปอยู่ในประวัติรหัสผ่านของรายการนั้น"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parolaları farklı. Tuttuğunuz öğenin parolası kullanımda kalır, diğerleri onun parola geçmişine gider."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Їхні паролі різні. Пароль запису, який ви залишите, використовуватиметься й далі, а решта потрапить до його історії паролів."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mật khẩu của chúng khác nhau. Mật khẩu của mục bạn giữ vẫn được dùng, còn các mật khẩu kia chuyển vào lịch sử mật khẩu của mục đó."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "它们的密码不同。你保留的项目的密码会继续使用，其他密码会进入该项目的密码历史。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "它們的密碼不同。你保留的項目的密碼會繼續使用，其他密碼會進入該項目的密碼記錄。"
           }
         }
       }
@@ -135293,6 +138332,268 @@
         }
       }
     },
+    "This expired on {date}. Update it, or archive it if you don’t need it any more.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "انتهت صلاحية هذا العنصر في {date}. حدّثه، أو انقله إلى الأرشيف إن لم تعد بحاجة إليه."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das ist am {date} abgelaufen. Aktualisiere den Eintrag oder archiviere ihn, wenn du ihn nicht mehr brauchst."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esto caducó el {date}. Actualízalo, o archívalo si ya no lo necesitas."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ceci a expiré le {date}. Mettez-le à jour, ou archivez-le si vous n’en avez plus besoin."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यह {date} को समाप्त हो गया। इसे अपडेट करें, या अगर अब इसकी ज़रूरत नहीं है तो आर्काइव करें।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ini kedaluwarsa pada {date}. Perbarui, atau arsipkan jika Anda tidak memerlukannya lagi."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "È scaduto il {date}. Aggiornalo, oppure archivialo se non ti serve più."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{date}に期限が切れました。更新するか、不要であればアーカイブしてください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{date}에 만료되었어요. 업데이트하거나, 더 이상 필요 없으면 아카이브하세요."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dit is verlopen op {date}. Werk het bij, of archiveer het als je het niet meer nodig hebt."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To wygasło {date}. Zaktualizuj ten element albo zarchiwizuj go, jeśli nie jest już potrzebny."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Isto expirou em {date}. Atualize, ou arquive se não precisar mais."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Isto expirou em {date}. Atualize-o ou, se já não precisar dele, arquive-o."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Срок действия истек: {date}. Обновите запись или отправьте ее в архив, если она больше не нужна."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Detta gick ut {date}. Uppdatera det, eller arkivera det om du inte behöver det längre."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "รายการนี้หมดอายุเมื่อ {date} อัปเดตรายการนี้ หรือเก็บถาวรหากไม่ต้องใช้แล้ว"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bunun süresi {date} tarihinde doldu. Güncelleyin veya artık gerekmiyorsa arşivleyin."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Строк дії закінчився: {date}. Оновіть запис або перемістіть його в архів, якщо він більше не потрібен."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mục này đã hết hạn vào {date}. Hãy cập nhật, hoặc lưu trữ nếu bạn không cần nữa."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此项目已于 {date} 到期。请更新它；如果不再需要，请将它归档。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這個項目已於 {date} 到期。請更新它；如果不再需要，請將它封存。"
+          }
+        }
+      }
+    },
+    "This expires on {date}.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تنتهي صلاحية هذا العنصر في {date}."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das läuft am {date} ab."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esto caduca el {date}."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ceci expire le {date}."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यह {date} को समाप्त होगा।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ini akan kedaluwarsa pada {date}."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scade il {date}."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{date}に期限が切れます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{date}에 만료돼요."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dit verloopt op {date}."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To wygasa {date}."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Isto expira em {date}."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Isto expira em {date}."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Срок действия истекает: {date}."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Detta går ut {date}."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "รายการนี้จะหมดอายุ {date}"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bunun süresi {date} tarihinde doluyor."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Строк дії закінчується: {date}."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mục này hết hạn vào {date}."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此项目将于 {date} 到期。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這個項目將於 {date} 到期。"
+          }
+        }
+      }
+    },
     "This has expired.": {
       "extractionState": "manual",
       "localizations": {
@@ -136730,6 +140031,425 @@
           "stringUnit": {
             "state": "translated",
             "value": "這把安全金鑰需要它的 PIN 碼。請輸入後點一下「使用我的安全金鑰」。"
+          }
+        }
+      }
+    },
+    "This looks like a copy of {n} other items in this vault. Watchtower can merge them.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "variations": {
+            "plural": {
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "يبدو هذا نسخة من %lld عناصر أخرى في هذه الخزنة. يمكن لـ Watchtower دمجها."
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "يبدو هذا نسخة من %lld عنصرًا آخر في هذه الخزنة. يمكن لـ Watchtower دمجها."
+                }
+              },
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "يبدو هذا نسخة من عنصر آخر في هذه الخزنة. يمكن لـ Watchtower دمجهما."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "يبدو هذا نسخة من %lld عنصر آخر في هذه الخزنة. يمكن لـ Watchtower دمجها."
+                }
+              },
+              "two": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "يبدو هذا نسخة من عنصرين آخرين في هذه الخزنة. يمكن لـ Watchtower دمجها."
+                }
+              },
+              "zero": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "يبدو هذا نسخة من %lld عنصر آخر في هذه الخزنة. يمكن لـ Watchtower دمجها."
+                }
+              }
+            }
+          }
+        },
+        "de": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Das sieht nach einer Kopie von %lld weiteren Eintrag in diesem Tresor aus. Watchtower kann sie zusammenführen."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Das sieht nach einer Kopie von %lld weiteren Einträgen in diesem Tresor aus. Watchtower kann sie zusammenführen."
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "This looks like a copy of %lld other item in this vault. Watchtower can merge them."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "This looks like a copy of %lld other items in this vault. Watchtower can merge them."
+                }
+              }
+            }
+          }
+        },
+        "es": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Esto parece una copia de %lld elemento más de esta bóveda. Watchtower puede combinarlos."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Esto parece una copia de %lld elementos más de esta bóveda. Watchtower puede combinarlos."
+                }
+              }
+            }
+          }
+        },
+        "fr": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Cet élément ressemble à une copie de %lld autre élément de ce coffre. Watchtower peut les fusionner."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Cet élément ressemble à une copie de %lld autres éléments de ce coffre. Watchtower peut les fusionner."
+                }
+              }
+            }
+          }
+        },
+        "hi": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "यह इस वॉल्ट के %lld दूसरे आइटम की कॉपी लगता है। Watchtower इन्हें मर्ज कर सकता है।"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "यह इस वॉल्ट के %lld दूसरे आइटम की कॉपी लगता है। Watchtower इन्हें मर्ज कर सकता है।"
+                }
+              }
+            }
+          }
+        },
+        "id": {
+          "variations": {
+            "plural": {
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Ini tampak seperti salinan dari %lld item lain di brankas ini. Watchtower dapat menggabungkannya."
+                }
+              }
+            }
+          }
+        },
+        "it": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Sembra una copia di %lld altro elemento di questa cassaforte. Watchtower può unirli."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Sembra una copia di altri %lld elementi di questa cassaforte. Watchtower può unirli."
+                }
+              }
+            }
+          }
+        },
+        "ja": {
+          "variations": {
+            "plural": {
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "この保管庫にあるほかの%lld件のアイテムのコピーのようです。Watchtowerで統合できます。"
+                }
+              }
+            }
+          }
+        },
+        "ko": {
+          "variations": {
+            "plural": {
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "이 보관함에 있는 다른 항목 %lld개의 사본으로 보여요. Watchtower에서 병합할 수 있어요."
+                }
+              }
+            }
+          }
+        },
+        "nl": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Dit lijkt een kopie van %lld ander item in deze kluis. Watchtower kan ze samenvoegen."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Dit lijkt een kopie van %lld andere items in deze kluis. Watchtower kan ze samenvoegen."
+                }
+              }
+            }
+          }
+        },
+        "pl": {
+          "variations": {
+            "plural": {
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "To wygląda na kopię %lld innych elementów w tym sejfie. Watchtower może je scalić."
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "To wygląda na kopię %lld innych elementów w tym sejfie. Watchtower może je scalić."
+                }
+              },
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "To wygląda na kopię %lld innego elementu w tym sejfie. Watchtower może je scalić."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "To wygląda na kopię %lld innego elementu w tym sejfie. Watchtower może je scalić."
+                }
+              }
+            }
+          }
+        },
+        "pt-BR": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Isto parece uma cópia de %lld outro item deste cofre. O Watchtower pode mesclá-los."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Isto parece uma cópia de %lld outros itens deste cofre. O Watchtower pode mesclá-los."
+                }
+              }
+            }
+          }
+        },
+        "pt-PT": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Isto parece uma cópia de %lld outro item deste cofre. O Watchtower pode combiná-los."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Isto parece uma cópia de %lld outros itens deste cofre. O Watchtower pode combiná-los."
+                }
+              }
+            }
+          }
+        },
+        "ru": {
+          "variations": {
+            "plural": {
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Похоже на копию еще %lld записей в этом сейфе. Watchtower может их объединить."
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Похоже на копию еще %lld записей в этом сейфе. Watchtower может их объединить."
+                }
+              },
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Похоже на копию еще %lld записи в этом сейфе. Watchtower может их объединить."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Похоже на копию еще %lld записи в этом сейфе. Watchtower может их объединить."
+                }
+              }
+            }
+          }
+        },
+        "sv": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Detta ser ut som en kopia av %lld annat objekt i det här valvet. Watchtower kan slå ihop dem."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Detta ser ut som en kopia av %lld andra objekt i det här valvet. Watchtower kan slå ihop dem."
+                }
+              }
+            }
+          }
+        },
+        "th": {
+          "variations": {
+            "plural": {
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "รายการนี้ดูเหมือนเป็นสำเนาของรายการอื่น %lld รายการในตู้นิรภัยนี้ Watchtower รวมให้ได้"
+                }
+              }
+            }
+          }
+        },
+        "tr": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Bu, bu kasadaki %lld başka öğenin kopyası gibi görünüyor. Watchtower bunları birleştirebilir."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Bu, bu kasadaki %lld başka öğenin kopyası gibi görünüyor. Watchtower bunları birleştirebilir."
+                }
+              }
+            }
+          }
+        },
+        "uk": {
+          "variations": {
+            "plural": {
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Схоже на копію ще %lld записів у цьому сейфі. Watchtower може їх об’єднати."
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Схоже на копію ще %lld записів у цьому сейфі. Watchtower може їх об’єднати."
+                }
+              },
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Схоже на копію ще %lld запису в цьому сейфі. Watchtower може їх об’єднати."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Схоже на копію ще %lld запису в цьому сейфі. Watchtower може їх об’єднати."
+                }
+              }
+            }
+          }
+        },
+        "vi": {
+          "variations": {
+            "plural": {
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Mục này có vẻ là bản sao của %lld mục khác trong kho này. Watchtower có thể gộp chúng."
+                }
+              }
+            }
+          }
+        },
+        "zh-Hans": {
+          "variations": {
+            "plural": {
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "此项目看起来是此保险库中其他 %lld 个项目的副本。Watchtower 可以合并它们。"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hant": {
+          "variations": {
+            "plural": {
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "這個項目看起來是這個保險庫中其他 %lld 個項目的副本。Watchtower 可以合併它們。"
+                }
+              }
+            }
           }
         }
       }
@@ -139009,6 +142729,137 @@
           "stringUnit": {
             "state": "translated",
             "value": "這個網站提供雙重驗證。請新增一次性驗證碼。"
+          }
+        }
+      }
+    },
+    "This site takes passkeys. You can make one in your account’s settings there.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يقبل هذا الموقع مفاتيح المرور. يمكنك إنشاء واحد من إعدادات حسابك فيه."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Website nimmt Passkeys an. Du kannst dort in den Einstellungen deines Kontos einen erstellen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este sitio admite llaves de acceso. Puedes crear una allí, en los ajustes de tu cuenta."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce site accepte les clés d’accès. Vous pouvez en créer une dans les réglages de votre compte sur ce site."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यह साइट पासकी स्वीकार करती है। आप वहां अपने खाते की सेटिंग में पासकी बना सकते हैं।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Situs ini menerima kunci sandi. Anda dapat membuatnya di pengaturan akun Anda di sana."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo sito accetta le passkey. Puoi crearne una nelle impostazioni del tuo account sul sito."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このサイトはパスキーに対応しています。サイトのアカウント設定で作成できます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 사이트는 패스키를 지원해요. 사이트의 계정 설정에서 만들 수 있어요."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deze site accepteert toegangssleutels. Je kunt er een maken in je accountinstellingen op die site."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ta strona obsługuje klucze dostępu. Możesz go utworzyć w ustawieniach swojego konta na tej stronie."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este site aceita chaves de acesso. Você pode criar uma nas configurações da sua conta no site."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este site aceita chaves de acesso. Pode criar uma nas definições da sua conta no site."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Этот сайт поддерживает ключи доступа. Создать ключ доступа можно в настройках аккаунта на сайте."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Den här webbplatsen tar emot lösennycklar. Du kan skapa en i inställningarna för ditt konto där."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เว็บไซต์นี้รับพาสคีย์ คุณสร้างได้ในการตั้งค่าบัญชีของคุณบนเว็บไซต์นั้น"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu site geçiş anahtarı kabul ediyor. Oradaki hesap ayarlarınızdan bir tane oluşturabilirsiniz."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Цей сайт підтримує ключі доступу. Створити ключ доступу можна в налаштуваннях вашого облікового запису на сайті."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trang web này chấp nhận khóa truy cập. Bạn có thể tạo một khóa trong phần cài đặt tài khoản của mình ở đó."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此网站支持通行密钥。你可以在该网站的账户设置中创建一个。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這個網站支援密碼金鑰。你可以在該網站的帳號設定中建立一個。"
           }
         }
       }
@@ -154523,6 +158374,137 @@
         }
       }
     },
+    "Which one do you want to keep?": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أيّها تريد الاحتفاظ به؟"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Welchen möchtest du behalten?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Cuál quieres conservar?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lequel voulez-vous garder ?"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आप किसे रखना चाहते हैं?"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mana yang ingin Anda simpan?"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quale vuoi tenere?"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "どれを残しますか？"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "어느 항목을 남길까요?"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Welke wil je houden?"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Który chcesz zachować?"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Qual você quer manter?"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Qual pretende manter?"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Какую запись оставить?"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vilket vill du behålla?"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ต้องการเก็บรายการใดไว้"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hangisini tutmak istiyorsunuz?"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Який запис залишити?"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bạn muốn giữ mục nào?"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你想保留哪一个？"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你想保留哪一個？"
+          }
+        }
+      }
+    },
     "Wi-Fi": {
       "extractionState": "manual",
       "localizations": {
@@ -169453,6 +173435,137 @@
           "stringUnit": {
             "state": "translated",
             "value": "標籤 {tags}"
+          }
+        }
+      }
+    },
+    "that can't be dismissed": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا يمكن تجاهل ذلك"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "das lässt sich nicht verwerfen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "eso no se puede descartar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "cela ne peut pas être ignoré"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "इसे खारिज नहीं किया जा सकता"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "itu tidak dapat ditutup"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "non si può ignorare"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "それは非表示にできません"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "닫을 수 없는 알림이에요"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "dat kan niet worden genegeerd"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tego nie można odrzucić"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "isso não pode ser dispensado"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "isso não pode ser ignorado"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "это нельзя скрыть"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "det går inte att avfärda"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ปิดสิ่งนี้ไม่ได้"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "bu kapatılamaz"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "це не можна відхилити"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "không thể bỏ qua điều đó"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法忽略该提示"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法忽略該提示"
           }
         }
       }
@@ -186820,6 +190933,137 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "{site} had a data breach on {date}, after this password was set. Change it.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعرّض {site} لتسريب بيانات في {date}، بعد تعيين كلمة المرور هذه. غيّرها."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{site} hatte am {date} ein Datenleck, nachdem dieses Passwort festgelegt wurde. Ändere es."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{site} sufrió una filtración de datos el {date}, después de que se estableciera esta contraseña. Cámbiala."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{site} a subi une fuite de données le {date}, après la définition de ce mot de passe. Changez-le."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{date} को, यह पासवर्ड सेट होने के बाद, {site} का डेटा लीक हुआ था। इसे बदलें।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{site} mengalami kebocoran data pada {date}, setelah kata sandi ini dibuat. Ubahlah."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{site} ha subito una violazione di dati il {date}, dopo l’impostazione di questa password. Cambiala."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{site}では、このパスワードが設定された後の{date}に情報漏洩がありました。変更してください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 비밀번호를 설정한 뒤인 {date}에 {site}에서 데이터 유출이 있었어요. 변경하세요."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{site} had op {date} een datalek, nadat dit wachtwoord was ingesteld. Wijzig het."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{site}: {date} doszło do wycieku danych, już po ustawieniu tego hasła. Zmień je."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{site} teve um vazamento de dados em {date}, depois que esta senha foi definida. Troque-a."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{site} teve uma fuga de dados em {date}, depois de esta palavra-passe ter sido definida. Altere-a."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{site}: {date} произошла утечка данных, уже после установки этого пароля. Смените его."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{site} hade en dataläcka {date}, efter att det här lösenordet angavs. Byt det."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{site} มีข้อมูลรั่วไหลเมื่อ {date} หลังจากตั้งรหัสผ่านนี้ เปลี่ยนรหัสผ่านนี้"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{site}, bu parola belirlendikten sonra {date} tarihinde veri sızıntısı yaşadı. Parolayı değiştirin."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{site}: {date} стався витік даних, уже після встановлення цього пароля. Змініть його."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{site} đã bị rò rỉ dữ liệu vào {date}, sau khi mật khẩu này được đặt. Hãy đổi mật khẩu."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{site} 在设置此密码之后，于 {date} 发生了数据泄露。请更改它。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{site} 在設定這組密碼之後，於 {date} 發生了資料外洩。請變更它。"
           }
         }
       }

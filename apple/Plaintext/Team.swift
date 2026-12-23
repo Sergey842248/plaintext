@@ -14,7 +14,7 @@ func offersSeats(_ t: TeamInfo, linkOut: Bool) -> Bool { linkOut || !(t.paid && 
 private let leaving = t("They keep the team’s cover for as long as they were in it, up to 30 days, then their own plan applies. Their items stay theirs.")
 
 /// "Dec 29, 2026": the team's times are seconds since 1970.
-private func day(_ seconds: UInt64) -> String {
+func day(_ seconds: UInt64) -> String {
     Date(timeIntervalSince1970: Double(seconds)).formatted(date: .abbreviated, time: .omitted)
 }
 

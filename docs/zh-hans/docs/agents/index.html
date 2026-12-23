@@ -141,7 +141,7 @@ plaintext inject -i config.tpl -o config.yml       <span class="c"># {{ pt://Inf
 <tr><th scope="row"><code>update_item</code>, <code>merge_items</code>, <code>move_item</code>, <code>delete_item</code></th><td>在智能体可以编辑的地方更改项目或合并重复项；在它还可以删除的地方，把项目移到其他保险库或“最近删除”。</td></tr>
 <tr><th scope="row"><code>create_vault</code></th><td>创建一个用来整理项目的保险库，所有者也能看到并管理它。</td></tr>
 <tr><th scope="row"><code>create_child_key</code></th><td>为子智能体创建密钥，它只能读取为它选定的项目。密钥会存入钥匙串或文件，模型永远看不到它。</td></tr>
-<tr><th scope="row"><code>watchtower</code></th><td>列出存在弱密码、重复使用或已泄露的密码、<code>http://</code> 地址或缺少一次性验证码的项目，适用于所有访问级别，“仅名称”模式也不例外。它只给出项目未通过哪些检查，从不返回任何值。</td></tr>
+<tr><th scope="row"><code>watchtower</code></th><td>列出存在弱密码、重复使用或已泄露的密码、发生过数据泄露的网站、<code>http://</code> 地址或缺少一次性验证码的项目，适用于所有访问级别，“仅名称”模式也不例外。在智能体能看到内容的地方，它还会列出重复项目、即将到期的项目和支持通行密钥的网站。它只给出项目未通过哪些检查，从不返回任何值。</td></tr>
 <tr><th scope="row"><code>request_access</code></th><td>向所有者申请访问权限；申请会进入对方的收件箱，并在七天后过期。</td></tr>
 </tbody>
 </table>

@@ -1909,7 +1909,7 @@ async function renderDetail() {
   let it, inVault, writable, watched, saves, keys
   try {
     // The item, its History and its passkeys as of one moment: no sync in between.
-    ;[{ item: it, vault_name: inVault, writable, history: saves, passkeys: keys }, watched] = await Promise.all([ask('item', { ...s, page: true }), ask('watchtower').catch(() => [])])
+    ;[{ item: it, vault_name: inVault, writable, history: saves, passkeys: keys }, watched] = await Promise.all([ask('item', { ...s, page: true }), ask('watchtower').then((w) => w.list, () => [])])
   } catch {
     if (ui.selected !== s) return
     ui.selected = null
@@ -3581,9 +3581,11 @@ async function renderWatch(quiet = false) {
   let list = null
   let live = []
   let off = []
+  let duplicates = []
+  let sites = false // the list of breached sites is here
   let failed = null
   try {
-    ;[list, live, off] = await Promise.all([ask('watchtower'), ask('items', { which: 'all' }), ask('watchDismissed')])
+    ;[{ list, off, duplicates, sites }, live] = await Promise.all([ask('watchtower'), ask('items', { which: 'all' })])
   } catch (e) {
     failed = explain(e)
   }
@@ -3591,49 +3593,76 @@ async function renderWatch(quiet = false) {
   const on = !!ui.settings?.breachCheck
   // Only what the check said of passwords still there and unchanged (an edit moves `updated`), not archived or deleted.
   const breached = (ui.breached ?? []).filter((b) => live.some((r) => r.vault === b.vault && r.id === b.id && r.updated === b.updated))
-  const shown = JSON.stringify([list, off, breached, on, ui.checking, ui.breachError, failed])
+  const shown = JSON.stringify([list, off, duplicates, sites, breached, on, ui.checking, ui.breachError, failed])
   if (quiet && shown === drawnWatch) return
   drawnWatch = shown
-  if (on && !ui.breached && !ui.checking && !ui.breachError) checkBreaches()
+  if (on && (!ui.breached || (!sites && !failed)) && !ui.checking && !ui.breachError) checkBreaches()
   const of = (f) => (list ?? []).filter((w) => w.findings.includes(f))
   const known = on && ui.breached
   const stat = (label, n) => el('li', n == null ? { 'aria-label': t('{label}: not checked', { label }) } : {}, el('strong', { class: n ? 'warn' : '' }, n == null ? '–' : String(n)), el('span', {}, label))
-  const sub = (w) => (w.count ? t('Seen in {n} breaches', { n: w.count }) : w.reused_with ? t('Used in {n} other items', { n: w.reused_with }) : w.subtitle || '')
-  // `fixable`: Change for the password; 'dismiss' or 'show': the two-factor suggestion dismissed, or shown again.
-  const group = (title, rows, fixable) =>
-    rows.length > 0 &&
+  const sub = (w, f) =>
+    w.count ? t('Seen in {n} breaches', { n: w.count })
+    : f === 'reused' ? t('Used in {n} other items', { n: w.reused_with })
+    : f === 'expiring' ? expiryText(w)
+    : f === 'breached_site' ? breachText(w)
+    : w.subtitle || ''
+  // One row's button: `act` is 'change' for the password, 'dismiss' or 'show' for the finding `f`, or null.
+  const button = (title, w, f, act) => {
+    const name = w.title || t('Untitled')
+    if (!act || !w.writable) return null
+    if (act === 'change') {
+      const b = el('button', { type: 'button', 'aria-label': t('Change the password of {title}', { title: name }), 'data-k': `change ${title} ${w.vault} ${w.id}` }, t('Change'))
+      b.onclick = () => changeItemPassword(w, b)
+      return b
+    }
+    const two = f === 'no_two_factor'
+    const hide = act === 'dismiss'
+    // Named with the item for screen readers (its title, hidden), and one `data-k` for both, so the focus follows the
+    // item from one group to the other.
+    const b = el(
+      'button',
+      {
+        type: 'button',
+        title: hide ? (two ? t('Stop suggesting two-factor for {title}', { title: name }) : t('Dismiss this for {title}', { title: name })) : two ? t('Suggest two-factor for {title} again', { title: name }) : t('Show this for {title} again', { title: name }),
+        'data-k': `${f} ${w.vault} ${w.id}`,
+      },
+      hide ? t('Dismiss') : t('Show again'),
+      el('span', { class: 'sr-only' }, ` ${name}`),
+    )
+    b.onclick = () => dismissFinding(w, f, hide, b)
+    return b
+  }
+  const itemButton = (title, w, text) =>
+    el('button', { type: 'button', class: 'watch-open', 'data-k': `open ${title} ${w.vault} ${w.id}`, onclick: () => openFrom(w) }, monogram(w.title, w.brand), el('span', { class: 'row-text' }, el('span', { class: 'title' }, w.title || t('Untitled')), el('span', { class: 'sub' }, text)))
+  const group = (title, rows, f, ...acts) =>
+    rows.length > 0 && el('section', { class: 'watch-group' }, el('h3', {}, title), el('ul', { class: 'watch-list' }, rows.map((w) => el('li', {}, itemButton(title, w, sub(w, f)), acts.map((act) => button(title, w, f, act))))))
+  const names = { duplicate: t('Duplicates'), expiring: t('Expired or expiring soon'), breached_site: t('Breached sites'), no_two_factor: t('Two-factor available'), passkey_available: t('Passkey available') }
+  // Each group of copies with Merge… and Dismiss for all of it.
+  const copies =
+    duplicates.length > 0 &&
     el(
       'section',
       { class: 'watch-group' },
-      el('h3', {}, title),
-      el(
-        'ul',
-        { class: 'watch-list' },
-        rows.map((w) => {
-          const name = w.title || t('Untitled')
-          const two = fixable === 'dismiss' || fixable === 'show'
-          const fix =
-            fixable &&
-            w.writable &&
-            (two
-              ? // Named with the item for screen readers (its title, hidden), and one `data-k` for both, so the focus
-                // follows the item from one group to the other.
-                el(
-                  'button',
-                  { type: 'button', title: fixable === 'dismiss' ? t('Stop suggesting two-factor for {title}', { title: name }) : t('Suggest two-factor for {title} again', { title: name }), 'data-k': `two-factor ${w.vault} ${w.id}` },
-                  fixable === 'dismiss' ? t('Dismiss') : t('Show again'),
-                  el('span', { class: 'sr-only' }, ` ${name}`),
-                )
-              : el('button', { type: 'button', 'aria-label': t('Change the password of {title}', { title: name }), 'data-k': `change ${title} ${w.vault} ${w.id}` }, t('Change')))
-          if (fix) fix.onclick = () => (two ? dismissTwoFactor(w, fixable === 'dismiss', fix) : changeItemPassword(w, fix))
-          return el(
-            'li',
-            {},
-            el('button', { type: 'button', class: 'watch-open', 'data-k': `open ${title} ${w.vault} ${w.id}`, onclick: () => openFrom(w) }, monogram(w.title, w.brand), el('span', { class: 'row-text' }, el('span', { class: 'title' }, w.title || t('Untitled')), el('span', { class: 'sub' }, sub(w)))),
-            fix,
-          )
-        }),
-      ),
+      el('h3', {}, names.duplicate),
+      duplicates.map((g) => {
+        const first = { ...g.items[0], key: g.key, vault: g.vault, writable: g.writable, ids: g.items.map((i) => i.id) }
+        const merge = g.writable && el('button', { type: 'button', 'aria-label': t('Merge the copies of {title}', { title: first.title || t('Untitled') }), 'data-k': `merge ${g.vault} ${first.id}`, onclick: () => mergeCopies(g) }, t('Merge…'))
+        return el(
+          'div',
+          { class: 'watch-copies' },
+          el('ul', { class: 'watch-list' }, g.items.map((i) => el('li', {}, itemButton(names.duplicate, { ...i, key: g.key, vault: g.vault }, [i.subtitle, t('Changed {date}', { date: day(i.updated / 1000) })].filter(Boolean).join(' · '))))),
+          g.writable && el('div', { class: 'actions' }, merge, button(names.duplicate, first, 'duplicate', 'dismiss')),
+        )
+      }),
+    )
+  // Last, quietly: each thing dismissed with what it was, and Show again.
+  const dismissed =
+    off?.length > 0 &&
+    el(
+      'section',
+      { class: 'watch-group' },
+      el('h3', {}, t('Dismissed')),
+      el('ul', { class: 'watch-list' }, off.flatMap((w) => w.findings.map((f) => el('li', {}, itemButton(`${t('Dismissed')} ${f}`, w, names[f]), button(t('Dismissed'), w, f, 'show'))))),
     )
   const toggle = el('input', {
     type: 'checkbox',
@@ -3667,22 +3696,43 @@ async function renderWatch(quiet = false) {
       'article',
       { class: 'item watchtower' },
       el('header', { class: 'item-head' }, back, el('h2', {}, t('Watchtower'))),
-      el('ul', { class: 'stats', 'aria-label': t('Summary') }, stat(t('Weak'), of('weak').length), stat(t('Reused'), of('reused').length), stat(t('Breached'), known ? breached.length : null), stat(t('Unsecured'), of('unsecured').length), stat(t('No 2FA'), of('no_two_factor').length)),
+      el(
+        'ul',
+        { class: 'stats', 'aria-label': t('Summary') },
+        [
+          [t('Weak'), of('weak').length],
+          [t('Reused'), of('reused').length],
+          [t('Breached'), known ? breached.length : null],
+          [t('Breached sites'), on && sites ? of('breached_site').length : null],
+          [t('Unsecured'), of('unsecured').length],
+          [t('Expiring'), of('expiring').length],
+          [t('Duplicates'), of('duplicate').length],
+          [t('No 2FA'), of('no_two_factor').length],
+          [t('No passkey'), of('passkey_available').length],
+        ].map(([label, n]) => stat(label, n)),
+      ),
       el(
         'div',
         { class: 'breach-check' },
-        el('label', { class: 'check' }, toggle, t('Check for breached passwords')),
+        el('label', { class: 'check' }, toggle, t('Check for breached passwords and sites')),
         el('p', { class: 'note' }, t('Plaintext asks Have I Been Pwned about each password. Only the first 5 characters of its hash leave this browser, never the password.')),
+        el('p', { class: 'note' }, t('It also downloads Have I Been Pwned’s list of breached sites and compares it with your items here, so nobody learns which sites you use.')),
         status,
       ),
       failed && el('p', { class: 'error', role: 'alert' }, t('Watchtower couldn’t look at your items: {error}', { error: failed })),
       clean && el('p', { class: 'all-clear' }, icon('shield-check'), t('Nothing to fix. Nice.')),
-      known && group(t('Breached'), breached, true),
-      group(t('Weak passwords'), of('weak'), true),
-      group(t('Reused passwords'), of('reused'), true),
-      group(t('Unsecured websites'), of('unsecured'), false),
-      group(t('Two-factor available'), of('no_two_factor'), 'dismiss'),
-      group(t('Dismissed'), off ?? [], 'show'),
+      known && group(t('Breached'), breached, null, 'change'),
+      group(names.breached_site, of('breached_site'), 'breached_site', 'change', 'dismiss'),
+      group(t('Weak passwords'), of('weak'), 'weak', 'change'),
+      group(t('Reused passwords'), of('reused'), 'reused', 'change'),
+      group(t('Unsecured websites'), of('unsecured'), 'unsecured'),
+      group(names.expiring, of('expiring'), 'expiring', 'dismiss'),
+      copies,
+      group(names.no_two_factor, of('no_two_factor'), 'no_two_factor', 'dismiss'),
+      group(names.passkey_available, of('passkey_available'), 'passkey_available', 'dismiss'),
+      dismissed,
+      // The licence both lists ask for (CC BY 4.0).
+      el('p', { class: 'note' }, t('The lists of breached sites and of sites that take passkeys come from Have I Been Pwned and 2factorauth (CC BY 4.0).'), ' ', ['haveibeenpwned.com', 'passkeys.2fa.directory'].flatMap((h, i) => [i ? ' · ' : '', el('a', { href: `https://${h}`, target: '_blank', rel: 'noopener noreferrer' }, h)])),
     ),
   )
   detail.scrollTop = top
@@ -3695,7 +3745,10 @@ async function checkBreaches() {
   Object.assign(ui, { checking: true, breached: null, breachError: null })
   try {
     const found = await ask('breaches')
-    if (run === breachRun) ui.breached = found
+    if (run !== breachRun) return
+    // Kept even if the list of sites doesn't come.
+    ui.breached = found
+    await ask('breachedSites')
   } catch (e) {
     // An account signed out meanwhile stopped it: the next showing checks the ones still open.
     if (run === breachRun && e.name !== 'stopped')
@@ -3709,6 +3762,41 @@ async function checkBreaches() {
   if (ui.which === 'watchtower') renderWatch()
 }
 
+/** When something runs out, or ran out: "Expires Mar 31, 2027". */
+const expiryText = (w) => t(w.expired ? /* i18n */ 'Expired {date}' : /* i18n */ 'Expires {date}', { date: day(w.expires / 1000) })
+/** A site's breach: "Adobe · Oct 4, 2013". */
+const breachText = (w) => `${w.breach.name} · ${day(w.breach.date / 1000)}`
+
+/** Merge… (UI.md "Watchtower" → Duplicates): which of a group of copies (`watchtower`'s `duplicates`) to keep, asked
+ *  first; it gets everything the others have, and they go to Recently Deleted. */
+function mergeCopies(g) {
+  const go = el('button', { class: 'primary', type: 'submit' }, t('Merge'))
+  const pick = (i, n) =>
+    el(
+      'label',
+      { class: 'choice' },
+      el('input', { type: 'radio', name: 'keep', value: i.id, checked: n === 0 }),
+      el('span', {}, el('strong', {}, i.title || t('Untitled')), el('span', { class: 'note' }, [i.subtitle, t('Changed {date}', { date: day(i.updated / 1000) })].filter(Boolean).join(' · '))),
+    )
+  const list = el('fieldset', { class: 'choices' }, el('legend', {}, t('Which one do you want to keep?')), g.items.map(pick))
+  const kept = () => g.items.find((i) => i.id === list.querySelector('input:checked')?.value) ?? g.items[0]
+  sheetForm(
+    t('Merge {n} items into one?', { n: g.items.length }),
+    [
+      list,
+      el('p', { class: 'note' }, t('It gets everything the others have that it doesn’t. The others go to Recently Deleted.')),
+      g.passwords_differ && el('p', { class: 'note' }, t('Their passwords are different. The one you keep stays in use, and the others go to its password history.')),
+    ],
+    go,
+    async () => {
+      const keep = kept().id
+      await ask('mergeItems', { key: g.key, vault: g.vault, keep, others: g.items.map((i) => i.id).filter((id) => id !== keep) })
+      refresh()
+    },
+    () => t('Merged into {title}', { title: kept().title || t('Untitled') }),
+  )
+}
+
 /** An item from Watchtower, in the list of all items. */
 function openFrom(w) {
   Object.assign(ui, { which: 'all', kind: null, tag: null, key: null, vault: null, query: '' })
@@ -3717,37 +3805,51 @@ function openFrom(w) {
   select(w)
 }
 
-/** The notes on an item Watchtower flags (UI.md "Item detail"), with Change for its password, and Dismiss on the
- *  two-factor one (UI.md "Watchtower" → Dismissing). */
+/** The notes on an item Watchtower flags (UI.md "Item detail"), with Change for its password, and Dismiss on what can
+ *  be dismissed (UI.md "Watchtower" → Dismissing). */
 function watchNotes(s, writable, w, b, title) {
   // A vault two of your accounts share: Change goes through the one that may write to it.
   const through = writable ? s : [w, b].find((x) => x?.writable)
-  // Each note, and whether it's the two-factor one, which can be dismissed where the item can be changed.
+  // Each note, and the finding *Dismiss* on it dismisses, where the item can be changed.
   const lines = [
     b && [t('This password appeared in {n} data breaches. Change it.', { n: b.count })],
     ...(w?.findings ?? []).map((f) => [
       {
-        weak: t('This password is easy to guess. Change it.'),
-        reused: t('This password is reused in {n} other items. Change it.', { n: w.reused_with }),
-        unsecured: t('This website address doesn’t use https, so anyone on the network can see what you send it.'),
-        no_two_factor: t('If this site offers two-factor sign-in, add its one-time code here.'),
-      }[f],
-      f === 'no_two_factor',
+        breached_site: () => t('{site} had a data breach on {date}, after this password was set. Change it.', { site: w.breach.name, date: day(w.breach.date / 1000) }),
+        weak: () => t('This password is easy to guess. Change it.'),
+        reused: () => t('This password is reused in {n} other items. Change it.', { n: w.reused_with }),
+        unsecured: () => t('This website address doesn’t use https, so anyone on the network can see what you send it.'),
+        expiring: () => (w.expired ? t('This expired on {date}. Update it, or archive it if you don’t need it any more.', { date: day(w.expires / 1000) }) : t('This expires on {date}.', { date: day(w.expires / 1000) })),
+        duplicate: () => t('This looks like a copy of {n} other items in this vault. Watchtower can merge them.', { n: w.copies }),
+        no_two_factor: () => t('If this site offers two-factor sign-in, add its one-time code here.'),
+        passkey_available: () => t('This site takes passkeys. You can make one in your account’s settings there.'),
+      }[f]?.(),
+      ['breached_site', 'expiring', 'no_two_factor', 'passkey_available'].includes(f) && f,
     ]),
   ].filter((l) => l?.[0])
   if (!lines.length) return null
-  const fix = through && (b || w.findings.some((f) => f === 'weak' || f === 'reused')) && el('button', { type: 'button' }, icon('refresh-cw'), t('Change password'))
+  const fix = through && (b || w.findings.some((f) => f === 'weak' || f === 'reused' || f === 'breached_site')) && el('button', { type: 'button' }, icon('refresh-cw'), t('Change password'))
   if (fix) fix.onclick = () => changeItemPassword(through, fix)
-  const off = () => el('button', { type: 'button', class: 'link', title: t('Stop suggesting two-factor for this item, on every device'), onclick: (e) => dismissTwoFactor({ ...through, title }, true, e.currentTarget).then(() => document.activeElement === document.body && detail?.querySelector('.item-actions button')?.focus()) }, t('Dismiss'))
-  return el('div', { class: 'watch-notes', role: 'note', 'aria-label': t('Watchtower') }, lines.map(([line, two]) => el('p', {}, icon('triangle-alert'), el('span', {}, line), two && through && off())), fix)
+  const off = (f) =>
+    el(
+      'button',
+      {
+        type: 'button',
+        class: 'link',
+        title: f === 'no_two_factor' ? t('Stop suggesting two-factor for this item, on every device') : t('Dismiss this for this item, on every device'),
+        onclick: (e) => dismissFinding({ ...through, title }, f, true, e.currentTarget).then(() => document.activeElement === document.body && detail?.querySelector('.item-actions button')?.focus()),
+      },
+      t('Dismiss'),
+    )
+  return el('div', { class: 'watch-notes', role: 'note', 'aria-label': t('Watchtower') }, lines.map(([line, f]) => el('p', {}, icon('triangle-alert'), el('span', {}, line), f && through && off(f))), fix)
 }
 
-/** Dismiss Watchtower's two-factor suggestion for an item (`w`: its key, vault, id and title), or show it again, on
- *  every device; a dismissal has Undo on its toast. */
-async function dismissTwoFactor(w, dismissed, b) {
+/** Dismiss a Watchtower finding (its name) on an item (`w`: its key, vault, id and title, or `ids` for a group of
+ *  copies), or show it again, on every device; a dismissal has Undo on its toast. */
+async function dismissFinding(w, finding, dismissed, b) {
   if (b) busy(b, true)
   try {
-    await ask('setDismissed', { key: w.key, vault: w.vault, id: w.id, dismissed })
+    await ask('setDismissed', { key: w.key, vault: w.vault, ids: w.ids ?? [w.id], finding, dismissed })
   } catch (e) {
     if (b?.isConnected) busy(b, false)
     return say(explain(e))
@@ -3756,7 +3858,7 @@ async function dismissTwoFactor(w, dismissed, b) {
   const shown = renderDetail()
   renderSide()
   const title = w.title || t('Untitled')
-  if (dismissed) toast(t('Stopped suggesting two-factor for {title}', { title }), { label: t('Undo'), run: () => dismissTwoFactor(w, false) })
+  if (dismissed) toast(finding === 'no_two_factor' ? t('Stopped suggesting two-factor for {title}', { title }) : t('Dismissed for {title}', { title }), { label: t('Undo'), run: () => dismissFinding(w, finding, false) })
   // Drawn again: the note's Dismiss waits for it to put the keyboard back in the item.
   return shown
 }
@@ -5411,7 +5513,7 @@ function sheetForm(title, body, go, work, done) {
         d.hold(true)
         try {
           await work()
-          say(done)
+          say(typeof done === 'function' ? done() : done)
           d.hold(false)
           d.close()
         } catch (x) {

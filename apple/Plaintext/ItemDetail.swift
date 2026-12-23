@@ -48,8 +48,8 @@ struct ItemDetail: View {
                     }
                     if findings != nil || model.breached[ref.id] != nil {
                         Section {
-                            // Dismiss: only the two-factor note, where the item can be edited (UI.md "Watchtower" → Dismissing).
-                            WatchBanner(item: findings, breached: model.breached[ref.id], onDismiss: canEdit ? { model.dismissTwoFactor(ref, title: d.title, true) } : nil)
+                            // Dismiss: where the item can be edited (UI.md "Watchtower" → Dismissing).
+                            WatchBanner(item: findings, breached: model.breached[ref.id], onDismiss: canEdit ? { model.dismiss($0, ref, title: d.title, true) } : nil)
                         }
                     }
                     ItemFields(d: d, largeType: $largeType)

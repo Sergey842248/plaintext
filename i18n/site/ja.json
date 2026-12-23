@@ -291,7 +291,7 @@
  "Malicious web vault code": "悪意のあるウェブ保管庫のコード",
  "Most password managers protect you from strangers while trusting their own backend. Plaintext assumes the server can lie, replay old vaults, hand out fake public keys, or leak its entire database, and still never get near your secrets.": "ほとんどのパスワードマネージャーは、自社のバックエンドを信頼したうえで部外者から守ります。Plaintextは、サーバーが嘘をつく、古い保管庫を再送する、偽の公開鍵を配る、データベースを丸ごと漏らす、といったことを前提にしても、サーバーが秘密情報に近づけないように作られています。",
  "Moving in and out": "インポートとエクスポート",
- "Name the items with weak, reused or breached passwords, <code1>http://</code1> addresses or no one-time code, at every access level, names only too. It gives only which checks an item fails, never a value.": "弱いパスワード、使い回しのパスワード、漏洩したパスワード、<code1>http://</code1>アドレス、ワンタイムコードの未設定があるアイテムを、どのアクセスレベルでも、名前のみのモードでも挙げます。返すのはアイテムが該当したチェック項目だけで、値は決して返しません。",
+ "Name the items with weak, reused or breached passwords, breached sites, <code1>http://</code1> addresses or no one-time code, at every access level, names only too. Where the agent sees contents, it also names duplicates, items about to expire and sites that take passkeys. It gives only which checks an item fails, never a value.": "弱いパスワード、使い回しのパスワード、漏洩したパスワード、情報漏洩のあったサイト、<code1>http://</code1>アドレス、ワンタイムコードの未設定があるアイテムを、どのアクセスレベルでも、名前のみのモードでも挙げます。エージェントが内容を見られる場所では、重複、まもなく期限が切れるアイテム、パスキーに対応したサイトも挙げます。返すのはアイテムが該当したチェック項目だけで、値は決して返しません。",
  "New and in early development, with no outside audit yet": "新しく開発初期の段階で、外部監査はまだ受けていません",
  "No": "いいえ",
  "No server-hosted vault unless a self-hoster turns their own copy on; the link viewer is static on getplaintext.org.": "セルフホストしている人が独自のコピーを有効にしない限り、サーバーがホストする保管庫はありません。リンクビューアーはgetplaintext.org上の静的ページです。",

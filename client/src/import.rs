@@ -121,37 +121,8 @@ fn category(uuid: &str) -> &'static str {
     }
 }
 
-pub fn days_to_date(days: i64) -> String {
-    // Civil-from-days (Howard Hinnant), proleptic Gregorian.
-    let z = days + 719_468;
-    let era = z.div_euclid(146_097);
-    let doe = z.rem_euclid(146_097);
-    let yoe = (doe - doe / 1460 + doe / 36_524 - doe / 146_096) / 365;
-    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
-    let mp = (5 * doy + 2) / 153;
-    let d = doy - (153 * mp + 2) / 5 + 1;
-    let m = if mp < 10 { mp + 3 } else { mp - 9 };
-    let y = yoe + era * 400 + i64::from(m <= 2);
-    format!("{y:04}-{m:02}-{d:02}")
-}
-
-/// Unix milliseconds of an ISO 8601 UTC time such as `2026-04-21T14:03:33.011Z`.
-fn iso_ms(t: &str) -> Option<u64> {
-    let n = |r: std::ops::Range<usize>, max: i64| t.get(r).filter(|x| x.bytes().all(|b| b.is_ascii_digit()))?.parse::<i64>().ok().filter(|&v| v <= max);
-    let (y, m, d) = (n(0..4, 9999)?, n(5..7, 12).filter(|&m| m > 0)?, n(8..10, 31).filter(|&d| d > 0)?);
-    let secs = n(11..13, 23)? * 3600 + n(14..16, 59)? * 60 + n(17..19, 60)?;
-    let ms = match t.get(19..).and_then(|f| f.strip_prefix('.')) {
-        Some(f) => f.get(..f.find(|c: char| !c.is_ascii_digit()).unwrap_or(f.len()).min(3)).and_then(|f| format!("{f:0<3}").parse::<i64>().ok())?,
-        None => 0,
-    };
-    // Days-from-civil (Howard Hinnant), the inverse of days_to_date.
-    let y = y - i64::from(m <= 2);
-    let era = y.div_euclid(400);
-    let yoe = y - era * 400;
-    let doy = (153 * (m + if m > 2 { -3 } else { 9 }) + 2) / 5 + d - 1;
-    let days = era * 146_097 + yoe * 365 + yoe / 4 - yoe / 100 + doy - 719_468;
-    u64::try_from((days * 86_400 + secs) * 1000 + ms).ok()
-}
+pub use plaintext_core::findings::iso_ms;
+pub use plaintext_core::tools::date as days_to_date;
 
 /// A 1PUX field value (`{"concealed": "…"}`, `{"email": {"email_address": …}}`, …)
 /// as (our field type, text).

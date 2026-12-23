@@ -477,7 +477,7 @@ sealed class ItemDetail
         return b;
     }
 
-    /// <summary>Watchtower's notes on the item; the two-factor one has Dismiss where the item can be edited.</summary>
+    /// <summary>Watchtower's notes on the item; those that needn't be fixed have Dismiss where the item can be edited.</summary>
     UIElement WatchNotes(WatchItem? w, ulong? breaches, bool canEdit, string title)
     {
         var col = Col(6);
@@ -489,14 +489,19 @@ sealed class ItemDetail
                 Finding.Weak => L("This password is easy to guess. Change it."),
                 Finding.Reused => Lf("This password is reused in {n} other items. Change it.", ("n", w!.ReusedWith)),
                 Finding.Unsecured => L("This website address doesn't use https."),
+                Finding.BreachedSite => Lf("{site} had a data breach on {date}, after this password was set. Change it.", ("site", w!.Breach), ("date", Text.Day(w.BreachDay))),
+                Finding.Expiring => w!.Expired ? Lf("This expired on {date}. Update it, or archive it if you don’t need it any more.", ("date", Text.Day(w.Expires))) : Lf("This expires on {date}.", ("date", Text.Day(w.Expires))),
+                Finding.Duplicate => Lf("This looks like a copy of {n} other items in this vault. Watchtower can merge them.", ("n", w!.Copies)),
+                Finding.PasskeyAvailable => L("This site takes passkeys. You can make one in your account’s settings there."),
                 _ => L("This site offers two-factor authentication. Add a one-time code."),
             });
-            if (f == Finding.NoTwoFactor && canEdit)
+            // A group of copies is dismissed as one, on Watchtower's page.
+            if (canEdit && f is (Finding.BreachedSite or Finding.Expiring or Finding.NoTwoFactor or Finding.PasskeyAvailable))
             {
-                var dismiss = Secondary(L("Dismiss"), () => model.DismissTwoFactor(r, title, true), enabled: !model.Running.Contains("dismiss/" + r.Key));
+                var dismiss = Secondary(L("Dismiss"), () => model.Dismiss(f, r, title, true), enabled: !model.Running.Contains("dismiss/" + r.Key));
                 dismiss.MinHeight = 32;
                 dismiss.VerticalAlignment = VerticalAlignment.Center;
-                ToolTipService.SetToolTip(dismiss, L("Stop suggesting two-factor for this item, on every device"));
+                ToolTipService.SetToolTip(dismiss, f == Finding.NoTwoFactor ? L("Stop suggesting two-factor for this item, on every device") : L("Dismiss this for this item, on every device"));
                 note = Spread(note, dismiss);
             }
             col.Children.Add(note);

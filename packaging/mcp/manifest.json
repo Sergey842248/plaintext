@@ -62,7 +62,7 @@
     {"name": "run_with_secrets", "description": "Run a command with secrets in its environment, scrubbed from the output."},
     {"name": "create_item", "description": "Save a new login, with a generated password the model never sees."},
     {"name": "create_wallet", "description": "Make a crypto wallet whose recovery phrase and keys the model never sees."},
-    {"name": "watchtower", "description": "Items with weak, reused or breached passwords, without their values."},
+    {"name": "watchtower", "description": "Items with weak, reused or breached passwords, breached sites, duplicates, or something about to expire, without their values."},
     {"name": "request_access", "description": "Ask the agent's owner for access, in their Plaintext Inbox."}
   ],
   "tools_generated": true,

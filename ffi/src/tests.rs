@@ -3118,12 +3118,12 @@ fn dismissed_finding_syncs() {
     let mut it = item_template("login".into());
     (it.title, it.password, it.urls) = ("Router".into(), "correct-horse-battery-staple-9".into(), vec!["https://192.168.1.1".into()]);
     let id = app.put_item(a.clone(), personal.clone(), None, it).unwrap();
-    let found = |app: &PlaintextApp| app.watchtower().into_iter().find(|w| w.id == id).map(|w| w.findings);
-    let dismissed = |app: &PlaintextApp| app.watchtower_dismissed().into_iter().find(|w| w.id == id).map(|w| w.findings);
+    let found = |app: &PlaintextApp| app.watchtower().items.into_iter().find(|w| w.id == id).map(|w| w.findings);
+    let dismissed = |app: &PlaintextApp| app.watchtower().dismissed.into_iter().find(|w| w.id == id).map(|w| w.findings);
     assert_eq!(found(&app), Some(vec![Finding::NoTwoFactor]));
     assert_eq!(dismissed(&app), None);
     let versions = app.item(a.clone(), personal.clone(), id.clone()).unwrap().history.len();
-    app.set_dismissed(a.clone(), personal.clone(), id.clone(), Finding::NoTwoFactor, true).unwrap();
+    app.set_dismissed(a.clone(), personal.clone(), vec![id.clone()], Finding::NoTwoFactor, true).unwrap();
     assert_eq!(found(&app), None);
     assert_eq!(dismissed(&app), Some(vec![Finding::NoTwoFactor]));
     assert_eq!(app.item(a.clone(), personal.clone(), id.clone()).unwrap().history.len(), versions, "no new version");
@@ -3137,7 +3137,7 @@ fn dismissed_finding_syncs() {
     got.title = "Home router".into();
     app.put_item(a.clone(), personal.clone(), Some(id.clone()), got).unwrap();
     assert_eq!(found(&app), None);
-    app.set_dismissed(a.clone(), personal.clone(), id.clone(), Finding::NoTwoFactor, false).unwrap();
+    app.set_dismissed(a.clone(), personal.clone(), vec![id.clone()], Finding::NoTwoFactor, false).unwrap();
     // Restoring the version from before the edit, saved while it was dismissed, keeps what's dismissed now.
     app.restore_version(a.clone(), personal.clone(), id.clone(), 0).unwrap();
     assert_eq!(app.item(a.clone(), personal.clone(), id.clone()).unwrap().title, "Router");
@@ -3145,6 +3145,75 @@ fn dismissed_finding_syncs() {
     laptop.sync(b).unwrap();
     assert_eq!(found(&laptop), Some(vec![Finding::NoTwoFactor]));
     assert_eq!(dismissed(&laptop), None);
+}
+
+/// Two copies of a login in one vault: Watchtower groups them, the one changed last first; dismissed as a group, they
+/// wait in the dismissed ones; merged, one is left with what the other had, and the other is in Recently Deleted.
+#[test]
+fn duplicates_merge_and_dismiss() {
+    let url = server();
+    let (app, _d) = app();
+    let a = app.signup(url, "alice".into(), "alice pw".into(), Some("setup-code".into())).unwrap().account.id;
+    let personal = app.vaults().into_iter().find(|v| v.is_default).unwrap().id;
+    let put = |title: &str, password: &str, notes: &str| {
+        let mut it = item_template("login".into());
+        (it.title, it.username, it.password, it.notes, it.urls) = (title.into(), "me".into(), password.into(), notes.into(), vec!["https://shop.example/login".into()]);
+        app.put_item(a.clone(), personal.clone(), None, it).unwrap()
+    };
+    let old = put("Shop", "correct-horse-battery-staple-1", "a note");
+    std::thread::sleep(std::time::Duration::from_millis(5));
+    let new = put("The shop", "correct-horse-battery-staple-2", "");
+    let mut card = item_template("card".into());
+    card.title = "Visa".into();
+    card.sections[0].fields.iter_mut().find(|f| f.label == "Expiry date").unwrap().value = "2020-01".into();
+    let card = app.put_item(a.clone(), personal.clone(), None, card).unwrap();
+
+    let w = app.watchtower();
+    let of = |w: &Watch, id: &str| w.items.iter().find(|i| i.id == id).cloned();
+    assert_eq!(w.duplicates.iter().map(|g| (g.items.iter().map(|i| i.id.clone()).collect::<Vec<_>>(), g.passwords_differ)).collect::<Vec<_>>(), [(vec![new.clone(), old.clone()], true)]);
+    assert!(of(&w, &old).unwrap().findings.contains(&Finding::Duplicate) && of(&w, &old).unwrap().copies == 1);
+    let c = of(&w, &card).unwrap();
+    assert_eq!((c.findings, c.expires, c.expired), (vec![Finding::Expiring], 1_580_464_800, true), "10:00 on 2020-01-31");
+
+    let both = vec![new.clone(), old.clone()];
+    app.set_dismissed(a.clone(), personal.clone(), both.clone(), Finding::Duplicate, true).unwrap();
+    let w = app.watchtower();
+    assert!(w.duplicates.is_empty() && w.dismissed.iter().filter(|i| i.findings == [Finding::Duplicate]).count() == 2);
+    app.set_dismissed(a.clone(), personal.clone(), both, Finding::Duplicate, false).unwrap();
+    assert_eq!(app.watchtower().duplicates.len(), 1);
+
+    app.merge_items(a.clone(), personal.clone(), new.clone(), vec![old.clone()]).unwrap();
+    let kept = app.item(a.clone(), personal.clone(), new.clone()).unwrap();
+    assert!(kept.password.ends_with("-2") && kept.notes.contains("a note") && kept.password_history.iter().any(|p| p.password.ends_with("-1")));
+    assert!(app.watchtower().duplicates.is_empty());
+    assert!(app.item(a.clone(), personal.clone(), old).unwrap().trashed > 0);
+    // Nothing of breached sites until their list is asked for.
+    assert!(app.watchtower().items.iter().all(|i| i.breach.is_empty()));
+    app.forget_breached_sites();
+    assert_eq!(app.sites.lock().unwrap().run, 1);
+}
+
+/// A vault two of the accounts here share counts once in Watchtower, as the one's that may change it, whichever was
+/// added first: its rows are where Change, Merge and Dismiss are.
+#[test]
+fn watchtower_goes_by_the_account_that_may_edit() {
+    let url = server();
+    let (app, _d) = app();
+    let alice = app.signup(url.clone(), "alice".into(), "alice pw".into(), Some("setup-code".into())).unwrap();
+    let a = alice.account.id;
+    let link = app.invite(a.clone()).unwrap();
+    let b = app.signup(url.clone(), "bob".into(), "bob pw".into(), Some(link)).unwrap().account.id;
+    app.sync(a.clone()).unwrap();
+    let mut it = item_template("login".into());
+    (it.title, it.password) = ("Router".into(), "hunter2".into());
+    for (owner, other, other_name) in [(&a, &b, "bob"), (&b, &a, "alice")] {
+        let v = app.create_vault(owner.clone(), "View".into()).unwrap();
+        app.share_vault(owner.clone(), v.clone(), other_name.into(), Role::Reader, None).unwrap();
+        app.put_item(owner.clone(), v.clone(), None, it.clone()).unwrap();
+        app.sync(other.clone()).unwrap();
+        assert_eq!(app.items(None, Some(v.clone()), "".into(), false).len(), 2);
+        assert_eq!(app.watchtower().items.iter().filter(|w| w.vault_id == v).map(|w| w.account_id.clone()).collect::<Vec<_>>(), std::slice::from_ref(owner));
+    }
 }
 
 /// What the Linux app's window thread and a save cost with a vault the size of a real one (1,400 items), without
@@ -3175,7 +3244,6 @@ fn big_vault_costs() {
     time("items(all)", &mut || drop(alice.items(None, None, String::new(), false)));
     time("items(query 'site 1')", &mut || drop(alice.items(None, None, "site 1".into(), false)));
     time("watchtower", &mut || drop(alice.watchtower()));
-    time("watchtower_dismissed", &mut || drop(alice.watchtower_dismissed()));
     time("trashed_items", &mut || drop(alice.trashed_items(String::new())));
     let id = alice.items(None, None, "Site 7".into(), false)[0].id.clone();
     time("item", &mut || drop(alice.item(a.clone(), personal.clone(), id.clone()).unwrap()));

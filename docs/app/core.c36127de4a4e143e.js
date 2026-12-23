@@ -24,7 +24,7 @@
 // filling and this page. Each call here picks the accounts up from there first, under a lock the background
 // takes too (`shared`), locking and idling are the background's, and reloading or closing the page locks
 // nothing. See DESIGN "The extension's full view".
-import init, { Account, Pairing, brandTile, checkPassword, deviceCode, generate, insecureUrl, isPairingCode, isVerifyCode, itemBrand, itemKinds, itemTemplate, maxAttachment, newItemId, notesBlocks, openForKey, openSecretKey, parseDeviceCode, qrCode, readQr, resealSecretKey, sealForKey, strength, totp, Watchtower, wifiCode } from './pkg/plaintext_wasm.js'
+import init, { Account, BreachedSites, Pairing, brandTile, checkPassword, deviceCode, generate, insecureUrl, isPairingCode, isVerifyCode, itemBrand, itemKinds, itemTemplate, maxAttachment, newItemId, notesBlocks, openForKey, openSecretKey, parseDeviceCode, qrCode, readQr, resealSecretKey, sealForKey, strength, totp, Watchtower, wifiCode } from './pkg/plaintext_wasm.js'
 import { generatedHistory } from './lib/generated.js'
 import { send } from './lib/net.js'
 import { b64, useBackend } from './lib/ui.js'
@@ -1127,25 +1127,26 @@ const handlers = {
   removePasskey({ key, vault, id, credentialId }) {
     return serial(() => change(key, (a) => a.removePasskey(vault, id, credentialId)))
   },
-  /** Watchtower's two-factor suggestion for an item dismissed, or shown again, on every device, without a new version. */
-  setDismissed({ key, vault, id, dismissed }) {
-    return serial(() => change(key, (a) => a.setDismissed(vault, id, dismissed)))
+  /** A Watchtower finding dismissed on items of one vault (`ids`: a group of copies, else one), or shown again, on
+   *  every device, without a new version. */
+  setDismissed({ key, vault, ids, finding, dismissed }) {
+    return serial(() => change(key, (a) => a.setDismissed(vault, ids, finding, dismissed, sites?.list ?? new BreachedSites())))
+  },
+  /** Make one item of copies in one vault: `keep` gets everything the `others` have that it doesn't, and they go to
+   *  Recently Deleted. */
+  mergeItems({ key, vault, keep, others }) {
+    return serial(() => change(key, (a) => a.mergeItems(vault, keep, others)))
   },
   /** Watchtower's Change: the new password at the top of the item's history first, the current one left as it is. */
   keepPassword({ key, vault, id, password }) {
     return serial(() => change(key, (a) => a.keepPassword(vault, id, password)))
   },
 
-  /** Watchtower over every unlocked account (UI.md "Watchtower"): `[{key, vault, id, title, subtitle,
-   *  findings, reused_with, writable}]`, a vault two of them share counted once. Kept until an account
-   *  changes (`dropWatch`), so showing an item doesn't run it again. */
+  /** Watchtower over every unlocked account (UI.md "Watchtower"): `{list, off, duplicates, sites}` (wasm `watchtower`): what
+   *  it flags, what was dismissed, the groups of copies, and whether the breached sites are known. A vault two accounts share counts once. Kept until an
+   *  account changes (`dropWatch`), so showing an item doesn't run it again. */
   watchtower() {
-    return serial(() => watched().list)
-  },
-  /** The items whose two-factor suggestion was dismissed (UI.md "Watchtower" → Dismissing), as `watchtower` gives
-   *  them with `findings` the dismissed ones. */
-  watchDismissed() {
-    return serial(() => watched().off)
+    return serial(watched)
   },
 
   /** The opt-in breach check: `[{key, vault, id, title, subtitle, count, writable, updated}]` for every
@@ -1153,24 +1154,23 @@ const handlers = {
    *  browser. The requests wait outside the accounts' queue, so syncing and saving go on meanwhile;
    *  locking, turning it off (`stopBreaches`) or starting another stops it, mid-request too. */
   async breaches() {
-    handlers.stopBreaches()
-    const run = (breachCheck = new AbortController())
-    const w = await serial(watch)
-    const hibp = (method, url) => {
-      if (run.signal.aborted) throw fail('stopped', /* i18n */ 'The breach check was stopped.')
-      return pwned(url, run.signal)
-    }
-    try {
-      const found = JSON.parse(await w.breaches(hibp))
-      if (run.signal.aborted) throw fail('stopped', /* i18n */ 'The breach check was stopped.')
-      return found
-    } catch (e) {
-      // A stop reaches the core as a failed request (`network`): say what it was.
-      throw run.signal.aborted ? fail('stopped', /* i18n */ 'The breach check was stopped.') : e
-    } finally {
-      w.free()
-      if (breachCheck === run) breachCheck = null
-    }
+    return stoppable(async (hibp) => {
+      const w = await serial(watch)
+      try {
+        return JSON.parse(await w.breaches(hibp))
+      } finally {
+        w.free()
+      }
+    })
+  },
+
+  /** The breach check's other half, stopped the same way: the whole list of breached sites, at most once a day, for
+   *  `watchtower`. */
+  async breachedSites() {
+    if (sites && Date.now() - sites.at < 86_400_000) return
+    const list = await stoppable((hibp) => BreachedSites.load(hibp))
+    sites = { list, at: Date.now() }
+    dropWatch()
   },
 
   /** Stop a breach check that's running: nothing more goes to Have I Been Pwned. */
@@ -1817,6 +1817,8 @@ const handlers = {
   async setSettings(s) {
     await set('settings', { ...(await settings()), ...s })
     await settings()
+    // Off means off: nothing more is said of breached sites.
+    if (s.breachCheck === false) (sites = null), dropWatch()
     // A new idle time counts from now, as the extension's own settings page has it.
     if (EXTENSION) tell('touch')
   },
@@ -1846,22 +1848,43 @@ function watch() {
   return w
 }
 
-let watchReport = null // the last Watchtower report and its dismissed list, until an account changes
+let sites = null // the breached sites Watchtower goes by (`{list, at}`), while the breach check is on
+let watchReport = null // the last Watchtower report, until an account changes
 /** `watchReport`, made afresh if an account changed since. Only in the accounts' queue. */
 function watched() {
   if (watchReport) return watchReport
   const w = watch()
   try {
-    return (watchReport = { list: JSON.parse(w.report()), off: JSON.parse(w.dismissed()) })
+    if (sites) w.breachedSites(sites.list)
+    return (watchReport = { ...JSON.parse(w.report()), sites: !!sites })
   } finally {
     w.free()
   }
 }
 let breachCheck = null // the running breach check's AbortController
+/** `ask`, handed a `fetch` to Have I Been Pwned that `stopBreaches`, or another of these, stops. */
+async function stoppable(ask) {
+  handlers.stopBreaches()
+  const run = (breachCheck = new AbortController())
+  const stopped = () => fail('stopped', /* i18n */ 'The breach check was stopped.')
+  try {
+    const r = await ask((method, url) => {
+      if (run.signal.aborted) throw stopped()
+      return pwned(url, run.signal)
+    })
+    if (run.signal.aborted) throw stopped()
+    return r
+  } catch (e) {
+    // A stop reaches the core as a failed request (`network`): say what it was.
+    throw run.signal.aborted ? stopped() : e
+  } finally {
+    if (breachCheck === run) breachCheck = null
+  }
+}
 /** An account changed (a sync, a save, a lock): the next Watchtower report is made afresh. */
 const dropWatch = () => (watchReport = null)
 
-/** A range query to Have I Been Pwned: a plain GET with no headers of ours (no preflight), no cookies, no referrer. */
+/** A range query to Have I Been Pwned, or its list of breached sites: a plain GET with no headers of ours (no preflight), no cookies, no referrer. */
 async function pwned(url, signal) {
   const r = await fetch(url, { redirect: 'error', credentials: 'omit', cache: 'no-store', referrerPolicy: 'no-referrer', signal: AbortSignal.any?.([signal, AbortSignal.timeout(30_000)]) ?? signal }) // `any`: Safari 17.4 and later
   return [r.status, new Uint8Array(await r.arrayBuffer())]

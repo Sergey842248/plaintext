@@ -96,6 +96,7 @@
     <string name="t_8e2f412438af">Geburtsdatum</string>
     <string name="t_00def9ca4704">Bitwarden (.json)</string>
     <string name="t_e24f1bebec65">Kompromittiert</string>
+    <string name="t_32f11636b4c3">Websites mit Datenleck</string>
     <string name="t_c562731191ed">CSV (Chrome, Firefox, Safari, andere)</string>
     <string name="t_0718f49a798c">Darf ändern</string>
     <string name="t_cb0ab3da0580">Kann bearbeiten</string>
@@ -109,11 +110,12 @@
     <string name="t_64fbd995d3b6">Ändern</string>
     <string name="t_8c684290ce0b">Passwort ändern</string>
     <string name="t_63e32914d13d">Was {name} darf, wurde geändert</string>
+    <string name="t_070aedd7e664">Geändert: {date}</string>
     <string name="t_4179d17051e3">Ändert und führt Einträge zusammen, löscht keine (zusammengeführte Kopien kommen ins Archiv)</string>
     <string name="t_3b0476dcc5e8">Änderungen daran, die den Server noch nicht erreicht haben, gehen verloren.</string>
     <string name="t_a21cac4fdd03">Änderungen warten auf Synchronisierung</string>
     <string name="t_b6f59f08fd6d">Zeichen</string>
-    <string name="t_a96490413913">Nach kompromittierten Passwörtern suchen</string>
+    <string name="t_d52142ae3216">Nach kompromittierten Passwörtern und Websites suchen</string>
     <plurals name="t_b507d55673ac">
         <item quantity="one">{n} Eintrag wird geprüft…</item>
         <item quantity="other">{n} Einträge werden geprüft…</item>
@@ -223,7 +225,9 @@
     <string name="t_fa8fc0432141">Änderungen verwerfen</string>
     <string name="t_4cd0172b9fca">Änderungen verwerfen?</string>
     <string name="t_70afe9eff3f2">Verwerfen</string>
+    <string name="t_1d5200e8e2f6">Das für {title} verwerfen</string>
     <string name="t_e8db5f4582e5">Verworfen</string>
+    <string name="t_640c4fe05392">Für {title} verworfen</string>
     <string name="t_e214b8a29923">Dokument</string>
     <string name="t_687c82861c95">Dokumente</string>
     <string name="t_5fd18784d69b">Importiere nicht noch einmal aus dieser App: Die Einträge würden doppelt hinzugefügt.</string>
@@ -238,6 +242,7 @@
         <item quantity="other">{n} nicht gesendete Änderungen verworfen</item>
     </plurals>
     <string name="t_9afe24a7846e">Beim Verwerfen wird der Tresor erneut vom Server geladen. Kopiere vorher alles heraus, was du behalten willst.</string>
+    <string name="t_889a9cca7b59">Duplikate</string>
     <string name="t_212a304f67fc">Jeder ersetzt deinen Sicherheitsschlüssel bei einer Anmeldung. Schreib sie jetzt auf und bewahre sie getrennt von deinen Sicherheitsschlüsseln auf: Sie werden nicht noch einmal angezeigt.</string>
     <string name="t_d68f88450b31">Bei jedem Start wartet er, bis du ihn in deinem Posteingang erlaubst</string>
     <string name="t_5301648dcf6b">Bearbeiten</string>
@@ -253,8 +258,11 @@
     <string name="t_ee0137b66e2b">Alle Tresore</string>
     <string name="t_57010e2e5885">Alle auf diesem Server</string>
     <string name="t_59dba69289bd">Alles, wie jemand, der ansehen kann</string>
+    <string name="t_3a0e54982d6e">Abgelaufen oder läuft bald ab</string>
+    <string name="t_7cd25a6a9d20">Abgelaufen: {date}</string>
     <string name="t_a99be3da0c9d">Läuft ab</string>
     <string name="t_dde25e8fde22">Läuft ab: {date}</string>
+    <string name="t_b98d67213b38">Läuft ab</string>
     <string name="t_6b440cd50680">Ablaufdatum</string>
     <string name="t_f3e4fadb9e37">Exportieren</string>
     <string name="t_9e0307515e88">In eine Bitwarden-Datei exportieren</string>
@@ -352,10 +360,12 @@
     <string name="t_f09b5d564f83">{name} eingeladen.</string>
     <string name="t_478832afa8bb">Ausgestellt am</string>
     <string name="t_25f40d65c0b7">Ausstellungsland</string>
+    <string name="t_33e03f3ecba9">Außerdem lädt Plaintext die Liste der Websites mit Datenlecks von Have I Been Pwned herunter und vergleicht sie hier mit deinen Einträgen. So erfährt niemand, welche Websites du nutzt.</string>
     <string name="t_55d2681b6857">Die Anfrage kam von {ip}.</string>
     <string name="t_519e165fd817">Er kann den Tresor nicht ändern</string>
     <string name="t_dd3293eeaaee">Es wird von jedem Eintrag entfernt, der es hat. Jeder Eintrag behält seine frühere Version in seinem Verlauf.</string>
     <string name="t_5dbd6e5b5023">Er zählt zu deinem Speicherplatz: Wenn keiner der anderen Platz dafür hat, wird er für alle gelöscht.</string>
+    <string name="t_e47962269e8e">Er bekommt alles, was die anderen haben und er nicht. Die anderen kommen zu „Zuletzt gelöscht“.</string>
     <string name="t_1188159ad8b1">Er hat keinen deiner Tresore.</string>
     <string name="t_916921553d9f">Er wird in einer Minute automatisch ausgeblendet.</string>
     <string name="t_a9934aa7b31f">Es ist nicht für {name} gespeichert. Fülle es nur aus, wenn du es hier verwendest.</string>
@@ -451,6 +461,14 @@
     <string name="t_1cb449c11266">Mitglieder</string>
     <string name="t_53bc9670e723">Mitgliedschaft</string>
     <string name="t_e351fc50739c">Mitgliedschaften</string>
+    <string name="t_ea8f0d02371e">Zusammenführen</string>
+    <string name="t_c4047aa02718">Kopien von {title} zusammenführen</string>
+    <plurals name="t_b187b05c2093">
+        <item quantity="one">{n} Eintrag zusammenführen?</item>
+        <item quantity="other">{n} Einträge zu einem zusammenführen?</item>
+    </plurals>
+    <string name="t_eecd403b9dfa">In {title} zusammengeführt</string>
+    <string name="t_f655932a6da6">Zusammenführen…</string>
     <string name="t_176f9c52f29f">Monat und Jahr</string>
     <string name="t_a1e34f91579d">Weitere Aktionen</string>
     <string name="t_f86e8b756073">Weitere Tresore für {name}</string>
@@ -499,6 +517,7 @@
     <string name="t_f4e12416c6b8">Keine Einträge</string>
     <string name="t_4eeecae294d4">Für {name} ist noch kein Login mit Einmalcode gespeichert. Suche, um ein anderes Login auszufüllen.</string>
     <string name="t_982419b33724">Es hat sich keine Mail-App geöffnet, deshalb wurden Adresse und Details kopiert: Füge sie in eine E-Mail ein.</string>
+    <string name="t_ca7d9e54b112">Ohne Passkey</string>
     <string name="t_50224ddd712e">Kein Platz</string>
     <string name="t_0ebedf366f8e">Gerade sind keine Freigabelinks offen. Um einen zu erstellen, öffne einen Eintrag und wähle „Teilen“.</string>
     <string name="t_7199f93c9cd9">Keine Tresore</string>
@@ -556,6 +575,7 @@
     <string name="t_8834f28507a4">Andere Logins</string>
     <string name="t_51e174d34b4b">Eigentümer können kein Ablaufdatum haben; gib ihnen stattdessen Bearbeitungszugriff mit Ablaufdatum.</string>
     <string name="t_3adadd31e712">PIN</string>
+    <string name="t_d82fa4747abc">Passkey verfügbar</string>
     <string name="t_20fc1dc97060">Passkey gelöscht</string>
     <string name="t_8bd4eac13adf">Passkey für {site} hinzugefügt</string>
     <string name="t_135d13c07aec">Passkey für {site} entfernt</string>
@@ -765,6 +785,7 @@
     <string name="t_044b852f30b6">Passwort anzeigen</string>
     <string name="t_ec2cd05235df">Code anzeigen</string>
     <string name="t_4f7efc7a19e2">Anmeldecode anzeigen</string>
+    <string name="t_b55235851a3f">Das für {title} wieder anzeigen</string>
     <string name="t_d221a0485c51">{label} in großer Schrift anzeigen</string>
     <string name="t_037d382ab4ef">Zeigt nur den Titel</string>
     <string name="t_fdf6a8d33d0b">Zeigt: {what}</string>
@@ -889,6 +910,7 @@
     <string name="t_71583fc9c71b">Der Sicherheitsschlüssel wurde nicht rechtzeitig berührt. Versuch es noch einmal.</string>
     <string name="t_3ddeeaac9af3">Die eigene FIDO2-PIN des Sicherheitsschlüssels, nicht dein Passwort.</string>
     <string name="t_0ff19029c057">Die eigene FIDO2-PIN des Sicherheitsschlüssels, nicht dein Passwort: Der Schlüssel fragt danach, bevor er Anmeldedaten erstellt. Lass das Feld leer, wenn dein Sicherheitsschlüssel keine hat.</string>
+    <string name="t_2c4adbdded4e">Die Listen der Websites mit Datenlecks und der Websites, die Passkeys annehmen, stammen von Have I Been Pwned und 2factorauth (CC BY 4.0).</string>
     <string name="t_55beb5715c0b">Die Zahlen stimmen überein</string>
     <string name="t_cd0500945c03">Deine bisherigen funktionieren dann nicht mehr</string>
     <string name="t_3f1d841a5e51">Die Seite, die geteilte Links öffnet. Wenn du eine eigene Kopie hostest, trag hier ihre Adresse ein; hoste sie nie auf deinem Tresor-Server.</string>
@@ -903,6 +925,7 @@
     <string name="t_bd8d0b0fe173">Der Tresor bekommt einen neuen Schlüssel, deshalb kann sein Schlüssel nichts mehr öffnen, was ab jetzt hinzukommt.</string>
     <string name="t_69ade085c307">Der Tresor bekommt einen neuen Schlüssel, sodass die Person nichts mehr öffnen kann, was ab jetzt hinzukommt. Was sie bereits gesehen hat, kann noch auf ihren Geräten sein.</string>
     <string name="t_737972491c2e">Name oder Beschreibung des Tresors geändert</string>
+    <string name="t_849faea67a53">Ihre Passwörter sind verschieden. Das Passwort des Eintrags, den du behältst, bleibt in Gebrauch. Die anderen kommen in seinen Passwortverlauf.</string>
     <string name="t_7ddd5e45802e">Benutzername der Person</string>
     <string name="t_6f6381adb921">Dann schließt nur ein Sicherheitsschlüssel, den das sich anmeldende Gerät abfragt (die Plaintext-CLI, die Browsererweiterung, die Plaintext-Apps oder die Web-App unter der eigenen Adresse deines Servers), oder ein Wiederherstellungscode eine Anmeldung ab, sodass dich niemand dazu bringen kann, seine Anmeldung freizugeben. Ein iPad braucht dann zum Anmelden einen Wiederherstellungscode, außer bei Plaintext Cloud. Beim Einschalten werden die Geräte abgemeldet, die dein Sicherheitsschlüssel nicht hereingelassen hat.</string>
     <string name="t_f1791bb38227">Für dieses Passwort gibt es auf dieser Website kein eindeutiges gespeichertes Login.</string>
@@ -936,6 +959,8 @@
     <string name="t_c315216a451b">Dieses Gerät wurde abgemeldet. Gib dein Passwort ein, um dich erneut anzumelden.</string>
     <string name="t_86f6aa06140d">Die Kopie des Geheimschlüssels auf diesem Gerät gehört nicht zu diesem Konto: Melde dich mit deinem Notfall-Kit erneut an.</string>
     <string name="t_51e97723d3bc">Die gespeicherte Kopie auf diesem Gerät konnte nicht gelesen werden, deshalb wurde sie durch die des Servers ersetzt</string>
+    <string name="t_62ec70e39d26">Das ist am {date} abgelaufen. Aktualisiere den Eintrag oder archiviere ihn, wenn du ihn nicht mehr brauchst.</string>
+    <string name="t_e3bc6c52e238">Das läuft am {date} ab.</string>
     <string name="t_0bb512910b96">Das ist abgelaufen.</string>
     <string name="t_aa692e2e5632">Das ist eine Webseite innerhalb einer App ({name}), und Plaintext kann ihre Adresse nicht prüfen. Fülle das Login nur aus, wenn du es hier verwendest.</string>
     <string name="t_26795081276a">Er wird nur dieses eine Mal angezeigt. Speichere ihn dort, wo der Agent läuft; wer ihn hat, handelt als {name}.</string>
@@ -949,6 +974,10 @@
     <string name="t_3599e60bd8ac">Die PIN dieses Sicherheitsschlüssels ist nach zu vielen Fehlversuchen gesperrt. Ein Zurücksetzen seiner FIDO2-App (etwa mit Yubico Authenticator) hebt die Sperre auf, löscht aber seine anderen FIDO2-Anmeldedaten.</string>
     <string name="t_4a145bea7e04">Dieses Login hat keinen Einmalcode zum Ausfüllen.</string>
     <string name="t_a182d3b55f62">Dieses Login hat hier nichts zum Ausfüllen.</string>
+    <plurals name="t_fb27388eadc3">
+        <item quantity="one">Das sieht nach einer Kopie von {n} weiteren Eintrag in diesem Tresor aus. Watchtower kann sie zusammenführen.</item>
+        <item quantity="other">Das sieht nach einer Kopie von {n} weiteren Einträgen in diesem Tresor aus. Watchtower kann sie zusammenführen.</item>
+    </plurals>
     <string name="t_3b38e20f04ee">So stellst du sicher, dass dein Server ihren Schlüssel nicht gegen seinen eigenen austauschen kann. Vergleicht die Zahlen persönlich oder in einem Anruf oder scannt gegenseitig eure Codes.</string>
     <string name="t_e40477f3a1ec">Diese Seite hat keine Webadresse zum Speichern.</string>
     <plurals name="t_ea29fc6ad2ba">
@@ -970,6 +999,7 @@
     <string name="t_938f109bdb8a">Diese Anmeldung hat zu lange gedauert. Entsperre erneut, um noch einmal anzufangen.</string>
     <string name="t_95faa76ae3d2">Der gespeicherte Zustand dieser Anmeldung ist beschädigt; melde dich erneut an.</string>
     <string name="t_b9aeca2d5897">Diese Website bietet Zwei-Faktor-Authentifizierung an. Füge einen Einmalcode hinzu.</string>
+    <string name="t_16fb3eab477c">Diese Website nimmt Passkeys an. Du kannst dort in den Einstellungen deines Kontos einen erstellen.</string>
     <string name="t_cad9c4dace88">Damit verlassen du und deine Agenten den Tresor. Wenn niemand sonst ihn nutzt, wird er mit allem darin gelöscht.</string>
     <string name="t_1e2922868b61">Dieser Tresor kann nicht geteilt werden: Er enthält das Login für dein Plaintext-Konto samt Geheimschlüssel.</string>
     <string name="t_bd0299a63ac9">Dieser Tresor wurde inzwischen geändert. Versuch es noch einmal.</string>
@@ -1068,6 +1098,7 @@
     <string name="t_89e185c01d0d">Was darin steht, ist endgültig weg. Passwörter, die du gespeichert hast, bleiben in deinen Tresoren.</string>
     <string name="t_45dda0cb4d44">Wo sind deine Tresore?</string>
     <string name="t_991367efc145">Ziel</string>
+    <string name="t_478155808b4c">Welchen möchtest du behalten?</string>
     <string name="t_47b45c329e6b">Wer ihn gelesen, Einträge gespeichert oder gelöscht und den Zugriff geändert hat</string>
     <string name="t_780ff71c8f1f">WLAN</string>
     <string name="t_25c835a2db6a">WLAN-Netzwerke</string>
@@ -1166,6 +1197,7 @@
     <string name="t_ef3cdda2ce89">etwas, das der Server gesendet hat, besteht die Prüfung nicht, deshalb wurde nichts geändert</string>
     <string name="t_7df0bf92a043">SSH-Schlüssel</string>
     <string name="t_ccc084f7d38e">Tag {tags}</string>
+    <string name="t_8da0ea9e14a9">das lässt sich nicht verwerfen</string>
     <string name="t_19f46faf03f7">diese Änderung an den Sicherheitsschlüsseln ist fehlerhaft</string>
     <string name="t_6f2be1fa7eb1">dieser Code ist abgelaufen oder wurde schon verwendet: zeige auf dem neuen Gerät einen neuen an</string>
     <string name="t_b809a510dca2">das ist kein Plaintext-Verifizierungscode</string>
@@ -1302,6 +1334,7 @@
     <string name="t_86049e8260fe">{seats}, die Zahlung ist am {date} ausgelaufen.</string>
     <string name="t_014b5a6ad2c9">{seats}, noch nicht bezahlt.</string>
     <string name="t_6eaa4fa011b0">{seats}, bezahlt bis {date}.</string>
+    <string name="t_ee4a8388cf35">{site} hatte am {date} ein Datenleck, nachdem dieses Passwort festgelegt wurde. Ändere es.</string>
     <string name="t_05b98ae02b57">{site} in {app}</string>
     <string name="t_5fc8f51e47e7">{team} ist gelöscht.</string>
     <string name="t_2c4868fe865b">{title} hat keinen Einmalcode zum Ausfüllen.</string>

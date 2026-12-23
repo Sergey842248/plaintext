@@ -141,7 +141,7 @@ plaintext inject -i config.tpl -o config.yml       <span class="c"># {{ pt://Inf
 <tr><th scope="row"><code>update_item</code>, <code>merge_items</code>, <code>move_item</code>, <code>delete_item</code></th><td>Wijzigt een item of voegt duplicaten samen waar de agent mag bewerken, en verplaatst items naar een andere kluis of naar Recent verwijderd waar hij ook mag verwijderen.</td></tr>
 <tr><th scope="row"><code>create_vault</code></th><td>Maakt een kluis om items in te ordenen, die de eigenaar ook ziet en beheert.</td></tr>
 <tr><th scope="row"><code>create_child_key</code></th><td>Maakt een sleutel voor een subagent die alleen de items kan lezen die voor hem zijn gekozen. De sleutel gaat naar de sleutelhanger of een bestand, en het model ziet hem nooit.</td></tr>
-<tr><th scope="row"><code>watchtower</code></th><td>De items noemen met zwakke, hergebruikte of gelekte wachtwoorden, <code>http://</code>-adressen of zonder eenmalige code, op elk toegangsniveau, ook bij alleen namen. Het geeft alleen aan welke controles een item niet doorstaat, nooit een waarde.</td></tr>
+<tr><th scope="row"><code>watchtower</code></th><td>De items noemen met zwakke, hergebruikte of gelekte wachtwoorden, gelekte sites, <code>http://</code>-adressen of zonder eenmalige code, op elk toegangsniveau, ook bij alleen namen. Waar de agent de inhoud ziet, noemt het ook dubbele items, items die bijna verlopen en sites die toegangssleutels accepteren. Het geeft alleen aan welke controles een item niet doorstaat, nooit een waarde.</td></tr>
 <tr><th scope="row"><code>request_access</code></th><td>De eigenaar om toegang vragen; het verzoek komt in diens inbox terecht en verloopt na zeven dagen.</td></tr>
 </tbody>
 </table>

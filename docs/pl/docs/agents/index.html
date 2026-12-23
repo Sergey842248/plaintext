@@ -141,7 +141,7 @@ plaintext inject -i config.tpl -o config.yml       <span class="c"># {{ pt://Inf
 <tr><th scope="row"><code>update_item</code>, <code>merge_items</code>, <code>move_item</code>, <code>delete_item</code></th><td>Zmienia element lub scala duplikaty tam, gdzie agent może edytować, a tam, gdzie może też usuwać, przenosi elementy do innego sejfu lub do „Ostatnio usunięte”.</td></tr>
 <tr><th scope="row"><code>create_vault</code></th><td>Tworzy sejf do porządkowania elementów, który widzi i którym zarządza także właściciel.</td></tr>
 <tr><th scope="row"><code>create_child_key</code></th><td>Tworzy klucz dla agenta podrzędnego, który może czytać tylko wybrane dla niego elementy. Klucz trafia do pęku kluczy lub pliku, a model nigdy go nie widzi.</td></tr>
-<tr><th scope="row"><code>watchtower</code></th><td>Wskazuje elementy ze słabymi lub powtórzonymi hasłami, hasłami z wycieków, adresami <code>http://</code> albo bez kodu jednorazowego, na każdym poziomie dostępu, także w trybie „tylko nazwy”. Podaje tylko, których testów element nie przechodzi, nigdy żadnej wartości.</td></tr>
+<tr><th scope="row"><code>watchtower</code></th><td>Wskazuje elementy ze słabymi lub powtórzonymi hasłami, hasłami z wycieków, stronami, z których wyciekły dane, adresami <code>http://</code> albo bez kodu jednorazowego, na każdym poziomie dostępu, także w trybie „tylko nazwy”. Tam, gdzie agent widzi zawartość, wskazuje też duplikaty, elementy, które wkrótce wygasną, i strony obsługujące klucze dostępu. Podaje tylko, których testów element nie przechodzi, nigdy żadnej wartości.</td></tr>
 <tr><th scope="row"><code>request_access</code></th><td>Prosi właściciela o dostęp; prośba trafia do jego skrzynki odbiorczej i wygasa po siedmiu dniach.</td></tr>
 </tbody>
 </table>

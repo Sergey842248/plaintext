@@ -96,6 +96,7 @@
     <string name="t_8e2f412438af">Fecha de nacimiento</string>
     <string name="t_00def9ca4704">Bitwarden (.json)</string>
     <string name="t_e24f1bebec65">Filtradas</string>
+    <string name="t_32f11636b4c3">Sitios con filtraciones</string>
     <string name="t_c562731191ed">CSV (Chrome, Firefox, Safari y otros)</string>
     <string name="t_0718f49a798c">Puede cambiar</string>
     <string name="t_cb0ab3da0580">Puede editar</string>
@@ -109,11 +110,12 @@
     <string name="t_64fbd995d3b6">Cambiar</string>
     <string name="t_8c684290ce0b">Cambiar contraseña</string>
     <string name="t_63e32914d13d">Se cambió lo que puede hacer {name}</string>
+    <string name="t_070aedd7e664">Cambiado: {date}</string>
     <string name="t_4179d17051e3">Cambia y combina elementos, no elimina ninguno (las copias combinadas van a Archivados)</string>
     <string name="t_3b0476dcc5e8">Los cambios que todavía no hayan llegado al servidor se pierden.</string>
     <string name="t_a21cac4fdd03">Cambios pendientes de sincronizar</string>
     <string name="t_b6f59f08fd6d">Caracteres</string>
-    <string name="t_a96490413913">Buscar contraseñas filtradas</string>
+    <string name="t_d52142ae3216">Buscar contraseñas y sitios filtrados</string>
     <plurals name="t_b507d55673ac">
         <item quantity="one">Comprobando {n} elemento…</item>
         <item quantity="other">Comprobando {n} elementos…</item>
@@ -223,7 +225,9 @@
     <string name="t_fa8fc0432141">Descartar cambios</string>
     <string name="t_4cd0172b9fca">¿Descartar los cambios?</string>
     <string name="t_70afe9eff3f2">Descartar</string>
+    <string name="t_1d5200e8e2f6">Descartar esto para {title}</string>
     <string name="t_e8db5f4582e5">Descartados</string>
+    <string name="t_640c4fe05392">Descartado para {title}</string>
     <string name="t_e214b8a29923">Documento</string>
     <string name="t_687c82861c95">Documentos</string>
     <string name="t_5fd18784d69b">No vuelvas a importar desde esa app: se añadirían los elementos dos veces.</string>
@@ -238,6 +242,7 @@
         <item quantity="other">Se descartaron {n} cambios sin enviar</item>
     </plurals>
     <string name="t_9afe24a7846e">Al descartarlos, la bóveda se vuelve a descargar del servidor. Copia antes lo que quieras conservar.</string>
+    <string name="t_889a9cca7b59">Duplicados</string>
     <string name="t_212a304f67fc">Cada uno sirve para iniciar sesión una vez en lugar de tu llave de seguridad. Anótalos ahora y guárdalos lejos de tus llaves de seguridad: no se volverán a mostrar.</string>
     <string name="t_d68f88450b31">Cada vez que se inicia, espera a que lo permitas en tu Bandeja de entrada</string>
     <string name="t_5301648dcf6b">Editar</string>
@@ -253,8 +258,11 @@
     <string name="t_ee0137b66e2b">Todas las bóvedas</string>
     <string name="t_57010e2e5885">Todas las personas de este servidor</string>
     <string name="t_59dba69289bd">Todo, como alguien que puede ver</string>
+    <string name="t_3a0e54982d6e">Caducados o a punto de caducar</string>
+    <string name="t_7cd25a6a9d20">Caducó: {date}</string>
     <string name="t_a99be3da0c9d">Caduca</string>
     <string name="t_dde25e8fde22">Caduca: {date}</string>
+    <string name="t_b98d67213b38">Por caducar</string>
     <string name="t_6b440cd50680">Fecha de vencimiento</string>
     <string name="t_f3e4fadb9e37">Exportar</string>
     <string name="t_9e0307515e88">Exportar a un archivo de Bitwarden</string>
@@ -352,10 +360,12 @@
     <string name="t_f09b5d564f83">Se invitó a {name}.</string>
     <string name="t_478832afa8bb">Fecha de expedición</string>
     <string name="t_25f40d65c0b7">País emisor</string>
+    <string name="t_33e03f3ecba9">También descarga la lista de sitios con filtraciones de Have I Been Pwned y la compara aquí con tus elementos, así que nadie se entera de qué sitios usas.</string>
     <string name="t_55d2681b6857">La solicitud vino de {ip}.</string>
     <string name="t_519e165fd817">No puede cambiar la bóveda</string>
     <string name="t_dd3293eeaaee">Se quitará de todos los elementos que la tengan. Cada elemento conserva su versión anterior en su historial.</string>
     <string name="t_5dbd6e5b5023">Cuenta para tu almacenamiento: si ninguno de los demás tiene espacio para ella, se elimina para todos.</string>
+    <string name="t_e47962269e8e">Recibe todo lo que los demás tienen y a él le falta. Los demás van a Eliminados recientemente.</string>
     <string name="t_1188159ad8b1">No tiene ninguna de tus bóvedas.</string>
     <string name="t_916921553d9f">Se oculta solo en un minuto.</string>
     <string name="t_a9934aa7b31f">No está guardada para {name}. Rellénala solo si es aquí donde la usas.</string>
@@ -451,6 +461,14 @@
     <string name="t_1cb449c11266">Miembros</string>
     <string name="t_53bc9670e723">Membresía</string>
     <string name="t_e351fc50739c">Membresías</string>
+    <string name="t_ea8f0d02371e">Combinar</string>
+    <string name="t_c4047aa02718">Combinar las copias de {title}</string>
+    <plurals name="t_b187b05c2093">
+        <item quantity="one">¿Combinar {n} elemento?</item>
+        <item quantity="other">¿Combinar {n} elementos en uno?</item>
+    </plurals>
+    <string name="t_eecd403b9dfa">Combinado en {title}</string>
+    <string name="t_f655932a6da6">Combinar…</string>
     <string name="t_176f9c52f29f">Mes y año</string>
     <string name="t_a1e34f91579d">Más acciones</string>
     <string name="t_f86e8b756073">Más bóvedas para {name}</string>
@@ -499,6 +517,7 @@
     <string name="t_f4e12416c6b8">Sin elementos</string>
     <string name="t_4eeecae294d4">Todavía no hay ninguna credencial con código de un solo uso guardada para {name}. Busca para rellenar otra credencial.</string>
     <string name="t_982419b33724">No se abrió ninguna app de correo, así que se copiaron la dirección y los detalles: pégalos en un correo.</string>
+    <string name="t_ca7d9e54b112">Sin llave de acceso</string>
     <string name="t_50224ddd712e">Sin puesto</string>
     <string name="t_0ebedf366f8e">Ahora mismo no hay ningún enlace para compartir abierto. Para crear uno, abre un elemento y elige Compartir.</string>
     <string name="t_7199f93c9cd9">Sin bóvedas</string>
@@ -556,6 +575,7 @@
     <string name="t_8834f28507a4">Otras credenciales</string>
     <string name="t_51e174d34b4b">Los propietarios no pueden tener fecha de caducidad; en su lugar, dales acceso de edición con fecha de caducidad.</string>
     <string name="t_3adadd31e712">PIN</string>
+    <string name="t_d82fa4747abc">Llave de acceso disponible</string>
     <string name="t_20fc1dc97060">Llave de acceso eliminada</string>
     <string name="t_8bd4eac13adf">Llave de acceso para {site} añadida</string>
     <string name="t_135d13c07aec">Llave de acceso para {site} eliminada</string>
@@ -765,6 +785,7 @@
     <string name="t_044b852f30b6">Mostrar contraseña</string>
     <string name="t_ec2cd05235df">Mostrar el código</string>
     <string name="t_4f7efc7a19e2">Mostrar el código de inicio de sesión</string>
+    <string name="t_b55235851a3f">Volver a mostrar esto para {title}</string>
     <string name="t_d221a0485c51">Mostrar {label} en letra grande</string>
     <string name="t_037d382ab4ef">Muestra solo el título</string>
     <string name="t_fdf6a8d33d0b">Muestra: {what}</string>
@@ -889,6 +910,7 @@
     <string name="t_71583fc9c71b">No se tocó la llave de seguridad a tiempo. Vuelve a intentarlo.</string>
     <string name="t_3ddeeaac9af3">El propio PIN FIDO2 de la llave de seguridad, no tu contraseña.</string>
     <string name="t_0ff19029c057">El propio PIN FIDO2 de la llave de seguridad, no tu contraseña: la llave lo pide antes de crear una credencial. Déjalo vacío si tu llave de seguridad no tiene.</string>
+    <string name="t_2c4adbdded4e">Las listas de sitios con filtraciones y de sitios que admiten llaves de acceso son de Have I Been Pwned y 2factorauth (CC BY 4.0).</string>
     <string name="t_55beb5715c0b">Los números coinciden</string>
     <string name="t_cd0500945c03">Los que tienes ahora dejarán de funcionar</string>
     <string name="t_3f1d841a5e51">La página que abre los enlaces compartidos. Si alojas tu propia copia, pon aquí su dirección; nunca la alojes en tu servidor de bóvedas.</string>
@@ -903,6 +925,7 @@
     <string name="t_bd8d0b0fe173">La bóveda recibe una clave nueva, así que su clave no puede abrir nada de lo que se añada a partir de ahora.</string>
     <string name="t_69ade085c307">La bóveda recibe una clave nueva, así que no podrá abrir nada de lo que se añada a partir de ahora. Lo que ya haya visto puede seguir en sus dispositivos.</string>
     <string name="t_737972491c2e">Cambió el nombre o la descripción de la bóveda</string>
+    <string name="t_849faea67a53">Sus contraseñas son distintas. La del elemento que conservas sigue en uso y las demás van a su historial de contraseñas.</string>
     <string name="t_7ddd5e45802e">Su nombre de usuario</string>
     <string name="t_6f6381adb921">Así, solo una llave de seguridad que pida el dispositivo que inicia sesión (la CLI de Plaintext, la extensión del navegador, las apps de Plaintext o la app web en la dirección propia de tu servidor), o un código de recuperación, completa un inicio de sesión, de modo que nadie puede engañarte para que apruebes el suyo. Entonces, un iPad necesita un código de recuperación para iniciar sesión, salvo en Plaintext Cloud. Activarlo cierra la sesión de los dispositivos que tu llave de seguridad no dejó entrar.</string>
     <string name="t_f1791bb38227">No hay una única credencial guardada en este sitio para esa contraseña.</string>
@@ -936,6 +959,8 @@
     <string name="t_c315216a451b">Se cerró la sesión en este dispositivo. Escribe tu contraseña para volver a iniciar sesión.</string>
     <string name="t_86f6aa06140d">La copia de la clave secreta de este dispositivo no es de esta cuenta: vuelve a iniciar sesión con tu kit de emergencia.</string>
     <string name="t_51e97723d3bc">No se pudo leer la copia guardada en este dispositivo, así que se reemplazó por la del servidor</string>
+    <string name="t_62ec70e39d26">Esto caducó el {date}. Actualízalo, o archívalo si ya no lo necesitas.</string>
+    <string name="t_e3bc6c52e238">Esto caduca el {date}.</string>
     <string name="t_0bb512910b96">Esto caducó.</string>
     <string name="t_aa692e2e5632">Esta es una página web dentro de una app, {name}, y Plaintext no puede comprobar su dirección. Rellena la credencial solo si es aquí donde la usas.</string>
     <string name="t_26795081276a">Esta es la única vez que se muestra. Guárdala donde se ejecuta el agente; cualquiera que la tenga actúa como {name}.</string>
@@ -949,6 +974,10 @@
     <string name="t_3599e60bd8ac">El PIN de esta llave de seguridad está bloqueado tras demasiados intentos fallidos. Restablecer su app FIDO2 (con Yubico Authenticator, por ejemplo) lo desbloquea, pero borra sus otras credenciales FIDO2.</string>
     <string name="t_4a145bea7e04">Esta credencial no tiene ningún código de un solo uso que rellenar.</string>
     <string name="t_a182d3b55f62">Esta credencial no tiene nada que rellenar aquí.</string>
+    <plurals name="t_fb27388eadc3">
+        <item quantity="one">Esto parece una copia de {n} elemento más de esta bóveda. Watchtower puede combinarlos.</item>
+        <item quantity="other">Esto parece una copia de {n} elementos más de esta bóveda. Watchtower puede combinarlos.</item>
+    </plurals>
     <string name="t_3b38e20f04ee">Así te aseguras de que tu servidor no pueda cambiar su clave por una propia. Compara los números cara a cara o en una llamada, o escanea su código mientras esa persona escanea el tuyo.</string>
     <string name="t_e40477f3a1ec">Esta página no tiene una dirección web que guardar.</string>
     <plurals name="t_ea29fc6ad2ba">
@@ -970,6 +999,7 @@
     <string name="t_938f109bdb8a">Este inicio de sesión tardó demasiado. Vuelve a desbloquear para empezar de nuevo.</string>
     <string name="t_95faa76ae3d2">El estado guardado de este inicio de sesión está dañado; vuelve a iniciar sesión.</string>
     <string name="t_b9aeca2d5897">Este sitio ofrece autenticación de dos factores. Añade un código de un solo uso.</string>
+    <string name="t_16fb3eab477c">Este sitio admite llaves de acceso. Puedes crear una allí, en los ajustes de tu cuenta.</string>
     <string name="t_cad9c4dace88">Esto te saca a ti y a tus agentes de la bóveda. Si nadie más la usa, se elimina con todo lo que contiene.</string>
     <string name="t_1e2922868b61">Esta bóveda no se puede compartir: contiene la credencial de tu cuenta de Plaintext, con su clave secreta.</string>
     <string name="t_bd0299a63ac9">Esta bóveda cambió mientras tanto. Vuelve a intentarlo.</string>
@@ -1068,6 +1098,7 @@
     <string name="t_89e185c01d0d">Lo que contiene desaparece para siempre. Las contraseñas que guardaste siguen en tus bóvedas.</string>
     <string name="t_45dda0cb4d44">¿Dónde están tus bóvedas?</string>
     <string name="t_991367efc145">Adónde va</string>
+    <string name="t_478155808b4c">¿Cuál quieres conservar?</string>
     <string name="t_47b45c329e6b">Quién la leyó, guardó o eliminó elementos y cambió quién tiene acceso</string>
     <string name="t_780ff71c8f1f">Wi-Fi</string>
     <string name="t_25c835a2db6a">Redes Wi-Fi</string>
@@ -1166,6 +1197,7 @@
     <string name="t_ef3cdda2ce89">algo que envió el servidor no supera la verificación, así que no se cambió nada</string>
     <string name="t_7df0bf92a043">clave SSH</string>
     <string name="t_ccc084f7d38e">etiquetados con {tags}</string>
+    <string name="t_8da0ea9e14a9">eso no se puede descartar</string>
     <string name="t_19f46faf03f7">ese cambio en las llaves de seguridad no tiene el formato correcto</string>
     <string name="t_6f2be1fa7eb1">ese código caducó o ya se usó: muestra uno nuevo en el dispositivo nuevo</string>
     <string name="t_b809a510dca2">ese no es un código de verificación de Plaintext</string>
@@ -1302,6 +1334,7 @@
     <string name="t_86049e8260fe">{seats}; su pago venció el {date}.</string>
     <string name="t_014b5a6ad2c9">{seats}, todavía sin pagar.</string>
     <string name="t_6eaa4fa011b0">{seats}, pagado hasta el {date}.</string>
+    <string name="t_ee4a8388cf35">{site} sufrió una filtración de datos el {date}, después de que se estableciera esta contraseña. Cámbiala.</string>
     <string name="t_05b98ae02b57">{site} en {app}</string>
     <string name="t_5fc8f51e47e7">Se eliminó {team}.</string>
     <string name="t_2c4868fe865b">{title} no tiene ningún código de un solo uso que rellenar.</string>

@@ -7,7 +7,7 @@ use crate::store::{Keychain, Known, Settings};
 use gtk::gdk;
 use gtk::glib;
 use gtk::prelude::*;
-use plaintext_ffi::{AccountInfo, AgentApproval, AgentInfo, AuditData, Finding, ImportFormat, ImportListener, ImportPart, ImportResult, ImportStep, InboxEntry, ItemData, ItemSummary, LoginResult, MemberInfo, NoticeInfo, PlaintextApp, PlaintextError, Role, SessionData, SigninKeysData, UnlockData, VaultInfo, WatchItem};
+use plaintext_ffi::{AccountInfo, AgentApproval, AgentInfo, AuditData, DuplicateGroup, Finding, ImportFormat, ImportListener, ImportPart, ImportResult, ImportStep, InboxEntry, ItemData, ItemSummary, LoginResult, MemberInfo, NoticeInfo, PlaintextApp, PlaintextError, Role, SessionData, SigninKeysData, UnlockData, VaultInfo, WatchItem};
 use std::cell::{Cell, RefCell};
 use std::collections::{HashMap, HashSet};
 use std::rc::Rc;
@@ -175,6 +175,10 @@ pub struct Model {
     pub watch: RefCell<Vec<WatchItem>>,
     /// Items with a Watchtower finding dismissed, which would show otherwise (`findings` are the dismissed ones).
     pub dismissed: RefCell<Vec<WatchItem>>,
+    /// Items that look like copies of each other, a group in one vault each.
+    pub duplicates: RefCell<Vec<DuplicateGroup>>,
+    /// The list of breached sites is here, so `watch` knows of them.
+    pub sites_known: Cell<bool>,
     /// Watchtower's breach check: how many breaches each item's password was seen in (`ItemRef::key`), when > 0.
     pub breached: RefCell<HashMap<String, u64>>,
     pub breach_checking: Cell<bool>,
@@ -299,6 +303,8 @@ impl Model {
             total: Cell::new(0),
             watch: RefCell::default(),
             dismissed: RefCell::default(),
+            duplicates: RefCell::default(),
+            sites_known: Cell::new(false),
             breached: RefCell::default(),
             breach_checking: Cell::new(false),
             breach_checked: Cell::new(false),
@@ -950,6 +956,8 @@ impl Model {
         self.vaults.borrow_mut().clear();
         self.watch.borrow_mut().clear();
         self.dismissed.borrow_mut().clear();
+        self.duplicates.borrow_mut().clear();
+        self.sites_known.set(false);
         self.reset_breaches();
         // After the run counter moved on, so a lookup finishing now can't put its count back.
         self.forget_breach_lookups();
@@ -1054,8 +1062,11 @@ impl Model {
         if last.is_some_and(|a| !a.is_empty() && gone(&a)) {
             self.settings.borrow_mut().last_item.clear();
         }
-        *self.watch.borrow_mut() = self.core.watchtower();
-        *self.dismissed.borrow_mut() = self.core.watchtower_dismissed();
+        let found = self.core.watchtower();
+        *self.watch.borrow_mut() = found.items;
+        *self.dismissed.borrow_mut() = found.dismissed;
+        *self.duplicates.borrow_mut() = found.duplicates;
+        self.sites_known.set(found.sites_known);
         // One pass over every item: the sidebar's kinds and tags, and the breach check.
         let every = self.core.items(None, None, String::new(), false);
         let (kinds, tags) = kinds_and_tags(&every);
@@ -1093,10 +1104,10 @@ impl Model {
             Filter::Favorites => all(false).into_iter().filter(|i| i.favorite).collect(),
             Filter::Watchtower => {
                 let (watch, dismissed, breached) = (self.watch.borrow(), self.dismissed.borrow(), self.breached.borrow());
-                let is = |w: &WatchItem, i: &ItemSummary| w.account_id == i.account_id && w.vault_id == i.vault_id && w.id == i.id;
+                let flagged: HashSet<(&str, &str, &str)> = watch.iter().chain(dismissed.iter()).map(|w| (w.account_id.as_str(), w.vault_id.as_str(), w.id.as_str())).collect();
                 all(false)
                     .into_iter()
-                    .filter(|i| breached.contains_key(&ItemRef::of(i).key()) || watch.iter().any(|w| is(w, i)) || dismissed.iter().any(|w| is(w, i) && w.findings.contains(&Finding::NoTwoFactor)))
+                    .filter(|i| breached.contains_key(&ItemRef::of(i).key()) || flagged.contains(&(i.account_id.as_str(), i.vault_id.as_str(), i.id.as_str())))
                     .collect()
             }
             Filter::All => all(false),
@@ -1595,15 +1606,27 @@ impl Model {
         self.act(move |c| c.set_flags(r.account, r.vault, r.item, favorite, archived), |_, _| {});
     }
 
-    /// Dismiss Watchtower's two-factor note on an item, on every device, with Undo on the toast; or show it again.
-    pub fn dismiss_two_factor(self: &Rc<Self>, r: &ItemRef, title: &str, dismissed: bool) {
+    /// Dismiss a Watchtower finding on an item (`ids`: a group of copies in its vault), on every device, with Undo on
+    /// the toast; or show it again.
+    pub fn dismiss_finding(self: &Rc<Self>, finding: Finding, r: &ItemRef, ids: Vec<String>, title: &str, dismissed: bool) {
         let (r2, rr, title) = (r.clone(), r.clone(), if title.is_empty() { t("Untitled").to_string() } else { title.to_string() });
-        self.act(move |c| c.set_dismissed(r2.account, r2.vault, r2.item, Finding::NoTwoFactor, dismissed), move |m, _| {
+        let ids2 = ids.clone();
+        self.act(move |c| c.set_dismissed(r2.account, r2.vault, ids2, finding, dismissed), move |m, _| {
             if dismissed {
                 let m2 = m.clone();
-                m.toast_undo(&tf("Stopped suggesting two-factor for {title}", &[("title", &title)]), move || m2.dismiss_two_factor(&rr, &title, false));
+                let said = if finding == Finding::NoTwoFactor { tf("Stopped suggesting two-factor for {title}", &[("title", &title)]) } else { tf("Dismissed for {title}", &[("title", &title)]) };
+                m.toast_undo(&said, move || m2.dismiss_finding(finding, &rr, ids.clone(), &title, false));
             }
         });
+    }
+
+    /// Make one item of a group of copies: `keep` gets everything the others have that it doesn't, and they go to
+    /// Recently Deleted.
+    pub fn merge(self: &Rc<Self>, g: &DuplicateGroup, keep: &ItemSummary) {
+        let others: Vec<String> = g.items.iter().map(|i| i.id.clone()).filter(|i| *i != keep.id).collect();
+        let (account, vault, id) = (g.account_id.clone(), g.vault_id.clone(), keep.id.clone());
+        let title = if keep.title.is_empty() { t("Untitled").to_string() } else { keep.title.clone() };
+        self.act(move |c| c.merge_items(account, vault, id, others), move |m, _| m.toast(&tf("Merged into {title}", &[("title", &title)])));
     }
 
     /// Deleting moves the item to Recently Deleted, with Undo on the toast instead of asking first.
@@ -1755,6 +1778,9 @@ impl Model {
         self.save_settings();
         self.reset_breaches();
         self.forget_breach_lookups();
+        if !on {
+            self.core.forget_breached_sites();
+        }
         self.reload();
         if on {
             self.check_breaches();
@@ -1775,6 +1801,7 @@ impl Model {
     }
 
     /// Ask Have I Been Pwned about every password: only the first 5 characters of each one's SHA-1 leave this computer.
+    /// Its list of breached sites comes whole, once a day.
     pub fn check_breaches(self: &Rc<Self>) {
         if self.breach_checking.get() || self.locked.get() || !self.settings.borrow().breach_check {
             return;
@@ -1798,8 +1825,9 @@ impl Model {
             }
             this.breach_checking.set(false);
             match r {
-                Some(Ok(found)) => {
+                Some(Ok((found, sites))) => {
                     *this.breached.borrow_mut() = found;
+                    *this.breach_error.borrow_mut() = sites;
                     this.breach_checked.set(true);
                 }
                 Some(Err(e)) => *this.breach_error.borrow_mut() = Some(e),
@@ -2097,12 +2125,19 @@ fn read_import(path: &std::path::Path) -> std::io::Result<Vec<u8>> {
     Ok(std::mem::take(&mut *data))
 }
 
+/// `breach_counts`' counts, and why the list of breached sites didn't come, if it didn't.
+type Counted = (HashMap<String, u64>, Option<String>);
+
 /// How many breaches each item's password was seen in (those seen at all), asking only about passwords not in `seen`;
 /// `None` when `run` was superseded (a lock, the check turned off, or a newer check). Stops at the first failed lookup:
 /// offline, each of the rest would wait out its own timeout.
-fn breach_counts(c: &PlaintextApp, now: &AtomicU64, run: u64, seen: &Mutex<HashMap<[u8; 32], u64>>, progress: &[AtomicU64; 2]) -> Option<Result<HashMap<String, u64>, String>> {
+fn breach_counts(c: &PlaintextApp, now: &AtomicU64, run: u64, seen: &Mutex<HashMap<[u8; 32], u64>>, progress: &[AtomicU64; 2]) -> Option<Result<Counted, String>> {
     use sha2::{Digest, Sha256};
     let mut found = HashMap::new();
+    let failed = |e: PlaintextError| match e {
+        PlaintextError::Network { .. } => t("Couldn’t reach Have I Been Pwned, so the breach check didn’t finish. Check your connection and try again.").to_string(),
+        e => error_text(&e),
+    };
     let items = c.breach_items();
     progress[1].store(items.len() as u64, Ordering::SeqCst);
     for (done, s) in items.into_iter().enumerate() {
@@ -2129,15 +2164,19 @@ fn breach_counts(c: &PlaintextApp, now: &AtomicU64, run: u64, seen: &Mutex<HashM
                     g.insert(hash, n);
                     n
                 }
-                Err(PlaintextError::Network { .. }) => return Some(Err(t("Couldn’t reach Have I Been Pwned, so the breach check didn’t finish. Check your connection and try again.").to_string())),
-                Err(e) => return Some(Err(error_text(&e))),
+                Err(e) => return Some(Err(failed(e))),
             },
         };
         if n > 0 {
             found.insert(r.key(), n);
         }
     }
-    (now.load(Ordering::SeqCst) == run).then_some(Ok(found))
+    if now.load(Ordering::SeqCst) != run {
+        return None;
+    }
+    // Last, so the passwords are checked without it too.
+    let sites = c.load_breached_sites().err().map(failed);
+    Some(Ok((found, sites)))
 }
 
 /// Time since boot, the time asleep included (`Instant` stops while suspended; the wall clock can be set back).

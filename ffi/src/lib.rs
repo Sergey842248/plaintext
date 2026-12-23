@@ -731,19 +731,27 @@ pub struct KindInfo {
 
 #[derive(uniffi::Enum, Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Finding {
+    BreachedSite,
     Weak,
     Reused,
     Unsecured,
+    Expiring,
+    Duplicate,
     NoTwoFactor,
+    PasskeyAvailable,
 }
 
 impl From<tools::Finding> for Finding {
     fn from(f: tools::Finding) -> Self {
         match f {
+            tools::Finding::BreachedSite => Finding::BreachedSite,
             tools::Finding::Weak => Finding::Weak,
             tools::Finding::Reused => Finding::Reused,
             tools::Finding::Unsecured => Finding::Unsecured,
+            tools::Finding::Expiring => Finding::Expiring,
+            tools::Finding::Duplicate => Finding::Duplicate,
             tools::Finding::NoTwoFactor => Finding::NoTwoFactor,
+            tools::Finding::PasskeyAvailable => Finding::PasskeyAvailable,
         }
     }
 }
@@ -751,15 +759,19 @@ impl From<tools::Finding> for Finding {
 impl From<Finding> for tools::Finding {
     fn from(f: Finding) -> Self {
         match f {
+            Finding::BreachedSite => tools::Finding::BreachedSite,
             Finding::Weak => tools::Finding::Weak,
             Finding::Reused => tools::Finding::Reused,
             Finding::Unsecured => tools::Finding::Unsecured,
+            Finding::Expiring => tools::Finding::Expiring,
+            Finding::Duplicate => tools::Finding::Duplicate,
             Finding::NoTwoFactor => tools::Finding::NoTwoFactor,
+            Finding::PasskeyAvailable => tools::Finding::PasskeyAvailable,
         }
     }
 }
 
-#[derive(uniffi::Record)]
+#[derive(uniffi::Record, Clone)]
 pub struct WatchItem {
     pub account_id: String,
     pub vault_id: String,
@@ -769,6 +781,37 @@ pub struct WatchItem {
     pub findings: Vec<Finding>,
     /// For reused passwords: how many other items share it.
     pub reused_with: u32,
+    /// For `Expiring`: the last day it's good, in Unix seconds (10:00 UTC, so it's that day in local time too), or 0.
+    pub expires: u64,
+    /// Whether that day is past.
+    pub expired: bool,
+    /// For `BreachedSite`: what the breach is called ("Adobe") and its day (like `expires`), or "" and 0.
+    pub breach: String,
+    pub breach_day: u64,
+    /// For `Duplicate`: how many other items of its vault look like it (`Watch::duplicates` has them).
+    pub copies: u32,
+}
+
+/// Items of one vault that look like copies of each other, the one to keep first (the one changed last).
+#[derive(uniffi::Record, Clone)]
+pub struct DuplicateGroup {
+    pub account_id: String,
+    pub vault_id: String,
+    pub items: Vec<ItemSummary>,
+    /// Two of them have different passwords, so whoever merges them should know which one stays.
+    pub passwords_differ: bool,
+}
+
+/// What Watchtower found (`PlaintextApp::watchtower`).
+#[derive(uniffi::Record, Clone, Default)]
+pub struct Watch {
+    /// Items with something to fix, by title.
+    pub items: Vec<WatchItem>,
+    /// Items with a finding dismissed (`set_dismissed`) that would show otherwise; their `findings` are those.
+    pub dismissed: Vec<WatchItem>,
+    pub duplicates: Vec<DuplicateGroup>,
+    /// The list of breached sites is here (`load_breached_sites`): without it, there being no `BreachedSite` means nothing.
+    pub sites_known: bool,
 }
 
 #[derive(uniffi::Record)]
@@ -1530,11 +1573,15 @@ pub fn server_info(server: String) -> Res<ServerInfo> {
 #[uniffi::export]
 pub fn breach_count(password: String) -> Res<u64> {
     let password = Zeroizing::new(password);
-    plaintext_client::breach_count(&Http::new(plaintext_client::BREACH_API), &password).map_err(|e| match e {
-        // Have I Been Pwned's refusal, never the vault server's (no signing out on its 401).
+    plaintext_client::breach_count(&Http::new(plaintext_client::BREACH_API), &password).map_err(breach_error)
+}
+
+/// Have I Been Pwned's refusal, never the vault server's (no signing out on its 401).
+fn breach_error(e: ClientError) -> PlaintextError {
+    match e {
         ClientError::Server(code, message) => PlaintextError::Server { code, message },
         e => e.into(),
-    })
+    }
 }
 
 fn normalize_server(server: &str) -> Res<String> {
@@ -1721,6 +1768,17 @@ pub struct PlaintextApp {
     /// Counts the times it locked or signed out of an account: what the SSH agent was allowed "once" ends with the next
     /// one (ssh_agent.rs).
     locks: std::sync::atomic::AtomicU64,
+    sites: Mutex<Sites>,
+}
+
+/// Have I Been Pwned's breached sites, while the breach check is on (`load_breached_sites`).
+#[derive(Default)]
+struct Sites {
+    list: Arc<plaintext_client::plaintext_core::findings::SiteBreaches>,
+    /// When it came, or None: not here.
+    at: Option<std::time::Instant>,
+    /// Moved each time the check is turned off, so a download running then keeps nothing.
+    run: u64,
 }
 
 /// For a Save a lock came in on while it waited (`keep_locked`). Held while this device's copies are written
@@ -1897,7 +1955,7 @@ impl PlaintextApp {
     /// names this device in the session list.
     #[uniffi::constructor]
     pub fn new(dir: String, device: String) -> Self {
-        PlaintextApp { dir: dir.into(), device, accounts: RwLock::default(), rows: RwLock::default(), vaults: RwLock::default(), pending: Mutex::default(), pending_gen: Default::default(), site_icons: Default::default(), icon_run: Default::default(), unsaved: Mutex::default(), locked: Mutex::default(), locks: Default::default() }
+        PlaintextApp { dir: dir.into(), device, accounts: RwLock::default(), rows: RwLock::default(), vaults: RwLock::default(), pending: Mutex::default(), pending_gen: Default::default(), site_icons: Default::default(), icon_run: Default::default(), unsaved: Mutex::default(), locked: Mutex::default(), locks: Default::default(), sites: Mutex::default() }
     }
 
     // ----- Accounts -----
@@ -2710,23 +2768,53 @@ impl PlaintextApp {
         Ok(s.download_file(&vid, f)?)
     }
 
-    /// Local Watchtower checks over every account's vaults (archived items
-    /// skipped), without what an item dismissed (`set_dismissed`).
-    pub fn watchtower(&self) -> Vec<WatchItem> {
-        self.watch(false)
+    /// Local Watchtower checks over every account's vaults (archived items skipped), with the breached sites once
+    /// `load_breached_sites` brought them.
+    pub fn watchtower(&self) -> Watch {
+        self.watch()
     }
 
-    /// Items with a Watchtower finding dismissed (`set_dismissed`) that would
-    /// show otherwise; `findings` are the dismissed ones.
-    pub fn watchtower_dismissed(&self) -> Vec<WatchItem> {
-        self.watch(true)
+    /// Download Have I Been Pwned's list of breached sites, for `watchtower`: once the person turned the breach check
+    /// on. The whole list, the same request for everyone: which of the sites are theirs stays on the device. Kept in
+    /// memory for a day; asked again sooner, it does nothing.
+    pub fn load_breached_sites(&self) -> Res<()> {
+        let run = {
+            let s = self.sites.lock().expect("lock");
+            if s.at.is_some_and(|at| at.elapsed() < std::time::Duration::from_secs(24 * 3600)) {
+                return Ok(());
+            }
+            s.run
+        };
+        let list = plaintext_client::breached_sites(&Http::new(plaintext_client::SITES_API)).map_err(breach_error)?;
+        let mut s = self.sites.lock().expect("lock");
+        // Turned off meanwhile.
+        if s.run == run {
+            (s.list, s.at) = (Arc::new(list), Some(std::time::Instant::now()));
+        }
+        Ok(())
     }
 
-    /// Dismiss a Watchtower finding on an item, or show it again, on every
-    /// device: it syncs with the item, without making a new version.
-    pub fn set_dismissed(&self, account: String, vault: String, id: String, finding: Finding, dismissed: bool) -> Res<()> {
-        let (vid, iid) = (hex_id(&vault)?, hex_id(&id)?);
-        self.local_first(&account, &vid, |s| Ok(s.set_dismissed(&vid, iid, &tools::Finding::from(finding), dismissed)?))
+    /// The breach check was turned off: `watchtower` says nothing of breached sites until it's on again.
+    pub fn forget_breached_sites(&self) {
+        let mut s = self.sites.lock().expect("lock");
+        *s = Sites { run: s.run + 1, ..Default::default() };
+    }
+
+    /// Dismiss a Watchtower finding on items of one vault (all of a `DuplicateGroup`, else one), or show it again, on
+    /// every device: it syncs with the item, without making a new version.
+    pub fn set_dismissed(&self, account: String, vault: String, ids: Vec<String>, finding: Finding, dismissed: bool) -> Res<()> {
+        let vid = hex_id(&vault)?;
+        let ids = ids.iter().map(|i| hex_id(i)).collect::<Res<Vec<_>>>()?;
+        let sites = self.sites.lock().expect("lock").list.clone();
+        self.local_first(&account, &vid, |s| Ok(s.set_dismissed(&vid, &ids, finding.into(), dismissed, &sites)?))
+    }
+
+    /// Make one item of duplicates in one vault: `keep`, with everything the `others` have that it doesn't, and the
+    /// others in Recently Deleted (`organize::merged`; the version before it is in keep's history).
+    pub fn merge_items(&self, account: String, vault: String, keep: String, others: Vec<String>) -> Res<()> {
+        let (vid, keep) = (hex_id(&vault)?, hex_id(&keep)?);
+        let others = others.iter().map(|i| hex_id(i)).collect::<Res<Vec<_>>>()?;
+        self.local_first(&account, &vid, |s| Ok(s.merge_items(&vid, keep, &others, true).map(drop)?))
     }
 
     /// Parse and save imported data into one account. Source vaults land in its
@@ -4378,25 +4466,49 @@ impl PlaintextApp {
         r
     }
 
-    /// `watchtower`, or with `dismissed` its dismissed findings instead.
-    fn watch(&self, dismissed: bool) -> Vec<WatchItem> {
+    /// See `watchtower`.
+    fn watch(&self) -> Watch {
+        let (sites, sites_known) = {
+            let s = self.sites.lock().expect("lock");
+            (s.list.clone(), s.at.is_some())
+        };
+        let read_only: BTreeSet<(String, String)> = self.vaults.read().expect("lock").iter().filter(|v| !matches!(v.role, Some(Role::Writer | Role::Owner))).map(|v| (v.account_id.clone(), v.id.clone())).collect();
         let all = self.rows.read().expect("lock");
-        // A vault shared between two of your accounts counts once (`tools::watch`).
-        tools::watch(all.iter().map(|r| (&r.account, r.vault, r.id, &r.item)))
-            .into_iter()
-            .filter_map(|f| {
-                let findings = if dismissed { &f.dismissed } else { &f.findings };
-                (!findings.is_empty()).then(|| WatchItem {
-                    account_id: f.key.clone(),
-                    vault_id: f.vault.to_string(),
-                    id: f.id.to_string(),
-                    title: f.item.title.clone(),
-                    subtitle: f.item.subtitle(),
-                    findings: findings.iter().map(|x| Finding::from(x.clone())).collect(),
-                    reused_with: f.reused_with,
-                })
-            })
-            .collect()
+        let mut rows: Vec<&Row> = all.iter().collect();
+        // A vault shared between two of your accounts counts once (`tools::watch`), as the first one's: the one that may
+        // change it, for Change, Merge and Dismiss.
+        if !read_only.is_empty() {
+            rows.sort_by_cached_key(|r| read_only.contains(&(r.account.clone(), r.vault.to_string())));
+        }
+        let now = now_ms();
+        let found = tools::watch(rows.into_iter().map(|r| (r, r.vault, r.id, &r.item)), tools::Now { ms: now, breaches: &sites });
+        let day = |ms: u64| tools::on_the_day(ms) / 1000;
+        let item = |f: &tools::Flagged<&Row>, findings: Vec<tools::Finding>| WatchItem {
+            account_id: f.key.account.clone(),
+            vault_id: f.vault.to_string(),
+            id: f.id.to_string(),
+            title: f.item.title.clone(),
+            subtitle: f.item.subtitle(),
+            findings: findings.into_iter().map(Finding::from).collect(),
+            reused_with: f.reused_with,
+            expires: f.expires.map(day).unwrap_or_default(),
+            expired: f.expired(now),
+            breach: f.breach.as_ref().map(|b| b.name.clone()).unwrap_or_default(),
+            breach_day: f.breach.as_ref().map(|b| day(b.date)).unwrap_or_default(),
+            copies: f.copy_count() as u32,
+        };
+        let duplicates = tools::duplicate_groups(&found).into_iter().map(|g| {
+            let passwords: BTreeSet<&str> = g.iter().map(|f| f.item.password.as_str()).filter(|p| !p.is_empty()).collect();
+            DuplicateGroup { account_id: g[0].key.account.clone(), vault_id: g[0].vault.to_string(), items: g.iter().map(|f| summary(f.key)).collect(), passwords_differ: passwords.len() > 1 }
+        });
+        // One an app doesn't offer to dismiss stays out of its list too.
+        let off = |f: &tools::Flagged<&Row>| f.dismissed.iter().copied().filter(tools::Finding::dismissible).collect::<Vec<_>>();
+        Watch {
+            items: found.iter().filter(|f| !f.findings.is_empty()).map(|f| item(f, f.findings.clone())).collect(),
+            dismissed: found.iter().map(|f| (f, off(f))).filter(|(_, o)| !o.is_empty()).map(|(f, o)| item(f, o)).collect(),
+            duplicates: duplicates.collect(),
+            sites_known,
+        }
     }
 
     /// Like `with`, but a network failure isn't one: the change is saved on this

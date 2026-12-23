@@ -47,6 +47,10 @@
 "one": "Its {n} child agent goes too, with its copies.",
 "other": "Its {n} child agents go too, with their copies."
 },
+"Merge {n} items into one?": {
+"one": "Merge {n} item into one?",
+"other": "Merge {n} items into one?"
+},
 "Move {n} items to:": {
 "one": "Move {n} item to:",
 "other": "Move {n} items to:"
@@ -90,6 +94,10 @@
 "Stopped after {done} of {n} items": {
 "one": "Stopped after {done} of {n} item",
 "other": "Stopped after {done} of {n} items"
+},
+"This looks like a copy of {n} other items in this vault. Watchtower can merge them.": {
+"one": "This looks like a copy of {n} other item in this vault. Watchtower can merge them.",
+"other": "This looks like a copy of {n} other items in this vault. Watchtower can merge them."
 },
 "This password appeared in {n} data breaches. Change it.": {
 "one": "This password appeared in {n} data breach. Change it.",

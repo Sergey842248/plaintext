@@ -95,6 +95,7 @@
     <string name="t_8e2f412438af">생년월일</string>
     <string name="t_00def9ca4704">Bitwarden (.json)</string>
     <string name="t_e24f1bebec65">유출</string>
+    <string name="t_32f11636b4c3">유출된 사이트</string>
     <string name="t_c562731191ed">CSV (Chrome, Firefox, Safari 등)</string>
     <string name="t_0718f49a798c">변경할 수 있는 것</string>
     <string name="t_cb0ab3da0580">편집 가능</string>
@@ -108,11 +109,12 @@
     <string name="t_64fbd995d3b6">변경</string>
     <string name="t_8c684290ce0b">비밀번호 변경</string>
     <string name="t_63e32914d13d">{name}의 권한을 변경했어요</string>
+    <string name="t_070aedd7e664">변경: {date}</string>
     <string name="t_4179d17051e3">항목을 변경하고 병합하지만 삭제하지는 않아요(병합된 사본은 아카이브로 이동)</string>
     <string name="t_3b0476dcc5e8">아직 서버에 전달되지 않은 변경 사항은 사라져요.</string>
     <string name="t_a21cac4fdd03">동기화 대기 중인 변경 사항</string>
     <string name="t_b6f59f08fd6d">문자</string>
-    <string name="t_a96490413913">유출된 비밀번호 확인</string>
+    <string name="t_d52142ae3216">유출된 비밀번호와 사이트 확인</string>
     <plurals name="t_b507d55673ac">
         <item quantity="other">항목 {n}개 확인 중…</item>
     </plurals>
@@ -219,7 +221,9 @@
     <string name="t_fa8fc0432141">변경 사항 버리기</string>
     <string name="t_4cd0172b9fca">변경 사항을 버릴까요?</string>
     <string name="t_70afe9eff3f2">닫기</string>
+    <string name="t_1d5200e8e2f6">{title}에서 이 알림 닫기</string>
     <string name="t_e8db5f4582e5">닫음</string>
+    <string name="t_640c4fe05392">{title}에서 닫았어요</string>
     <string name="t_e214b8a29923">문서</string>
     <string name="t_687c82861c95">문서</string>
     <string name="t_5fd18784d69b">그 앱에서 다시 가져오지 마세요. 항목이 두 번 추가돼요.</string>
@@ -233,6 +237,7 @@
         <item quantity="other">보내지 않은 변경 사항 {n}개를 폐기했어요</item>
     </plurals>
     <string name="t_9afe24a7846e">버리면 서버에서 보관함을 다시 다운로드해요. 남겨 두고 싶은 내용은 먼저 복사해 두세요.</string>
+    <string name="t_889a9cca7b59">중복 항목</string>
     <string name="t_212a304f67fc">각 코드는 보안 키 대신 한 번 로그인할 수 있어요. 지금 적어 두고 보안 키와 따로 보관하세요. 다시 표시되지 않아요.</string>
     <string name="t_d68f88450b31">시작할 때마다 수신함에서 내가 허용할 때까지 기다려요</string>
     <string name="t_5301648dcf6b">편집</string>
@@ -248,8 +253,11 @@
     <string name="t_ee0137b66e2b">모든 보관함</string>
     <string name="t_57010e2e5885">이 서버의 모든 사용자</string>
     <string name="t_59dba69289bd">보기 권한이 있는 사람처럼 모든 것</string>
+    <string name="t_3a0e54982d6e">만료되었거나 곧 만료됨</string>
+    <string name="t_7cd25a6a9d20">만료됨: {date}</string>
     <string name="t_a99be3da0c9d">만료일</string>
     <string name="t_dde25e8fde22">만료: {date}</string>
+    <string name="t_b98d67213b38">만료 예정</string>
     <string name="t_6b440cd50680">만료일</string>
     <string name="t_f3e4fadb9e37">내보내기</string>
     <string name="t_9e0307515e88">Bitwarden 파일로 내보내기</string>
@@ -346,10 +354,12 @@
     <string name="t_f09b5d564f83">{name}을(를) 초대했어요.</string>
     <string name="t_478832afa8bb">발급일</string>
     <string name="t_25f40d65c0b7">발급 국가</string>
+    <string name="t_33e03f3ecba9">Have I Been Pwned의 유출된 사이트 목록도 다운로드해서 여기에서 내 항목과 비교해요. 그래서 어떤 사이트를 사용하는지 아무도 알 수 없어요.</string>
     <string name="t_55d2681b6857">{ip}에서 요청했어요.</string>
     <string name="t_519e165fd817">보관함을 변경할 수 없어요</string>
     <string name="t_dd3293eeaaee">이 태그가 있는 모든 항목에서 태그가 빠져요. 각 항목의 이전 버전은 항목 기록에 남아요.</string>
     <string name="t_5dbd6e5b5023">이 보관함은 내 저장 공간을 사용하고 있어요. 다른 멤버 중 아무도 공간이 없으면 모두에게서 삭제돼요.</string>
+    <string name="t_e47962269e8e">다른 항목에는 있고 이 항목에는 없는 내용을 모두 가져와요. 다른 항목은 “최근 삭제된 항목”으로 이동해요.</string>
     <string name="t_1188159ad8b1">내 보관함을 하나도 갖고 있지 않아요.</string>
     <string name="t_916921553d9f">1분 후에 자동으로 숨겨져요.</string>
     <string name="t_a9934aa7b31f">{name}용으로 저장된 로그인 정보가 아니에요. 여기서 사용할 때만 채우세요.</string>
@@ -443,6 +453,13 @@
     <string name="t_1cb449c11266">멤버</string>
     <string name="t_53bc9670e723">멤버십</string>
     <string name="t_e351fc50739c">멤버십</string>
+    <string name="t_ea8f0d02371e">병합</string>
+    <string name="t_c4047aa02718">{title} 사본 병합</string>
+    <plurals name="t_b187b05c2093">
+        <item quantity="other">항목 {n}개를 하나로 병합할까요?</item>
+    </plurals>
+    <string name="t_eecd403b9dfa">{title}에 병합했어요</string>
+    <string name="t_f655932a6da6">병합…</string>
     <string name="t_176f9c52f29f">연월</string>
     <string name="t_a1e34f91579d">기타 작업</string>
     <string name="t_f86e8b756073">{name}에게 보관함 더 주기</string>
@@ -488,6 +505,7 @@
     <string name="t_f4e12416c6b8">항목 없음</string>
     <string name="t_4eeecae294d4">{name}용으로 저장된, 일회용 코드가 있는 로그인 정보가 아직 없어요. 검색해서 다른 로그인 정보를 채우세요.</string>
     <string name="t_982419b33724">메일 앱이 열리지 않아서 주소와 내용을 복사했어요. 이메일에 붙여넣으세요.</string>
+    <string name="t_ca7d9e54b112">패스키 없음</string>
     <string name="t_50224ddd712e">좌석 없음</string>
     <string name="t_0ebedf366f8e">지금 열 수 있는 공유 링크가 없어요. 링크를 만들려면 항목을 열고 공유를 선택하세요.</string>
     <string name="t_7199f93c9cd9">보관함 없음</string>
@@ -545,6 +563,7 @@
     <string name="t_8834f28507a4">다른 로그인 정보</string>
     <string name="t_51e174d34b4b">소유자에게는 만료를 설정할 수 없어요. 대신 만료가 있는 편집 권한을 주세요.</string>
     <string name="t_3adadd31e712">PIN</string>
+    <string name="t_d82fa4747abc">패스키 사용 가능</string>
     <string name="t_20fc1dc97060">패스키를 삭제했어요</string>
     <string name="t_8bd4eac13adf">{site} 패스키 추가됨</string>
     <string name="t_135d13c07aec">{site} 패스키 제거됨</string>
@@ -749,6 +768,7 @@
     <string name="t_044b852f30b6">비밀번호 표시</string>
     <string name="t_ec2cd05235df">코드 표시</string>
     <string name="t_4f7efc7a19e2">로그인 코드 표시</string>
+    <string name="t_b55235851a3f">{title}에서 이 알림 다시 표시</string>
     <string name="t_d221a0485c51">{label}을(를) 큰 글씨로 보기</string>
     <string name="t_037d382ab4ef">제목만 표시</string>
     <string name="t_fdf6a8d33d0b">표시 내용: {what}</string>
@@ -867,6 +887,7 @@
     <string name="t_71583fc9c71b">제시간에 보안 키를 터치하지 않았어요. 다시 시도하세요.</string>
     <string name="t_3ddeeaac9af3">비밀번호가 아니라 보안 키 자체의 FIDO2 PIN이에요.</string>
     <string name="t_0ff19029c057">비밀번호가 아니라 보안 키 자체의 FIDO2 PIN이에요. 보안 키가 자격 증명을 만들기 전에 요청해요. 보안 키에 PIN이 없으면 비워 두세요.</string>
+    <string name="t_2c4adbdded4e">유출된 사이트 목록과 패스키를 지원하는 사이트 목록은 Have I Been Pwned와 2factorauth(CC BY 4.0)에서 가져와요.</string>
     <string name="t_55beb5715c0b">숫자가 일치해요</string>
     <string name="t_cd0500945c03">지금 가진 코드는 더 이상 작동하지 않아요</string>
     <string name="t_3f1d841a5e51">공유 링크를 여는 페이지예요. 직접 사본을 호스팅한다면 여기에 주소를 넣으세요. 보관함 서버에는 절대 호스팅하지 마세요.</string>
@@ -881,6 +902,7 @@
     <string name="t_bd8d0b0fe173">보관함에 새 키가 적용되므로 에이전트의 키로는 지금부터 추가되는 항목을 열 수 없어요.</string>
     <string name="t_69ade085c307">보관함에 새 키가 적용되므로 상대방은 지금부터 추가되는 항목을 열 수 없어요. 이미 본 내용은 상대방의 기기에 남아 있을 수 있어요.</string>
     <string name="t_737972491c2e">보관함 이름 또는 설명이 변경됨</string>
+    <string name="t_849faea67a53">비밀번호가 서로 달라요. 남기는 항목의 비밀번호는 계속 사용되고, 나머지는 그 항목의 비밀번호 기록에 들어가요.</string>
     <string name="t_7ddd5e45802e">상대방의 사용자 이름</string>
     <string name="t_6f6381adb921">그러면 로그인하는 기기(Plaintext CLI, 브라우저 확장 프로그램, Plaintext 앱, 또는 서버 자체 주소의 웹 앱)가 요청한 보안 키나 복구 코드로만 로그인을 마칠 수 있어서, 누구도 나를 속여 자신의 로그인을 승인하게 할 수 없어요. 또한 Plaintext Cloud가 아니면 iPad에서 로그인할 때 복구 코드가 필요해요. 켜면 내 보안 키로 허용하지 않은 기기는 로그아웃돼요.</string>
     <string name="t_f1791bb38227">이 사이트에 저장된 로그인 정보 중 그 비밀번호에 해당하는 것이 딱 하나로 정해지지 않아요.</string>
@@ -914,6 +936,8 @@
     <string name="t_c315216a451b">이 기기가 로그아웃되었어요. 다시 로그인하려면 비밀번호를 입력하세요.</string>
     <string name="t_86f6aa06140d">이 기기에 있는 비밀 키 사본이 이 계정의 것이 아니에요. 비상 키트로 다시 로그인하세요.</string>
     <string name="t_51e97723d3bc">이 기기에 저장된 사본을 읽지 못해서 서버의 사본으로 바꿨어요</string>
+    <string name="t_62ec70e39d26">{date}에 만료되었어요. 업데이트하거나, 더 이상 필요 없으면 아카이브하세요.</string>
+    <string name="t_e3bc6c52e238">{date}에 만료돼요.</string>
     <string name="t_0bb512910b96">만료되었어요.</string>
     <string name="t_aa692e2e5632">앱 안의 웹 페이지({name})라서 Plaintext가 주소를 확인할 수 없어요. 이 로그인 정보를 여기서 사용할 때만 채우세요.</string>
     <string name="t_26795081276a">지금 한 번만 표시돼요. 에이전트가 실행되는 곳에 저장하세요. 이 키를 가진 사람은 누구나 {name}(으)로 행동할 수 있어요.</string>
@@ -927,6 +951,9 @@
     <string name="t_3599e60bd8ac">잘못 입력한 횟수가 너무 많아 이 보안 키의 PIN이 차단되었어요. 보안 키의 FIDO2 앱을 (Yubico Authenticator 등으로) 초기화하면 차단이 풀리지만, 보안 키에 있는 다른 FIDO2 자격 증명은 지워져요.</string>
     <string name="t_4a145bea7e04">이 로그인 정보에는 채울 일회용 코드가 없어요.</string>
     <string name="t_a182d3b55f62">이 로그인 정보에는 여기에 채울 내용이 없어요.</string>
+    <plurals name="t_fb27388eadc3">
+        <item quantity="other">이 보관함에 있는 다른 항목 {n}개의 사본으로 보여요. Watchtower에서 병합할 수 있어요.</item>
+    </plurals>
     <string name="t_3b38e20f04ee">서버가 상대방의 키를 자기 키로 바꿔치기할 수 없도록 확인하는 과정이에요. 직접 만나거나 통화하면서 숫자를 비교하거나 서로의 코드를 스캔하세요.</string>
     <string name="t_e40477f3a1ec">이 페이지에는 저장할 웹 주소가 없어요.</string>
     <plurals name="t_ea29fc6ad2ba">
@@ -946,6 +973,7 @@
     <string name="t_938f109bdb8a">로그인이 너무 오래 걸렸어요. 처음부터 다시 하려면 다시 잠금 해제하세요.</string>
     <string name="t_95faa76ae3d2">이 로그인의 저장된 상태가 손상되었어요. 다시 로그인하세요.</string>
     <string name="t_b9aeca2d5897">이 사이트는 2단계 인증을 지원해요. 일회용 코드를 추가하세요.</string>
+    <string name="t_16fb3eab477c">이 사이트는 패스키를 지원해요. 사이트의 계정 설정에서 만들 수 있어요.</string>
     <string name="t_cad9c4dace88">나와 내 에이전트가 보관함에서 빠져요. 다른 사용자가 없으면 보관함과 그 안의 모든 것이 삭제돼요.</string>
     <string name="t_1e2922868b61">이 보관함은 공유할 수 없어요. Plaintext 계정의 로그인 정보와 비밀 키가 들어 있어요.</string>
     <string name="t_bd0299a63ac9">그사이 이 보관함이 변경되었어요. 다시 시도하세요.</string>
@@ -1042,6 +1070,7 @@
     <string name="t_89e185c01d0d">기록에 있는 내용은 영구적으로 사라져요. 저장한 비밀번호는 보관함에 그대로 있어요.</string>
     <string name="t_45dda0cb4d44">보관함이 어디에 있나요?</string>
     <string name="t_991367efc145">저장할 위치</string>
+    <string name="t_478155808b4c">어느 항목을 남길까요?</string>
     <string name="t_47b45c329e6b">누가 열람하고, 항목을 저장하거나 삭제하고, 접근 권한을 변경했는지</string>
     <string name="t_780ff71c8f1f">Wi-Fi</string>
     <string name="t_25c835a2db6a">Wi-Fi 네트워크</string>
@@ -1140,6 +1169,7 @@
     <string name="t_ef3cdda2ce89">서버가 보낸 내용 중 맞지 않는 것이 있어서 아무것도 변경하지 않았어요</string>
     <string name="t_7df0bf92a043">SSH 키</string>
     <string name="t_ccc084f7d38e">{tags} 태그만</string>
+    <string name="t_8da0ea9e14a9">닫을 수 없는 알림이에요</string>
     <string name="t_19f46faf03f7">보안 키 변경 내용의 형식이 잘못되었어요</string>
     <string name="t_6f2be1fa7eb1">그 코드는 만료되었거나 이미 사용되었어요. 새 기기에서 새 코드를 표시하세요</string>
     <string name="t_b809a510dca2">Plaintext 확인 코드가 아니에요</string>
@@ -1259,6 +1289,7 @@
     <string name="t_86049e8260fe">{seats}, {date}에 결제 만료.</string>
     <string name="t_014b5a6ad2c9">{seats}, 아직 결제되지 않음.</string>
     <string name="t_6eaa4fa011b0">{seats}, {date}까지 결제됨.</string>
+    <string name="t_ee4a8388cf35">이 비밀번호를 설정한 뒤인 {date}에 {site}에서 데이터 유출이 있었어요. 변경하세요.</string>
     <string name="t_05b98ae02b57">{app}의 {site}</string>
     <string name="t_5fc8f51e47e7">{team}을(를) 삭제했어요.</string>
     <string name="t_2c4868fe865b">{title}에는 채울 일회용 코드가 없어요.</string>

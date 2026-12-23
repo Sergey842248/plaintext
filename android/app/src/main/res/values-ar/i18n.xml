@@ -100,6 +100,7 @@
     <string name="t_8e2f412438af">تاريخ الميلاد</string>
     <string name="t_00def9ca4704">Bitwarden (.json)</string>
     <string name="t_e24f1bebec65">مسرّبة</string>
+    <string name="t_32f11636b4c3">مواقع تعرّضت لتسريب</string>
     <string name="t_c562731191ed">CSV (Chrome وFirefox وSafari وغيرها)</string>
     <string name="t_0718f49a798c">يمكنه أن يغيّر</string>
     <string name="t_cb0ab3da0580">يمكنه التعديل</string>
@@ -113,11 +114,12 @@
     <string name="t_64fbd995d3b6">تغيير</string>
     <string name="t_8c684290ce0b">تغيير كلمة المرور</string>
     <string name="t_63e32914d13d">تم تغيير ما يُسمح لـ {name} بفعله</string>
+    <string name="t_070aedd7e664">تغيّر في {date}</string>
     <string name="t_4179d17051e3">يغيّر العناصر ويدمجها، ولا يحذف أيًّا منها (تذهب النسخ المدمجة إلى الأرشيف)</string>
     <string name="t_3b0476dcc5e8">ستضيع تغييراتها التي لم تصل إلى الخادم بعد.</string>
     <string name="t_a21cac4fdd03">تغييرات في انتظار المزامنة</string>
     <string name="t_b6f59f08fd6d">أحرف</string>
-    <string name="t_a96490413913">البحث عن كلمات المرور المسرّبة</string>
+    <string name="t_d52142ae3216">البحث عن كلمات المرور والمواقع المسرّبة</string>
     <plurals name="t_b507d55673ac">
         <item quantity="few">جارٍ فحص {n} عناصر…</item>
         <item quantity="many">جارٍ فحص {n} عنصرًا…</item>
@@ -239,7 +241,9 @@
     <string name="t_fa8fc0432141">تجاهل التغييرات</string>
     <string name="t_4cd0172b9fca">هل تريد تجاهل تغييراتك؟</string>
     <string name="t_70afe9eff3f2">تجاهل</string>
+    <string name="t_1d5200e8e2f6">تجاهل هذا لـ {title}</string>
     <string name="t_e8db5f4582e5">المتجاهَلة</string>
+    <string name="t_640c4fe05392">تم التجاهل لـ {title}</string>
     <string name="t_e214b8a29923">مستند</string>
     <string name="t_687c82861c95">المستندات</string>
     <string name="t_5fd18784d69b">لا تستورد من ذلك التطبيق مجددًا: فسيضيف العناصر مرتين.</string>
@@ -258,6 +262,7 @@
         <item quantity="zero">لم يُتجاهل أي تغيير غير مُرسل</item>
     </plurals>
     <string name="t_9afe24a7846e">تجاهلها يعيد تنزيل الخزنة من الخادم. انسخ أولًا أي شيء تريد الاحتفاظ به.</string>
+    <string name="t_889a9cca7b59">العناصر المكررة</string>
     <string name="t_212a304f67fc">كل رمز يسجّل الدخول مرة واحدة بدلًا من مفتاح الأمان. دوّنها الآن واحفظها بعيدًا عن مفاتيح الأمان: لن تُعرض مرة أخرى.</string>
     <string name="t_d68f88450b31">في كل مرة يبدأ فيها، ينتظر أن تسمح له في صندوق الوارد</string>
     <string name="t_5301648dcf6b">تعديل</string>
@@ -273,8 +278,11 @@
     <string name="t_ee0137b66e2b">كل الخزنات</string>
     <string name="t_57010e2e5885">كل من على هذا الخادم</string>
     <string name="t_59dba69289bd">كل شيء، مثل من يمكنه العرض</string>
+    <string name="t_3a0e54982d6e">منتهية أو تنتهي قريبًا</string>
+    <string name="t_7cd25a6a9d20">انتهى في {date}</string>
     <string name="t_a99be3da0c9d">تاريخ الانتهاء</string>
-    <string name="t_dde25e8fde22">تنتهي صلاحيته في {date}</string>
+    <string name="t_dde25e8fde22">ينتهي في {date}</string>
+    <string name="t_b98d67213b38">تنتهي قريبًا</string>
     <string name="t_6b440cd50680">تاريخ الانتهاء</string>
     <string name="t_f3e4fadb9e37">تصدير</string>
     <string name="t_9e0307515e88">التصدير إلى ملف Bitwarden</string>
@@ -376,10 +384,12 @@
     <string name="t_f09b5d564f83">دُعي {name}.</string>
     <string name="t_478832afa8bb">تاريخ الإصدار</string>
     <string name="t_25f40d65c0b7">بلد الإصدار</string>
+    <string name="t_33e03f3ecba9">ينزّل أيضًا قائمة Have I Been Pwned للمواقع التي تعرّضت لتسريب ويقارنها بعناصرك هنا، فلا يعرف أحد المواقع التي تستخدمها.</string>
     <string name="t_55d2681b6857">جاء الطلب من {ip}.</string>
     <string name="t_519e165fd817">لا يستطيع تغيير الخزنة</string>
     <string name="t_dd3293eeaaee">سيُزال من كل عنصر يحمله. ويحتفظ كل عنصر بنسخته السابقة في سجله.</string>
     <string name="t_5dbd6e5b5023">إنها محسوبة من مساحة تخزينك: إن لم تتسع لها مساحة أي من الآخرين، فستُحذف للجميع.</string>
+    <string name="t_e47962269e8e">يأخذ كل ما في العناصر الأخرى وليس فيه. وتنتقل العناصر الأخرى إلى المحذوفة مؤخرًا.</string>
     <string name="t_1188159ad8b1">ليست لديه أي خزنة من خزناتك.</string>
     <string name="t_916921553d9f">سيختفي تلقائيًا بعد دقيقة.</string>
     <string name="t_a9934aa7b31f">إنه غير محفوظ لـ {name}. لا تملأه إلا إن كنت تستخدمه هنا.</string>
@@ -483,6 +493,18 @@
     <string name="t_1cb449c11266">الأعضاء</string>
     <string name="t_53bc9670e723">عضوية</string>
     <string name="t_e351fc50739c">العضويات</string>
+    <string name="t_ea8f0d02371e">دمج</string>
+    <string name="t_c4047aa02718">دمج نسخ {title}</string>
+    <plurals name="t_b187b05c2093">
+        <item quantity="few">دمج {n} عناصر في عنصر واحد؟</item>
+        <item quantity="many">دمج {n} عنصرًا في عنصر واحد؟</item>
+        <item quantity="one">دمج عنصر واحد؟</item>
+        <item quantity="other">دمج {n} عنصر في عنصر واحد؟</item>
+        <item quantity="two">دمج عنصرين في عنصر واحد؟</item>
+        <item quantity="zero">دمج {n} عنصر في عنصر واحد؟</item>
+    </plurals>
+    <string name="t_eecd403b9dfa">تم الدمج في {title}</string>
+    <string name="t_f655932a6da6">دمج…</string>
     <string name="t_176f9c52f29f">الشهر والسنة</string>
     <string name="t_a1e34f91579d">مزيد من الإجراءات</string>
     <string name="t_f86e8b756073">خزنات أخرى لـ {name}</string>
@@ -543,6 +565,7 @@
     <string name="t_f4e12416c6b8">لا عناصر</string>
     <string name="t_4eeecae294d4">لا توجد بعد بيانات تسجيل دخول برمز لمرة واحدة محفوظة لـ {name}. ابحث لملء بيانات تسجيل دخول أخرى.</string>
     <string name="t_982419b33724">لم يُفتح أي تطبيق بريد، لذا نُسخ العنوان والتفاصيل: ألصقها في رسالة بريد إلكتروني.</string>
+    <string name="t_ca7d9e54b112">بلا مفتاح مرور</string>
     <string name="t_50224ddd712e">بلا مقعد</string>
     <string name="t_0ebedf366f8e">لا توجد روابط مشاركة مفتوحة الآن. لإنشاء رابط، افتح عنصرًا واختر «مشاركة».</string>
     <string name="t_7199f93c9cd9">لا خزنات</string>
@@ -600,6 +623,7 @@
     <string name="t_8834f28507a4">بيانات تسجيل دخول أخرى</string>
     <string name="t_51e174d34b4b">لا يمكن أن يكون للمالكين تاريخ انتهاء؛ امنحهم بدلًا من ذلك صلاحية التعديل مع تاريخ انتهاء.</string>
     <string name="t_3adadd31e712">رمز PIN</string>
+    <string name="t_d82fa4747abc">مفتاح المرور متاح</string>
     <string name="t_20fc1dc97060">تم حذف مفتاح المرور</string>
     <string name="t_8bd4eac13adf">تمت إضافة مفتاح مرور للموقع {site}</string>
     <string name="t_135d13c07aec">تمت إزالة مفتاح مرور للموقع {site}</string>
@@ -829,6 +853,7 @@
     <string name="t_044b852f30b6">إظهار كلمة المرور</string>
     <string name="t_ec2cd05235df">إظهار الرمز</string>
     <string name="t_4f7efc7a19e2">إظهار رمز تسجيل الدخول</string>
+    <string name="t_b55235851a3f">إظهار هذا لـ {title} مجددًا</string>
     <string name="t_d221a0485c51">عرض {label} بخط كبير</string>
     <string name="t_037d382ab4ef">يعرض العنوان فقط</string>
     <string name="t_fdf6a8d33d0b">يعرض: {what}</string>
@@ -977,6 +1002,7 @@
     <string name="t_71583fc9c71b">لم يُلمس مفتاح الأمان في الوقت المحدد. حاول مرة أخرى.</string>
     <string name="t_3ddeeaac9af3">رمز FIDO2 PIN الخاص بمفتاح الأمان نفسه، وليس كلمة مرورك.</string>
     <string name="t_0ff19029c057">رمز FIDO2 PIN الخاص بمفتاح الأمان نفسه، وليس كلمة مرورك: يطلبه المفتاح قبل أن ينشئ بيانات اعتماد. اتركه فارغًا إن لم يكن لمفتاح الأمان رمز.</string>
+    <string name="t_2c4adbdded4e">قائمة المواقع التي تعرّضت لتسريب وقائمة المواقع التي تقبل مفاتيح المرور من Have I Been Pwned و2factorauth (CC BY 4.0).</string>
     <string name="t_55beb5715c0b">الأرقام متطابقة</string>
     <string name="t_cd0500945c03">ستتوقف الرموز الحالية عن العمل</string>
     <string name="t_3f1d841a5e51">الصفحة التي تفتح الروابط المشتركة. إن كنت تستضيف نسختك الخاصة منها، فضع عنوانها هنا؛ ولا تستضفها أبدًا على خادم خزناتك.</string>
@@ -991,6 +1017,7 @@
     <string name="t_bd8d0b0fe173">ستحصل الخزنة على مفتاح جديد، فلا يستطيع مفتاحه فتح أي شيء يُضاف من الآن فصاعدًا.</string>
     <string name="t_69ade085c307">ستحصل الخزنة على مفتاح جديد، فلا يستطيع فتح أي شيء يُضاف من الآن فصاعدًا. أما ما رآه من قبل فقد يبقى على أجهزته.</string>
     <string name="t_737972491c2e">تغيّر اسم الخزنة أو وصفها</string>
+    <string name="t_849faea67a53">كلمات المرور فيها مختلفة. تبقى كلمة مرور العنصر الذي تحتفظ به مستخدمة، وتنتقل الأخرى إلى سجل كلمات المرور فيه.</string>
     <string name="t_7ddd5e45802e">اسم المستخدم الخاص به</string>
     <string name="t_6f6381adb921">عندها لا يُكمل تسجيلَ الدخول إلا مفتاحُ أمان يطلبه الجهاز الذي يسجّل الدخول (سطر أوامر Plaintext، أو إضافة المتصفح، أو تطبيقات Plaintext، أو تطبيق الويب على عنوان خادمك نفسه)، أو رمزُ استرداد، فلا يستطيع أحد خداعك للموافقة على تسجيل دخوله. وعندها يحتاج جهاز iPad إلى رمز استرداد لتسجيل الدخول، إلا على Plaintext Cloud. وتفعيل ذلك يسجّل خروج الأجهزة التي لم يُدخلها مفتاح الأمان الخاص بك.</string>
     <string name="t_f1791bb38227">لا توجد على هذا الموقع بيانات تسجيل دخول محفوظة واحدة بعينها لكلمة المرور هذه.</string>
@@ -1024,6 +1051,8 @@
     <string name="t_c315216a451b">سُجّل خروج هذا الجهاز. أدخل كلمة مرورك لتسجيل الدخول مجددًا.</string>
     <string name="t_86f6aa06140d">نسخة المفتاح السري على هذا الجهاز لا تخص هذا الحساب: سجّل الدخول مجددًا بمجموعة الطوارئ.</string>
     <string name="t_51e97723d3bc">تعذّرت قراءة النسخة المحفوظة على هذا الجهاز، لذا استُبدلت بنسخة الخادم</string>
+    <string name="t_62ec70e39d26">انتهت صلاحية هذا العنصر في {date}. حدّثه، أو انقله إلى الأرشيف إن لم تعد بحاجة إليه.</string>
+    <string name="t_e3bc6c52e238">تنتهي صلاحية هذا العنصر في {date}.</string>
     <string name="t_0bb512910b96">انتهت صلاحية هذا.</string>
     <string name="t_aa692e2e5632">هذه صفحة ويب داخل تطبيق، {name}، ولا يستطيع Plaintext التحقق من عنوانها. لا تملأه إلا إن كنت تستخدمه هنا.</string>
     <string name="t_26795081276a">هذه هي المرة الوحيدة التي يُعرض فيها. احفظه حيث يعمل الوكيل؛ فأي شخص يملكه يتصرف بصفة {name}.</string>
@@ -1037,6 +1066,14 @@
     <string name="t_3599e60bd8ac">حُظر رمز PIN لمفتاح الأمان هذا بعد محاولات خاطئة كثيرة. إعادة ضبط تطبيق FIDO2 فيه (باستخدام Yubico Authenticator مثلًا) ترفع الحظر، لكنها تمسح بيانات اعتماد FIDO2 الأخرى عليه.</string>
     <string name="t_4a145bea7e04">لا تحتوي بيانات تسجيل الدخول هذه على رمز لمرة واحدة لملئه.</string>
     <string name="t_a182d3b55f62">لا تحتوي بيانات تسجيل الدخول هذه على ما يمكن ملؤه هنا.</string>
+    <plurals name="t_fb27388eadc3">
+        <item quantity="few">يبدو هذا نسخة من {n} عناصر أخرى في هذه الخزنة. يمكن لـ Watchtower دمجها.</item>
+        <item quantity="many">يبدو هذا نسخة من {n} عنصرًا آخر في هذه الخزنة. يمكن لـ Watchtower دمجها.</item>
+        <item quantity="one">يبدو هذا نسخة من عنصر آخر في هذه الخزنة. يمكن لـ Watchtower دمجهما.</item>
+        <item quantity="other">يبدو هذا نسخة من {n} عنصر آخر في هذه الخزنة. يمكن لـ Watchtower دمجها.</item>
+        <item quantity="two">يبدو هذا نسخة من عنصرين آخرين في هذه الخزنة. يمكن لـ Watchtower دمجها.</item>
+        <item quantity="zero">يبدو هذا نسخة من {n} عنصر آخر في هذه الخزنة. يمكن لـ Watchtower دمجها.</item>
+    </plurals>
     <string name="t_3b38e20f04ee">يضمن هذا ألا يستطيع خادمك استبدال مفتاحه بمفتاح من عنده. قارنا الأرقام وجهًا لوجه أو في مكالمة، أو امسحا رمز بعضكما.</string>
     <string name="t_e40477f3a1ec">ليس لهذه الصفحة عنوان ويب لحفظه.</string>
     <plurals name="t_ea29fc6ad2ba">
@@ -1066,6 +1103,7 @@
     <string name="t_938f109bdb8a">استغرق تسجيل الدخول هذا وقتًا طويلًا. افتح القفل مجددًا لتبدأ من جديد.</string>
     <string name="t_95faa76ae3d2">الحالة المحفوظة لتسجيل الدخول هذا تالفة؛ سجّل الدخول مجددًا.</string>
     <string name="t_b9aeca2d5897">يوفّر هذا الموقع المصادقة الثنائية. أضف رمزًا لمرة واحدة.</string>
+    <string name="t_16fb3eab477c">يقبل هذا الموقع مفاتيح المرور. يمكنك إنشاء واحد من إعدادات حسابك فيه.</string>
     <string name="t_cad9c4dace88">سيُخرجك هذا أنت ووكلاءك من الخزنة. وإن لم يستخدمها أحد غيرك، فستُحذف بكل ما فيها.</string>
     <string name="t_1e2922868b61">لا يمكن مشاركة هذه الخزنة: فهي تحتوي على بيانات تسجيل الدخول إلى حساب Plaintext الخاص بك، مع مفتاحه السري.</string>
     <string name="t_bd0299a63ac9">تغيّرت هذه الخزنة في هذه الأثناء. حاول مرة أخرى.</string>
@@ -1172,6 +1210,7 @@
     <string name="t_89e185c01d0d">سيُحذف كل ما فيه نهائيًا. تبقى كلمات المرور التي حفظتها في خزناتك.</string>
     <string name="t_45dda0cb4d44">أين خزناتك؟</string>
     <string name="t_991367efc145">إلى أين يذهب</string>
+    <string name="t_478155808b4c">أيّها تريد الاحتفاظ به؟</string>
     <string name="t_47b45c329e6b">من قرأها، ومن حفظ عناصر أو حذفها، ومن غيّر صلاحيات الوصول</string>
     <string name="t_780ff71c8f1f">Wi-Fi</string>
     <string name="t_25c835a2db6a">شبكات Wi-Fi</string>
@@ -1270,6 +1309,7 @@
     <string name="t_ef3cdda2ce89">شيء أرسله الخادم لم يجتز التحقق، لذا لم يتغيّر شيء</string>
     <string name="t_7df0bf92a043">مفتاح SSH</string>
     <string name="t_ccc084f7d38e">موسومة بـ {tags}</string>
+    <string name="t_8da0ea9e14a9">لا يمكن تجاهل ذلك</string>
     <string name="t_19f46faf03f7">هذا التغيير على مفاتيح الأمان مشوّه</string>
     <string name="t_6f2be1fa7eb1">انتهت صلاحية هذا الرمز أو استُخدم من قبل: اعرض رمزًا جديدًا على الجهاز الجديد</string>
     <string name="t_b809a510dca2">هذا ليس رمز تحقق من Plaintext</string>
@@ -1474,6 +1514,7 @@
     <string name="t_86049e8260fe">{seats}، انتهى الدفع في {date}.</string>
     <string name="t_014b5a6ad2c9">{seats}، لم يُدفع ثمنه بعد.</string>
     <string name="t_6eaa4fa011b0">{seats}، مدفوع حتى {date}.</string>
+    <string name="t_ee4a8388cf35">تعرّض {site} لتسريب بيانات في {date}، بعد تعيين كلمة المرور هذه. غيّرها.</string>
     <string name="t_05b98ae02b57">{site} في {app}</string>
     <string name="t_5fc8f51e47e7">حُذف {team}.</string>
     <string name="t_2c4868fe865b">لا يحتوي {title} على رمز لمرة واحدة لملئه.</string>

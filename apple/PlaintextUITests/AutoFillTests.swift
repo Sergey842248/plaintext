@@ -603,7 +603,7 @@ final class AutoFillTests: XCTestCase {
     }
 
     /// An item's History (what each save changed, an earlier version read-only, Restore… asking first), deleting its
-    /// passkey, and dismissing the two-factor finding from Watchtower (Undo on the toast, Show again) and from the item.
+    /// passkey, merging two copies of a login, and dismissing the two-factor finding from Watchtower (Undo on the toast, Show again) and from the item.
     func testHistoryPasskeysAndDismiss() throws {
         // Turned sideways, the phone unfolds into the columns (the iPad's and Mac's layout).
         app.launchArguments += ["-foldOnTurn"]
@@ -646,10 +646,22 @@ final class AutoFillTests: XCTestCase {
         _ = wait(app.staticTexts["Passkey deleted"])
         XCTAssertFalse(passkey.waitForExistence(timeout: 2), "the passkey is gone")
 
-        // Watchtower: Dismiss and Undo, then Dismiss and Show again.
         let phone = app.tabBars.buttons["Watchtower"].exists
         func go(_ to: String) { if phone { wait(app.tabBars.buttons[to]).tap() } else { sidebar(to == "Items" ? "All items" : to) } }
+        // Watchtower: two copies of a login made one, asking first.
         go("Watchtower")
+        shot("watchtower")
+        let merge = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Merge the copies of '")).firstMatch
+        for _ in 0..<6 where !merge.isHittable { app.swipeUp() }
+        shot("duplicates")
+        wait(merge).tap()
+        _ = wait(app.staticTexts["Merge 2 items into one?"])
+        _ = wait(app.staticTexts["Their passwords are different. The one you keep stays in use, and the others go to its password history."])
+        shot("merge")
+        wait(app.buttons["Merge"]).tap()
+        for _ in 0..<20 where merge.exists { usleep(500_000) } // its toast is gone too soon to wait for
+        XCTAssertFalse(merge.exists, "one item is left")
+        // Dismiss and Undo, then Dismiss and Show again.
         let available = app.staticTexts["Two-factor available"]
         for _ in 0..<6 where !available.isHittable { app.swipeUp() }
         let dismiss = app.buttons["Dismiss"].firstMatch, showAgain = app.buttons["Show again"]

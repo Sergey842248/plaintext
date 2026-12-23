@@ -291,7 +291,7 @@
  "Malicious web vault code": "恶意的网页版保险库代码",
  "Most password managers protect you from strangers while trusting their own backend. Plaintext assumes the server can lie, replay old vaults, hand out fake public keys, or leak its entire database, and still never get near your secrets.": "大多数密码管理器保护你免受陌生人侵害，却信任它们自己的后端。Plaintext 则假设服务器可能会撒谎、重放旧的保险库、分发伪造的公钥，甚至泄露整个数据库，即便如此，它也始终无法触及你的机密。",
  "Moving in and out": "导入和导出",
- "Name the items with weak, reused or breached passwords, <code1>http://</code1> addresses or no one-time code, at every access level, names only too. It gives only which checks an item fails, never a value.": "列出存在弱密码、重复使用或已泄露的密码、<code1>http://</code1> 地址或缺少一次性验证码的项目，适用于所有访问级别，“仅名称”模式也不例外。它只给出项目未通过哪些检查，从不返回任何值。",
+ "Name the items with weak, reused or breached passwords, breached sites, <code1>http://</code1> addresses or no one-time code, at every access level, names only too. Where the agent sees contents, it also names duplicates, items about to expire and sites that take passkeys. It gives only which checks an item fails, never a value.": "列出存在弱密码、重复使用或已泄露的密码、发生过数据泄露的网站、<code1>http://</code1> 地址或缺少一次性验证码的项目，适用于所有访问级别，“仅名称”模式也不例外。在智能体能看到内容的地方，它还会列出重复项目、即将到期的项目和支持通行密钥的网站。它只给出项目未通过哪些检查，从不返回任何值。",
  "New and in early development, with no outside audit yet": "全新产品，处于早期开发阶段，尚未经过外部审计",
  "No": "否",
  "No server-hosted vault unless a self-hoster turns their own copy on; the link viewer is static on getplaintext.org.": "除非自托管者开启自己的副本，否则不存在由服务器托管的保险库；链接查看器是 getplaintext.org 上的静态页面。",

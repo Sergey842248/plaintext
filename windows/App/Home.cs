@@ -1304,7 +1304,7 @@ sealed class HomeScreen : IScreen
         pane = Pane.Watchtower;
         Sidebar();
         // Turned on earlier (a lock forgets what it found): check again.
-        if (model.Store.BreachCheck && !model.BreachChecked) model.CheckBreaches();
+        if (model.Store.BreachCheck && !(model.BreachChecked && model.SitesKnown)) model.CheckBreaches();
         ShowPane();
         Layout(view.ActualWidth);
     }

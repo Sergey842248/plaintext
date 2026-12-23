@@ -19,6 +19,7 @@ use clap::{Parser, Subcommand};
 use plaintext_client::plaintext_core::api::{AccountResponse, Changes, Contents, Hex, Kind, Plan, Policy, Role, SigninKeyAction};
 use plaintext_client::plaintext_core::generated::own_names;
 use plaintext_client::plaintext_core::item::{self, Field, Item, Section};
+use plaintext_client::plaintext_core::findings::SiteBreaches;
 use plaintext_client::plaintext_core::tools::{self, Recipe};
 use plaintext_client::plaintext_core::{Content, new_item_id};
 use plaintext_client::{Http, ImportStage, Session, generated, import, now, now_ms, organize};
@@ -315,24 +316,39 @@ enum Cmd {
     Wallet(wallet::Cmd),
     /// The current one-time code for an item
     Totp { item: String },
-    /// Weak, reused and unsecured passwords; --breaches also checks Have I Been Pwned. Works at every agent level: it says which checks an item fails, never a value
+    /// Weak, reused and unsecured passwords, expiring items, duplicates, and sites that offer two-factor or passkeys; --breaches also checks Have I Been Pwned for breached passwords and breached sites. Works at every agent level: it says which checks an item fails, never a value
     Watchtower {
         #[arg(long)]
         breaches: bool,
         #[arg(long)]
         vault: Option<String>,
-        /// [{id, vault, title, flags, reused_with}], flags by name: weak, reused, unsecured, no_two_factor, breached
+        /// [{id, vault, title, flags, reused_with}], flags by name: weak, reused, unsecured, expiring (with expires, and expired once it is), duplicate (with duplicate_of), no_two_factor, passkey_available, and with --breaches breached and breached_site (with site_breach)
         #[arg(long)]
         json: bool,
-        /// Stop suggesting two-factor for this item, on every device
-        #[arg(long, conflicts_with_all = ["show_again", "dismissed", "breaches", "json"])]
+        /// Stop showing a finding (--finding) on this item, on every device
+        #[arg(long, group = "one", conflicts_with_all = ["dismissed", "breaches", "json"])]
         dismiss: Option<String>,
-        /// Suggest two-factor for this item again
-        #[arg(long, conflicts_with_all = ["dismissed", "breaches", "json"])]
+        /// Show it on this item again
+        #[arg(long, group = "one", conflicts_with_all = ["dismissed", "breaches", "json"])]
         show_again: Option<String>,
-        /// List the items whose two-factor suggestion you dismissed
-        #[arg(long, conflicts_with = "breaches")]
+        /// The finding to dismiss or show again. A duplicate goes with the items it looks like
+        #[arg(long, value_enum, default_value = "two-factor", requires = "one")]
+        finding: Dismissible,
+        /// List the items with something dismissed (breached sites with --breaches)
+        #[arg(long)]
         dismissed: bool,
+    },
+    /// Make one item of duplicates in one vault: the first keeps its password and gets everything the others have, and the others go to Recently Deleted (to the archive, for an agent that may edit but not delete)
+    Merge {
+        /// The item to keep (an id when the names are the same: `plaintext watchtower --json`)
+        keep: String,
+        #[arg(required = true)]
+        others: Vec<String>,
+        #[arg(long)]
+        vault: Option<String>,
+        /// Don't ask first
+        #[arg(long, short)]
+        yes: bool,
     },
     /// Tags: list them, rename one (onto an existing tag merges the two) or take one off every item
     #[command(subcommand)]
@@ -1003,19 +1019,80 @@ fn apply_fields(item: &mut Item, f: &Fields) -> Res<()> {
     Ok(())
 }
 
-/// `watchtower --dismiss` / `--show-again`: Watchtower's two-factor suggestion for an item, on every device. Like
-/// the apps, it changes without a save: no new version.
-fn two_factor(item: &str, vault: &Option<String>, dismiss: bool) -> Res<()> {
+/// What `watchtower --dismiss` takes, as people say it.
+#[derive(clap::ValueEnum, Clone, Copy)]
+enum Dismissible {
+    TwoFactor,
+    Expiring,
+    Duplicate,
+    BreachedSite,
+    Passkey,
+}
+
+impl Dismissible {
+    fn finding(self) -> tools::Finding {
+        match self {
+            Dismissible::TwoFactor => tools::Finding::NoTwoFactor,
+            Dismissible::Expiring => tools::Finding::Expiring,
+            Dismissible::Duplicate => tools::Finding::Duplicate,
+            Dismissible::BreachedSite => tools::Finding::BreachedSite,
+            Dismissible::Passkey => tools::Finding::PasskeyAvailable,
+        }
+    }
+}
+
+/// Have I Been Pwned's breached sites when asked for (`--breaches`), else none.
+fn breached_sites(asked: bool) -> Res<SiteBreaches> {
+    if asked { Ok(plaintext_client::breached_sites(&Http::new(plaintext_client::SITES_API))?) } else { Ok(SiteBreaches::default()) }
+}
+
+/// `watchtower --dismiss` / `--show-again`: a finding on an item, on every device. Like the apps, it changes without a
+/// save: no new version. A duplicate is dismissed on each item of its group, as in the apps: on one alone it stays.
+fn dismiss(item: &str, vault: &Option<String>, what: Dismissible, dismiss: bool) -> Res<()> {
     let mut s = state::open()?;
     let (vid, id, it) = s.one(item, vault_opt(&s, vault)?.as_ref())?;
     let title = it.title.clone();
-    let r = s.set_dismissed(&vid, id, &tools::Finding::NoTwoFactor, dismiss);
+    let sites = breached_sites(dismiss && matches!(what, Dismissible::BreachedSite))?;
+    let mut ids = vec![id];
+    let mut there = false;
+    for f in tools::watch(s.items(None, false).map(|(v, i, it)| ((), v, i, it)), tools::Now { ms: s.clocks_ms().1, breaches: &sites }).iter().filter(|f| (f.vault, f.id) == (vid, id)) {
+        there = f.findings.contains(&what.finding()) || f.dismissed.contains(&what.finding());
+        if let Dismissible::Duplicate = what {
+            ids.extend(f.copies());
+        }
+    }
+    if dismiss && !there {
+        return Err(format!("Watchtower doesn't say that of {title}, so there's nothing to dismiss").into());
+    }
+    let r = s.set_dismissed(&vid, &ids, what.finding(), dismiss, &sites);
     kept(&s, r)?;
-    match dismiss {
-        true => say!("Watchtower stops suggesting two-factor for {title}. `plaintext watchtower --show-again {}` brings it back.", &id.to_string()[..8]),
-        false => say!("Watchtower suggests two-factor for {title} again."),
+    let name = clap::ValueEnum::to_possible_value(&what).map(|v| v.get_name().to_string()).unwrap_or_default();
+    let short = &id.to_string()[..8];
+    match (what, dismiss) {
+        (Dismissible::TwoFactor, true) => say!("Watchtower stops suggesting two-factor for {title}. `plaintext watchtower --show-again {short}` brings it back."),
+        (Dismissible::TwoFactor, false) => say!("Watchtower suggests two-factor for {title} again."),
+        (_, true) => say!("Dismissed for {title}. `plaintext watchtower --show-again {short} --finding {name}` brings it back."),
+        (_, false) => say!("Watchtower shows it for {title} again."),
     }
     Ok(())
+}
+
+/// One of a Watchtower row's flags (`Session::watchtower`), in words.
+fn flag_words(r: &serde_json::Value, flag: &str) -> String {
+    let s = |v: &serde_json::Value| v.as_str().unwrap_or_default().to_string();
+    match flag {
+        "no_two_factor" => "no 2FA code saved".into(),
+        "passkey_available" => "the site takes passkeys".into(),
+        "breached" => "breached password".into(),
+        "breached_site" => format!("the site was breached on {} ({}), after this password was set", s(&r["site_breach"]["date"]), s(&r["site_breach"]["name"])),
+        "expiring" => format!("{} {}", if r["expired"] == true { "expired" } else { "expires" }, s(&r["expires"])),
+        "duplicate" => match r["duplicate_of"].as_array().map_or(0, Vec::len) {
+            1 => "looks like a copy of another item".into(),
+            n if n == plaintext_client::organize::MOST_COPIES => format!("looks like a copy of {n} or more other items"),
+            n => format!("looks like a copy of {n} other items"),
+        },
+        f => f.into(),
+    }
 }
 
 /// Set by Ctrl+C while an import runs (`stoppable`), which then stops before its next item: what it saved so far
@@ -1795,35 +1872,73 @@ fn run(cli: Cli) -> Res<()> {
             report(&s, "cli:totp");
             say!("{code}  ({left}s left)");
         }
-        Cmd::Watchtower { dismiss: Some(_), .. } | Cmd::Watchtower { show_again: Some(_), .. } if std::env::var("PLAINTEXT_AGENT_KEY").is_ok() => {
-            // As MCP's update_item: what Watchtower suggests on every device is the people's to decide.
-            return Err("only people dismiss or bring back Watchtower's suggestions".into());
+        Cmd::Watchtower { dismiss: Some(_), .. } | Cmd::Watchtower { show_again: Some(_), .. } | Cmd::Watchtower { dismissed: true, .. } if std::env::var("PLAINTEXT_AGENT_KEY").is_ok() => {
+            // As MCP's update_item: what Watchtower suggests on every device is the people's to decide. Nor the list of
+            // what they dismissed, which would tell what an agent isn't told (`Session::watchtower`).
+            return Err("only people dismiss Watchtower's suggestions, bring them back or list the dismissed ones".into());
         }
-        Cmd::Watchtower { vault, dismiss: Some(item), .. } => two_factor(&item, &vault, true)?,
-        Cmd::Watchtower { vault, show_again: Some(item), .. } => two_factor(&item, &vault, false)?,
-        Cmd::Watchtower { vault, json, dismissed: true, .. } => {
+        Cmd::Watchtower { vault, dismiss: Some(item), finding, .. } => dismiss(&item, &vault, finding, true)?,
+        Cmd::Watchtower { vault, show_again: Some(item), finding, .. } => dismiss(&item, &vault, finding, false)?,
+        Cmd::Watchtower { breaches, vault, json, dismissed: true, .. } => {
             let s = state::open()?;
             let v = vault_opt(&s, &vault)?;
+            let sites = breached_sites(breaches)?;
             let rows: Vec<_> = s.items(v.as_ref(), false).map(|(vid, id, it)| ((), vid, id, it)).collect();
-            let off: Vec<_> = tools::watch(rows).into_iter().filter(|f| f.dismissed.contains(&tools::Finding::NoTwoFactor)).collect();
+            let off: Vec<_> = tools::watch(rows, tools::Now { ms: s.clocks_ms().1, breaches: &sites }).into_iter().filter_map(|f| {
+                let what: Vec<&str> = f.dismissed.iter().filter(|x| x.dismissible()).map(tools::Finding::name).collect();
+                (!what.is_empty()).then_some((f, what))
+            }).collect();
             if json {
-                say!("{}", serde_json::to_string_pretty(&off.iter().map(|f| serde_json::json!({"id": f.id, "vault": s.vaults[&f.vault].meta.name, "title": f.item.title})).collect::<Vec<_>>())?);
+                say!("{}", serde_json::to_string_pretty(&off.iter().map(|(f, what)| serde_json::json!({"id": f.id, "vault": s.vaults[&f.vault].meta.name, "title": f.item.title, "dismissed": what})).collect::<Vec<_>>())?);
             }
-            for f in off.iter().filter(|_| !json) {
-                say!("{:<32} {}", f.item.title, s.vaults[&f.vault].meta.name);
+            for (f, what) in off.iter().filter(|_| !json) {
+                say!("{:<32} {:<12} {}", f.item.title, s.vaults[&f.vault].meta.name, what.join(", "));
             }
         }
         Cmd::Watchtower { breaches, vault, json, .. } => {
             let s = state::open()?;
             let http = breaches.then(|| Http::new(plaintext_client::BREACH_API));
-            let rows = s.watchtower(vault_opt(&s, &vault)?.as_ref(), http.as_ref())?;
+            // The passwords are checked all the same without the list of sites.
+            let sites = breached_sites(breaches).unwrap_or_else(|e| {
+                note!("Couldn't get Have I Been Pwned's list of breached sites, so those weren't checked: {e}");
+                SiteBreaches::default()
+            });
+            let rows = s.watchtower(vault_opt(&s, &vault)?.as_ref(), http.as_ref(), &sites)?;
             if json {
                 say!("{}", serde_json::to_string_pretty(&rows)?);
             }
             for r in rows.iter().filter(|_| !json) {
-                let f: Vec<&str> = r["flags"].as_array().into_iter().flatten().filter_map(serde_json::Value::as_str).map(|f| if f == "no_two_factor" { "no 2FA code saved" } else { f }).collect();
+                let f: Vec<String> = r["flags"].as_array().into_iter().flatten().filter_map(serde_json::Value::as_str).map(|f| flag_words(r, f)).collect();
                 say!("{:<32} {:<12} {}", r["title"].as_str().unwrap_or_default(), r["vault"].as_str().unwrap_or_default(), f.join(", "));
             }
+        }
+        Cmd::Merge { keep, others, vault, yes } => {
+            let mut s = state::open()?;
+            let (vid, keep, it) = s.one(&keep, vault_opt(&s, &vault)?.as_ref())?;
+            let title = it.title.clone();
+            // The others by name or id in the same vault: only items of one vault merge.
+            let others = others.iter().map(|o| Ok(s.one(o, Some(&vid))?.1)).collect::<Res<Vec<Hex>>>()?;
+            let (merged, _) = s.merge_plan(&vid, keep, &others)?;
+            let trash = s.policy(&vid).changes == Changes::Delete;
+            if !yes {
+                // An agent that doesn't see contents gets the titles alone, and isn't told which passwords are the same.
+                let see = s.policy(&vid).contents == Contents::See;
+                let olds: Vec<_> = others.iter().filter_map(|id| Some((id, s.vaults[&vid].get(id)?))).collect();
+                note!("Merge into {title} ({}) in {}:", &keep.to_string()[..8], s.vaults[&vid].meta.name);
+                for (id, o) in &olds {
+                    let sub = o.subtitle();
+                    note!("  {} ({}){}", o.title, &id.to_string()[..8], if see && !sub.is_empty() { format!(", {sub}") } else { String::new() });
+                }
+                if see && olds.iter().any(|(_, o)| !o.password.is_empty() && o.password != merged.password) {
+                    note!("Their passwords are different: {title} has one of them, and the others go to its password history.");
+                }
+                if !confirm(&format!("It gets everything the others have, and they go to {}. Merge? [y/N] ", if trash { "Recently Deleted" } else { "the archive" }))? {
+                    return Err("nothing was merged".into());
+                }
+            }
+            let r = s.merge_items(&vid, keep, &others, trash).map(drop);
+            kept(&s, r)?;
+            say!("Merged {} into {title}.", if others.len() == 1 { "1 item".to_string() } else { format!("{} items", others.len()) });
         }
         Cmd::Tag(TagCmd::Ls { vault, json }) => {
             let s = state::open()?;
@@ -2194,6 +2309,8 @@ fn run(cli: Cli) -> Res<()> {
                             let mut it = (**it).clone();
                             // An older app sends the whole item, from Recently Deleted too.
                             it.untrash();
+                            // As the apps do: it's new here, and the sender's dates would say when its password was set.
+                            (it.created, it.updated) = (now_ms(), now_ms());
                             s.within_tags(&vid, &mut it);
                             s.put_item(&vid, new_item_id(), it.clone())?;
                             s.delete_message(&m.id)?;

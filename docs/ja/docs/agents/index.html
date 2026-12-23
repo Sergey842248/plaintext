@@ -141,7 +141,7 @@ plaintext inject -i config.tpl -o config.yml       <span class="c"># {{ pt://Inf
 <tr><th scope="row"><code>update_item</code>, <code>merge_items</code>, <code>move_item</code>, <code>delete_item</code></th><td>エージェントが編集できる場所では、アイテムを変更したり重複を統合したりし、削除もできる場所では、アイテムを別の保管庫や「最近削除した項目」に移動します。</td></tr>
 <tr><th scope="row"><code>create_vault</code></th><td>アイテムを整理するための保管庫を作ります。所有者もその保管庫を見て管理できます。</td></tr>
 <tr><th scope="row"><code>create_child_key</code></th><td>選ばれたアイテムだけを読める子エージェントのキーを作ります。キーはキーチェーンかファイルに保存され、モデルがそれを見ることはありません。</td></tr>
-<tr><th scope="row"><code>watchtower</code></th><td>弱いパスワード、使い回しのパスワード、漏洩したパスワード、<code>http://</code>アドレス、ワンタイムコードの未設定があるアイテムを、どのアクセスレベルでも、名前のみのモードでも挙げます。返すのはアイテムが該当したチェック項目だけで、値は決して返しません。</td></tr>
+<tr><th scope="row"><code>watchtower</code></th><td>弱いパスワード、使い回しのパスワード、漏洩したパスワード、情報漏洩のあったサイト、<code>http://</code>アドレス、ワンタイムコードの未設定があるアイテムを、どのアクセスレベルでも、名前のみのモードでも挙げます。エージェントが内容を見られる場所では、重複、まもなく期限が切れるアイテム、パスキーに対応したサイトも挙げます。返すのはアイテムが該当したチェック項目だけで、値は決して返しません。</td></tr>
 <tr><th scope="row"><code>request_access</code></th><td>所有者にアクセスを申請します。申請は所有者の受信トレイに届き、7日後に期限切れになります。</td></tr>
 </tbody>
 </table>

@@ -27,6 +27,7 @@ import uniffi.plaintext_ffi.AccountInfo
 import uniffi.plaintext_ffi.AgentApproval
 import uniffi.plaintext_ffi.AgentEvent
 import uniffi.plaintext_ffi.AgentInfo
+import uniffi.plaintext_ffi.DuplicateGroup
 import uniffi.plaintext_ffi.Finding
 import uniffi.plaintext_ffi.ImportFormat
 import uniffi.plaintext_ffi.ImportResult
@@ -198,8 +199,10 @@ class Model(val context: Context) {
     var vaults by mutableStateOf(listOf<VaultInfo>())
     var items by mutableStateOf(listOf<ItemSummary>())
     var watch by mutableStateOf(listOf<WatchItem>())
-    /** The two-factor notes dismissed, for Watchtower's Dismissed group with Show again. */
+    /** The items with a finding dismissed, for Watchtower's Dismissed group with Show again. */
     var dismissed by mutableStateOf(listOf<WatchItem>())
+    /** Items that look like copies of each other, a group in one vault each. */
+    var duplicates by mutableStateOf(listOf<DuplicateGroup>())
     var inbox by mutableStateOf(mapOf<String, List<InboxEntry>>())
     /** Your agents' sessions waiting to be let into a vault set to Ask me first, by account ([pollApprovals]). */
     var approvals by mutableStateOf(mapOf<String, List<AgentApproval>>())
@@ -207,6 +210,10 @@ class Model(val context: Context) {
     var agents by mutableStateOf(mapOf<String, List<AgentInfo>>())
     /** Passwords found in breaches, by item key, once the check ran. */
     var breached by mutableStateOf(mapOf<String, ULong>())
+    /** [breached] is a finished check's (none found is a result too), though the list of breached sites may not have come. */
+    var breachCounted by mutableStateOf(false)
+    /** The list of breached sites is here, so [watch] knows of them. */
+    var sitesKnown by mutableStateOf(false)
 
     var filter: Filter by mutableStateOf(Filter.All)
     /** The kinds and tags the vaults hold outside Archive, each with how many: the vault menu's rows. */
@@ -946,7 +953,7 @@ class Model(val context: Context) {
         bannerUnsent = null
         bannerLeave = null
         idleJob?.cancel()
-        accounts = emptyList(); items = emptyList(); vaults = emptyList(); watch = emptyList(); dismissed = emptyList(); kinds = emptyList(); tags = emptyList()
+        accounts = emptyList(); items = emptyList(); vaults = emptyList(); watch = emptyList(); dismissed = emptyList(); duplicates = emptyList(); breachCounted = false; sitesKnown = false; kinds = emptyList(); tags = emptyList()
         inbox = emptyMap(); breached = emptyMap(); agents = emptyMap(); verifiedAgents = emptySet()
         approvals = emptyMap()
         Approvals.clear(context)
@@ -1040,8 +1047,7 @@ class Model(val context: Context) {
         // (no longer shared, say) or is gone needs a new review.
         reviewing?.let { r -> if (warning(r.account, r.vault) != r.warning) reviewing = null }
         vaults = core.vaults()
-        watch = core.watchtower()
-        dismissed = core.watchtowerDismissed().filter { Finding.NO_TWO_FACTOR in it.findings }
+        core.watchtower().let { watch = it.items; dismissed = it.dismissed; duplicates = it.duplicates; sitesKnown = it.sitesKnown }
         val every = core.items(null, null, "", false)
         val (k, tg) = kindsAndTags(every.map { it.kind to it.tags }, itemKinds().map { it.id })
         kinds = k
@@ -1427,15 +1433,26 @@ class Model(val context: Context) {
         flash(t("Moved {title} to Recently Deleted", "title" to title.ifEmpty { t("Untitled") })) { restore(ref) }
     }
 
-    /** Stop suggesting two-factor for an item, on every device, with Undo on the toast; or suggest it again
-     *  (UI.md "Watchtower" → Dismissing). Saved with the item, without a new version. */
-    fun dismissTwoFactor(ref: ItemRef, title: String, dismissed: Boolean): Unit = act("dismiss/${ref.key}") {
+    /** Dismiss a Watchtower finding on an item ([ids]: a group of copies in its vault), on every device, with Undo on the
+     *  toast; or show it again (UI.md "Watchtower" → Dismissing). Saved with the item, without a new version. */
+    fun dismiss(finding: Finding, ref: ItemRef, title: String, dismissed: Boolean, ids: List<String> = listOf(ref.item)): Unit = act("dismiss/${ref.key}/$finding") {
         val e = epoch
-        call { it.setDismissed(ref.account, ref.vault, ref.item, Finding.NO_TWO_FACTOR, dismissed) }
+        call { it.setDismissed(ref.account, ref.vault, ids, finding, dismissed) }
         // Locked meanwhile: nothing to show.
         if (epoch != e) return@act
         reload()
-        if (dismissed) flash(t("Stopped suggesting two-factor for {title}", "title" to title.ifEmpty { t("Untitled") })) { dismissTwoFactor(ref, title, false) }
+        val name = title.ifEmpty { t("Untitled") }
+        if (dismissed) flash(if (finding == Finding.NO_TWO_FACTOR) t("Stopped suggesting two-factor for {title}", "title" to name) else t("Dismissed for {title}", "title" to name)) { dismiss(finding, ref, title, false, ids) }
+    }
+
+    /** Make one item of a group of copies: [keep] gets everything the others have that it doesn't, and they go to
+     *  Recently Deleted. */
+    fun merge(g: DuplicateGroup, keep: ItemSummary) = act("merge/${g.vaultId}/${g.items.first().id}") {
+        val e = epoch
+        call { it.mergeItems(g.accountId, g.vaultId, keep.id, g.items.map { i -> i.id }.filter { id -> id != keep.id }) }
+        if (epoch != e) return@act
+        reload()
+        flash(t("Merged into {title}", "title" to keep.title.ifEmpty { t("Untitled") }))
     }
 
     /** Delete the selection at once (`trash_batch`: one pull and one push per vault), with one Undo for all of them. */
@@ -1583,24 +1600,42 @@ class Model(val context: Context) {
         }
     }
 
-    /** Only the first five characters of each password's SHA-1 leave the device. */
+    /** The breach check was turned off: nothing more is said of breached passwords or sites. */
+    fun forgetBreaches() {
+        breached = emptyMap()
+        breachCounted = false
+        core.forgetBreachedSites()
+        if (!locked) reload()
+    }
+
+    /** Only the first five characters of each password's SHA-1 leave the device, and the list of breached sites comes
+     *  whole. */
     suspend fun runBreachCheck() {
         val e = epoch
+        // Not locked meanwhile (the items after a lock are skipped, so the count would be short), nor turned off.
+        val on = { epoch == e && vault.breachCheck }
+        val unreachable = { UserError(t("Couldn’t reach Have I Been Pwned, so the breach check didn’t finish. Check your connection and try again.")) }
+        breachCounted = false
         val found = mutableMapOf<String, ULong>()
         val seen = mutableMapOf<String, ULong>()
         for (s in withContext(Dispatchers.IO) { core.breachItems() }) {
+            if (!on()) return
             // Read now, not when listed: one that has become the account password meanwhile is skipped too.
             val pw = withContext(Dispatchers.IO) { core.breachPassword(s.accountId, s.vaultId, s.id) } ?: continue
             // Stops at the first failed lookup: offline, each of the rest would wait out its own timeout.
             val n = seen[pw] ?: try {
                 withContext(Dispatchers.IO) { breachCount(pw) }
             } catch (_: PlaintextException.Network) {
-                throw UserError(t("Couldn’t reach Have I Been Pwned, so the breach check didn’t finish. Check your connection and try again."))
+                throw unreachable()
             }.also { seen[pw] = it }
             if (n > 0u) found[s.ref.key] = n
         }
-        // Locked meanwhile: the items after the lock were skipped, so this count would be short.
-        if (epoch == e) breached = found
+        if (!on()) return
+        breached = found
+        breachCounted = true
+        // Last, so the passwords are checked without it too.
+        try { withContext(Dispatchers.IO) { core.loadBreachedSites() } } catch (_: PlaintextException.Network) { throw unreachable() }
+        if (epoch == e) reload()
     }
 
     companion object {

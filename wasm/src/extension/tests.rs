@@ -1577,7 +1577,10 @@ fn watchtower_across_accounts_change_and_breaches() {
             watch_rows(&hal).map(|(v, i, it, w)| ("hal", v, i, it, w)).chain(watch_rows(&gus).map(|(v, i, it, w)| ("gus", v, i, it, w)))
         };
     }
-    let r = watchtower(rows!());
+    let none = core::findings::SiteBreaches::default();
+    let list = |v: Value| v["list"].as_array().unwrap().clone();
+    let off = |v: Value| v["off"].as_array().unwrap().clone();
+    let r = list(watchtower(rows!(), &none));
     let brief: Vec<_> = r.iter().map(|w| (w["title"].as_str().unwrap(), w["key"].as_str().unwrap(), w["writable"].as_bool().unwrap(), w["reused_with"].as_u64().unwrap())).collect();
     assert_eq!(brief, [("Own", "hal", true, 1), ("Shared", "gus", true, 1)]);
     assert_eq!(r[0]["findings"], json!(["weak", "reused", "unsecured", "no_two_factor"]));
@@ -1614,22 +1617,39 @@ fn watchtower_across_accounts_change_and_breaches() {
     // Another finding dismissed (by another app) isn't listed: only the two-factor one can be shown again here.
     let quiet = Item { kind: "password".into(), title: "Quiet".into(), password: "a".into(), watchtower_exclusions: vec!["weak".into()], ..Default::default() };
     gus.put_item(&fam, core::new_item_id(), quiet).unwrap();
-    assert!(watch_dismissed(rows!()).iter().any(|w| w["title"] == "Router"));
-    run(set_dismissed(&mut hal, &mine, &own, true)).unwrap();
-    let off = watch_dismissed(rows!());
-    let brief: Vec<_> = off.iter().map(|w| (w["title"].as_str().unwrap(), w["findings"].clone())).collect();
+    assert!(off(watchtower(rows!(), &none)).iter().any(|w| w["title"] == "Router"));
+    run(set_dismissed(&mut hal, &mine, std::slice::from_ref(&own), "no_two_factor", true, &none)).unwrap();
+    let quiet = off(watchtower(rows!(), &none));
+    let brief: Vec<_> = quiet.iter().map(|w| (w["title"].as_str().unwrap(), w["findings"].clone())).collect();
     assert_eq!(brief, [("Own", json!(["no_two_factor"])), ("Router", json!(["no_two_factor"]))]);
     macro_rules! own_row {
         () => {
-            watchtower(rows!()).into_iter().find(|w| w["id"] == own.as_str()).unwrap()
+            list(watchtower(rows!(), &none)).into_iter().find(|w| w["id"] == own.as_str()).unwrap()
         };
     }
     assert_eq!(own_row!()["findings"], json!(["weak", "reused", "unsecured"]));
     let it: Item = serde_json::from_value(item(&hal, &mine, &own).unwrap()).unwrap();
     assert_eq!(it.history.len(), 0);
-    assert_eq!(code(&run(set_dismissed(&mut hal, &f, &shared.to_string(), true)).unwrap_err()), "refused");
-    run(set_dismissed(&mut hal, &mine, &own, false)).unwrap();
+    assert_eq!(code(&run(set_dismissed(&mut hal, &f, &[shared.to_string()], "no_two_factor", true, &none)).unwrap_err()), "refused");
+    run(set_dismissed(&mut hal, &mine, std::slice::from_ref(&own), "no_two_factor", false, &none)).unwrap();
     assert_eq!(own_row!()["findings"], json!(["weak", "reused", "unsecured", "no_two_factor"]));
+    // A weak password isn't something to wave away.
+    assert_eq!(code(&run(set_dismissed(&mut hal, &mine, std::slice::from_ref(&own), "weak", true, &none)).unwrap_err()), "refused");
+    // Copies: one group, merged into the one kept, the other in Recently Deleted; a site's breach with its day.
+    let twin = |pw: &str| format!(r#"{{"kind":"login","title":"Twin","username":"me","password":"{pw}","urls":["https://twin.example"],"totp":"JBSWY3DPEHPK3PXP"}}"#);
+    let a = run(put_item(&mut hal, &mine, None, true, &twin("x7#Lq-first-of-two-Vb2"))).unwrap();
+    let b = run(put_item(&mut hal, &mine, None, true, &twin("x7#Lq-second-of-two-Vb2"))).unwrap();
+    let sites = core::findings::SiteBreaches::parse(br#"[{"Title":"Twin","Domain":"twin.example","BreachDate":"2090-01-02","AddedDate":"2090-01-03T00:00:00Z","DataClasses":["Passwords"],"IsVerified":true}]"#).unwrap();
+    let w = watchtower(rows!(), &sites);
+    let g = &w["duplicates"][0];
+    assert_eq!((g["key"].as_str(), g["items"].as_array().unwrap().len(), &g["passwords_differ"], &g["writable"]), (Some("hal"), 2, &json!(true), &json!(true)));
+    let row = w["list"].as_array().unwrap().iter().find(|w| w["id"] == a.as_str()).unwrap();
+    assert_eq!((&row["findings"], &row["breach"], &row["copies"]), (&json!(["breached_site", "duplicate"]), &json!({"name": "Twin", "date": 3_787_034_400_000u64}), &json!(1)));
+    run(merge_items(&mut hal, &mine, &a, std::slice::from_ref(&b))).unwrap();
+    assert!(watchtower(rows!(), &none)["duplicates"].as_array().unwrap().is_empty());
+    let it: Item = serde_json::from_value(item(&hal, &mine, &a).unwrap()).unwrap();
+    assert!(it.password.contains("first") && it.password_history[0].password.contains("second"));
+    assert_eq!(code(&run(merge_items(&mut hal, &f, &shared.to_string(), &[a])).unwrap_err()), "refused");
     // A deleted item's password can't be changed from Watchtower.
     run(set_trashed(&mut hal, &mine, &own, true)).unwrap();
     assert_eq!(code(&run(keep_password(&mut hal, &mine, &own, "x")).unwrap_err()), "refused");

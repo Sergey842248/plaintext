@@ -483,13 +483,25 @@ try {
     const headers = { 'access-control-allow-origin': '*' }
     await r.fulfill(hibpUp ? { status: 200, headers, body: `0018A45C4D1DEF81644B54AB7F969B88D65:1\r\n${sha.slice(5)}:42\r\n` } : { status: 503, headers, body: '' }).catch(() => {}) // one the app stopped
   })
+  // Its list of breached sites, whole: one site this password was set before the breach of, and one after.
+  const sitesAsked = []
+  let sitesUp = true
+  const breachDay = (days) => new Date(Date.now() + days * 86_400_000).toISOString().slice(0, 10)
+  const breach = (Name, Domain, BreachDate) => ({ Name, Title: Name, Domain, BreachDate, AddedDate: `${BreachDate}T00:00:00Z`, DataClasses: ['Email addresses', 'Passwords'], IsVerified: true })
+  await page.route('https://haveibeenpwned.com/**', async (r) => {
+    sitesAsked.push(r.request().url())
+    const h = await r.request().allHeaders()
+    for (const k of ['referer', 'cookie', 'authorization', 'content-type']) if (h[k]) leaked.push(k)
+    if (!sitesUp) return r.fulfill({ status: 503, headers: { 'access-control-allow-origin': '*' }, body: '' })
+    await r.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*' }, json: [breach('Shop', 'shop.example', breachDay(2)), breach('Forum', 'forum.example', breachDay(-30))] }).catch(() => {})
+  })
   await page.getByRole('button', { name: 'Watchtower' }).click()
   await page.getByRole('heading', { name: 'Watchtower' }).waitFor()
-  const stat = async (label) => (await page.locator('.stats li', { hasText: label }).locator('strong').textContent()).trim()
+  const stat = async (label) => (await page.locator('.stats li', { has: page.locator('span', { hasText: new RegExp(`^${label}$`) }) }).locator('strong').textContent()).trim()
   check((await stat('Weak')) === '2' && (await stat('Reused')) === '2' && (await stat('Breached')) === '–', 'Watchtower counts the weak and reused passwords, and no breaches before the check is on')
-  check(+(await stat('Unsecured')) >= 1 && (await page.locator('.watch-group', { hasText: 'Unsecured websites' }).getByText('Shop').isVisible()), 'a login on plain http:// is unsecured')
+  check(+(await stat('Unsecured')) >= 1 && (await page.locator('.watch-group', { hasText: 'Unsecured websites' }).locator('.title', { hasText: 'Shop' }).isVisible()), 'a login on plain http:// is unsecured')
   check(await page.locator('.watch-group', { hasText: 'Reused passwords' }).getByText('Used in 1 other item').first().isVisible(), 'a reused password says how many other items share it')
-  check(!asked.length, 'nothing goes to Have I Been Pwned until the breach check is turned on')
+  check(!asked.length && !sitesAsked.length && (await stat('Breached sites')) === '–', 'nothing goes to Have I Been Pwned until the breach check is turned on')
   // Turned off while its first request waits: nothing more goes out, though that one is answered.
   hibpUp = true
   let letGo
@@ -516,7 +528,7 @@ try {
   await page.getByLabel('Password', { exact: true }).fill(PASSWORD)
   await page.getByRole('button', { name: 'Unlock' }).click()
   await page.getByRole('button', { name: 'Watchtower' }).click()
-  await page.locator('.watch-group', { hasText: 'Breached' }).waitFor()
+  await page.locator('.watch-group', { has: page.getByRole('heading', { name: 'Breached', exact: true }) }).waitFor()
   check((await stat('Breached')) === '2', 'after unlocking, the breach check runs again on its own')
   await page.getByLabel('Check for breached passwords').uncheck()
   asked.length = 0
@@ -524,15 +536,24 @@ try {
   await page.getByLabel('Check for breached passwords').check()
   await page.getByRole('button', { name: 'Try again' }).waitFor()
   check(await page.getByText('Have I Been Pwned isn’t answering right now').isVisible(), 'a breach check that couldn’t finish says so, with Try again')
-  // The failed request, as the browser reports it.
-  for (let i = errors.length - 1; i >= 0; i--) if (errors[i].includes('status of 503')) errors.splice(i, 1)
+  // Without the list of sites, the passwords' result stands.
   hibpUp = true
-  asked.length = 0
+  sitesUp = false
   await page.getByRole('button', { name: 'Try again' }).click()
   await page.locator('.watch-group', { hasText: 'Breached' }).getByText('Seen in 42 breaches').first().waitFor()
+  check((await stat('Breached')) === '2' && (await stat('Breached sites')) === '–' && (await page.getByRole('button', { name: 'Try again' }).isVisible()), 'the breached passwords are told even when the list of breached sites doesn’t come')
+  // The failed requests, as the browser reports them.
+  for (let i = errors.length - 1; i >= 0; i--) if (errors[i].includes('status of 503')) errors.splice(i, 1)
+  sitesUp = true
+  asked.length = 0
+  await page.getByRole('button', { name: 'Try again' }).click()
+  await page.locator('.watch-group', { has: page.getByRole('heading', { name: 'Breached sites', exact: true }) }).waitFor()
   check((await stat('Breached')) === '2', 'the breach check finds both items with that password')
   check(asked.length > 0 && asked.every((u) => /^https:\/\/api\.pwnedpasswords\.com\/range\/[0-9A-F]{5}$/.test(u)), `only 5 characters of each hash leave the browser (${asked.length} requests)`)
   check(new Set(asked).size === asked.length, 'each password is asked about once')
+  const breachedSites = page.locator('.watch-group', { has: page.getByRole('heading', { name: 'Breached sites', exact: true }) })
+  check((await stat('Breached sites')) === '1' && (await breachedSites.locator('.title').allTextContents()).join() === 'Shop', 'a site breached after the password was set is a breached site, one breached before it isn’t')
+  check(sitesAsked.length > 0 && sitesAsked.every((u) => u === 'https://haveibeenpwned.com/api/v3/breaches'), 'the list of breached sites is asked for whole, never one site')
   check(!leaked.length, `no referrer, cookie or header of ours goes with them${leaked.length ? `: ${leaked.join(', ')}` : ''}`)
   await shot(page, '05b-watchtower')
   // Change: a fresh password, kept in the item's history first, then the editor with it and a link to the site.
@@ -560,7 +581,7 @@ try {
   const notes = page.locator('.watch-notes')
   await notes.waitFor()
   check(
-    (await notes.getByText('appeared in 42 data breaches').isVisible()) && (await notes.getByText('easy to guess').isVisible()) && (await notes.getByText('doesn’t use https').isVisible()) && !(await notes.getByText('reused').count()),
+    (await notes.getByText('appeared in 42 data breaches').isVisible()) && (await notes.getByText('Shop had a data breach on').isVisible()) && (await notes.getByText('easy to guess').isVisible()) && (await notes.getByText('doesn’t use https').isVisible()) && !(await notes.getByText('reused').count()),
     'an item shows its breach, weak and http notes inline, and is no longer reused',
   )
   check(await notes.getByRole('button', { name: 'Change password' }).isVisible(), 'the notes offer Change')
@@ -586,7 +607,7 @@ try {
   await tfaNote.waitFor()
   check(true, 'Undo on the toast brings it back')
   await page.getByRole('button', { name: 'Watchtower' }).click()
-  const tfa = page.locator('.watch-group', { hasText: 'Two-factor available' })
+  const tfa = page.locator('.watch-group', { has: page.getByRole('heading', { name: 'Two-factor available' }) })
   const noTfa = +(await stat('No 2FA'))
   await tfa.getByRole('button', { name: 'Dismiss Forum' }).click()
   const dismissed = page.locator('.watch-group', { hasText: 'Dismissed' })
@@ -597,9 +618,46 @@ try {
   await dismissed.locator('li', { hasText: 'Forum' }).getByRole('button', { name: 'Show again' }).click()
   await tfa.locator('.title', { hasText: /^Forum$/ }).waitFor()
   check(!(await dismissed.count()) && +(await stat('No 2FA')) === noTfa, 'Show again brings it back')
+  // Copies of one login, on a site that takes passkeys (UI.md "Watchtower" → Duplicates).
+  await page.getByRole('button', { name: 'All items' }).click()
+  for (const [title, password, notes] of [['Wiki', 'first-of-two-passwords-1', ''], ['Wiki copy', 'second-of-two-passwords-2', 'From the old laptop']]) {
+    await page.getByRole('button', { name: /New item/ }).first().click()
+    await ed.getByLabel('Title').fill(title)
+    await ed.getByLabel('Username', { exact: true }).fill('alice')
+    await ed.getByLabel('Password', { exact: true }).fill(password)
+    await ed.getByLabel('Website 1').fill('https://github.com')
+    if (notes) await ed.getByLabel('Notes', { exact: true }).fill(notes)
+    await page.getByRole('button', { name: 'Save' }).click()
+    await page.locator('.item h2', { hasText: new RegExp(`^${title}$`) }).waitFor()
+  }
+  check(await page.locator('.watch-notes').getByText('This looks like a copy of 1 other item in this vault.').isVisible(), 'a copy says so on the item')
+  check(await page.locator('.watch-notes').getByText('This site takes passkeys.').isVisible(), 'and that its site takes passkeys')
+  await page.getByRole('button', { name: 'Watchtower' }).click()
+  const copies = page.locator('.watch-group', { has: page.getByRole('heading', { name: 'Duplicates' }) })
+  check((await stat('Duplicates')) === '2' && (await stat('No passkey')) === '2' && (await copies.locator('.watch-copies').count()) === 1, 'two copies are one group')
+  await shot(page, '05f-duplicates')
+  await copies.getByRole('button', { name: /^Dismiss/ }).click()
+  await copies.waitFor({ state: 'detached' })
+  check((await dismissed.locator('li', { hasText: 'Duplicates' }).count()) === 2, 'Dismiss hides the group')
+  await page.locator('#toast').getByRole('button', { name: 'Undo' }).click()
+  await copies.waitFor()
+  await copies.getByRole('button', { name: 'Merge the copies of' }).click()
+  const merging = page.getByRole('dialog', { name: 'Merge 2 items into one?' })
+  check(await merging.getByText('Their passwords are different.').isVisible(), 'Merge… asks first, and says the passwords differ')
+  await shot(page, '05g-merge')
+  await merging.getByRole('radio', { name: /^Wiki(?! copy)/ }).check()
+  await merging.getByRole('button', { name: 'Merge', exact: true }).click()
+  await page.locator('#toast', { hasText: 'Merged into Wiki' }).waitFor()
+  await copies.waitFor({ state: 'detached' })
+  await page.getByRole('button', { name: 'All items' }).click()
+  await page.locator('.row', { hasText: 'Wiki' }).click()
+  await page.locator('.item h2', { hasText: /^Wiki$/ }).waitFor()
+  check((await page.locator('.item').getByText('From the old laptop').isVisible()) && !(await page.locator('.row', { hasText: 'Wiki copy' }).count()) && (await page.getByText('Password history (1)').isVisible()), 'the one kept has the other’s notes and its password in the history')
+  await page.getByRole('button', { name: 'Delete', exact: true }).click()
   await page.getByRole('button', { name: 'All items' }).click()
   // WebKit drops a closing page's logout while requests are routed.
   await page.unroute('https://api.pwnedpasswords.com/**')
+  await page.unroute('https://haveibeenpwned.com/**')
 
   // ---------- Locking ----------
   // A Save still waiting its turn behind a sync when Plaintext locks is kept, and is there after unlocking (#1814).

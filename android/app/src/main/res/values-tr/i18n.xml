@@ -96,6 +96,7 @@
     <string name="t_8e2f412438af">Doğum tarihi</string>
     <string name="t_00def9ca4704">Bitwarden (.json)</string>
     <string name="t_e24f1bebec65">Sızdırılmış</string>
+    <string name="t_32f11636b4c3">Veri sızıntısı yaşayan siteler</string>
     <string name="t_c562731191ed">CSV (Chrome, Firefox, Safari ve diğerleri)</string>
     <string name="t_0718f49a798c">Değiştirebilir</string>
     <string name="t_cb0ab3da0580">Düzenleyebilir</string>
@@ -109,11 +110,12 @@
     <string name="t_64fbd995d3b6">Değiştir</string>
     <string name="t_8c684290ce0b">Parolayı değiştir</string>
     <string name="t_63e32914d13d">{name} ajanının yapabilecekleri değiştirildi</string>
+    <string name="t_070aedd7e664">Değiştirilme: {date}</string>
     <string name="t_4179d17051e3">Öğeleri değiştirir ve birleştirir, hiçbirini silmez (birleştirilen kopyalar Arşiv’e gider)</string>
     <string name="t_3b0476dcc5e8">Kasada yapılan ve henüz sunucuya ulaşmamış değişiklikler kaybolur.</string>
     <string name="t_a21cac4fdd03">Eşzamanlanmayı bekleyen değişiklikler</string>
     <string name="t_b6f59f08fd6d">Karakterler</string>
-    <string name="t_a96490413913">Sızdırılmış parolaları kontrol et</string>
+    <string name="t_d52142ae3216">Sızdırılmış parolaları ve siteleri kontrol et</string>
     <plurals name="t_b507d55673ac">
         <item quantity="one">{n} öğe kontrol ediliyor…</item>
         <item quantity="other">{n} öğe kontrol ediliyor…</item>
@@ -223,7 +225,9 @@
     <string name="t_fa8fc0432141">Değişiklikleri sil</string>
     <string name="t_4cd0172b9fca">Değişiklikleriniz silinsin mi?</string>
     <string name="t_70afe9eff3f2">Kapat</string>
+    <string name="t_1d5200e8e2f6">{title} için bunu kapat</string>
     <string name="t_e8db5f4582e5">Kapatılanlar</string>
+    <string name="t_640c4fe05392">{title} için kapatıldı</string>
     <string name="t_e214b8a29923">Belge</string>
     <string name="t_687c82861c95">Belgeler</string>
     <string name="t_5fd18784d69b">O uygulamadan yeniden içe aktarmayın: öğeler iki kez eklenir.</string>
@@ -238,6 +242,7 @@
         <item quantity="other">{n} gönderilmemiş değişiklik atıldı</item>
     </plurals>
     <string name="t_9afe24a7846e">Onları atmak, kasayı sunucudan yeniden indirir. Saklamak istediğiniz her şeyi önce kopyalayın.</string>
+    <string name="t_889a9cca7b59">Yinelenenler</string>
     <string name="t_212a304f67fc">Her biri, güvenlik anahtarınız yerine bir kez oturum açar. Onları şimdi not edin ve güvenlik anahtarlarınızdan ayrı saklayın: bir daha gösterilmeyecekler.</string>
     <string name="t_d68f88450b31">Her başladığında, Gelen Kutunuzda izin vermenizi bekler</string>
     <string name="t_5301648dcf6b">Düzenle</string>
@@ -253,8 +258,11 @@
     <string name="t_ee0137b66e2b">Tüm kasalar</string>
     <string name="t_57010e2e5885">Bu sunucudaki herkes</string>
     <string name="t_59dba69289bd">Görüntüleyebilen biri gibi her şeyi</string>
+    <string name="t_3a0e54982d6e">Süresi dolmuş veya yakında dolacak</string>
+    <string name="t_7cd25a6a9d20">Süresi doldu: {date}</string>
     <string name="t_a99be3da0c9d">Sona erme</string>
     <string name="t_dde25e8fde22">Sona erme: {date}</string>
+    <string name="t_b98d67213b38">Süresi doluyor</string>
     <string name="t_6b440cd50680">Son kullanma tarihi</string>
     <string name="t_f3e4fadb9e37">Dışa aktar</string>
     <string name="t_9e0307515e88">Bitwarden dosyasına dışa aktar</string>
@@ -352,10 +360,12 @@
     <string name="t_f09b5d564f83">{name} davet edildi.</string>
     <string name="t_478832afa8bb">Veriliş tarihi</string>
     <string name="t_25f40d65c0b7">Veren ülke</string>
+    <string name="t_33e03f3ecba9">Plaintext ayrıca Have I Been Pwned’ın veri sızıntısı yaşayan siteler listesini indirir ve burada öğelerinizle karşılaştırır, böylece hangi siteleri kullandığınızı kimse öğrenmez.</string>
     <string name="t_55d2681b6857">İstek {ip} adresinden geldi.</string>
     <string name="t_519e165fd817">Kasayı değiştiremez</string>
     <string name="t_dd3293eeaaee">Etiket, onu taşıyan tüm öğelerden kaldırılır. Her öğe önceki sürümünü geçmişinde saklar.</string>
     <string name="t_5dbd6e5b5023">Kasa sizin depolama alanınızdan sayılıyor: diğerlerinin hiçbirinde ona yer yoksa herkes için silinir.</string>
+    <string name="t_e47962269e8e">Diğerlerinde olup kendisinde olmayan her şeyi alır. Diğerleri Son Silinenler’e gider.</string>
     <string name="t_1188159ad8b1">Sizin hiçbir kasanıza erişimi yok.</string>
     <string name="t_916921553d9f">Bir dakika içinde kendiliğinden gizlenir.</string>
     <string name="t_a9934aa7b31f">Bu giriş bilgisi {name} için kaydedilmemiş. Yalnızca onu burada kullanıyorsanız doldurun.</string>
@@ -451,6 +461,14 @@
     <string name="t_1cb449c11266">Üyeler</string>
     <string name="t_53bc9670e723">Üyelik</string>
     <string name="t_e351fc50739c">Üyelikler</string>
+    <string name="t_ea8f0d02371e">Birleştir</string>
+    <string name="t_c4047aa02718">{title} kopyalarını birleştir</string>
+    <plurals name="t_b187b05c2093">
+        <item quantity="one">{n} öğe birleştirilsin mi?</item>
+        <item quantity="other">{n} öğe tek öğede birleştirilsin mi?</item>
+    </plurals>
+    <string name="t_eecd403b9dfa">{title} içinde birleştirildi</string>
+    <string name="t_f655932a6da6">Birleştir…</string>
     <string name="t_176f9c52f29f">Ay ve yıl</string>
     <string name="t_a1e34f91579d">Diğer işlemler</string>
     <string name="t_f86e8b756073">{name} için daha fazla kasa</string>
@@ -499,6 +517,7 @@
     <string name="t_f4e12416c6b8">Öğe yok</string>
     <string name="t_4eeecae294d4">{name} için tek kullanımlık kodu olan bir giriş bilgisi henüz kaydedilmedi. Başka bir giriş bilgisini doldurmak için arayın.</string>
     <string name="t_982419b33724">Hiçbir e-posta uygulaması açılmadı, bu yüzden adres ve ayrıntılar kopyalandı: bunları bir e-postaya yapıştırın.</string>
+    <string name="t_ca7d9e54b112">Geçiş anahtarı yok</string>
     <string name="t_50224ddd712e">Koltuk yok</string>
     <string name="t_0ebedf366f8e">Şu anda açık paylaşım bağlantısı yok. Oluşturmak için bir öğeyi açıp Paylaş’ı seçin.</string>
     <string name="t_7199f93c9cd9">Kasa yok</string>
@@ -556,6 +575,7 @@
     <string name="t_8834f28507a4">Diğer giriş bilgileri</string>
     <string name="t_51e174d34b4b">Sahiplere bitiş tarihi verilemez; bunun yerine onlara bitiş tarihli düzenleme erişimi verin.</string>
     <string name="t_3adadd31e712">PIN</string>
+    <string name="t_d82fa4747abc">Geçiş anahtarı kullanılabilir</string>
     <string name="t_20fc1dc97060">Geçiş anahtarı silindi</string>
     <string name="t_8bd4eac13adf">{site} için geçiş anahtarı eklendi</string>
     <string name="t_135d13c07aec">{site} için geçiş anahtarı kaldırıldı</string>
@@ -765,6 +785,7 @@
     <string name="t_044b852f30b6">Parolayı göster</string>
     <string name="t_ec2cd05235df">Kodu göster</string>
     <string name="t_4f7efc7a19e2">Oturum açma kodunu göster</string>
+    <string name="t_b55235851a3f">{title} için bunu yeniden göster</string>
     <string name="t_d221a0485c51">{label} alanını büyük yazıyla göster</string>
     <string name="t_037d382ab4ef">Yalnızca başlığı gösterir</string>
     <string name="t_fdf6a8d33d0b">Gösterdikleri: {what}</string>
@@ -889,6 +910,7 @@
     <string name="t_71583fc9c71b">Güvenlik anahtarına zamanında dokunulmadı. Tekrar deneyin.</string>
     <string name="t_3ddeeaac9af3">Parolanız değil, güvenlik anahtarının kendi FIDO2 PIN’i.</string>
     <string name="t_0ff19029c057">Parolanız değil, güvenlik anahtarının kendi FIDO2 PIN’i: anahtar bir oturum açma kimlik bilgisi oluşturmadan önce bunu ister. Güvenlik anahtarınızın PIN’i yoksa boş bırakın.</string>
+    <string name="t_2c4adbdded4e">Veri sızıntısı yaşayan sitelerin ve geçiş anahtarı kabul eden sitelerin listeleri Have I Been Pwned ve 2factorauth’tan gelir (CC BY 4.0).</string>
     <string name="t_55beb5715c0b">Sayılar eşleşiyor</string>
     <string name="t_cd0500945c03">Şu anki kodlarınız çalışmayı bırakır</string>
     <string name="t_3f1d841a5e51">Paylaşılan bağlantıları açan sayfa. Kendi kopyanızı barındırıyorsanız adresini buraya girin; onu asla kasa sunucunuzda barındırmayın.</string>
@@ -903,6 +925,7 @@
     <string name="t_bd8d0b0fe173">Kasa yeni bir anahtar alır, böylece ajanın anahtarı bundan sonra eklenen hiçbir şeyi açamaz.</string>
     <string name="t_69ade085c307">Kasa yeni bir anahtar alır, bu yüzden bundan sonra eklenen hiçbir şeyi açamazlar. Daha önce gördükleri her şey hâlâ cihazlarında olabilir.</string>
     <string name="t_737972491c2e">Kasanın adı veya açıklaması değişti</string>
+    <string name="t_849faea67a53">Parolaları farklı. Tuttuğunuz öğenin parolası kullanımda kalır, diğerleri onun parola geçmişine gider.</string>
     <string name="t_7ddd5e45802e">Kişinin kullanıcı adı</string>
     <string name="t_6f6381adb921">Bu durumda bir oturum açmayı yalnızca oturum açan cihazın (Plaintext CLI, tarayıcı uzantısı, Plaintext uygulamaları ya da sunucunuzun kendi adresindeki web uygulaması) istediği bir güvenlik anahtarı ya da bir kurtarma kodu tamamlar; böylece hiç kimse sizi kandırıp kendi oturum açmasını onaylatamaz. Bundan sonra bir iPad’in oturum açması için, Plaintext Cloud dışında, kurtarma kodu gerekir. Bunu açmak, güvenlik anahtarınızın içeri almadığı cihazların oturumunu kapatır.</string>
     <string name="t_f1791bb38227">Bu sitede o parola için tek bir kayıtlı giriş bilgisi yok.</string>
@@ -936,6 +959,8 @@
     <string name="t_c315216a451b">Bu cihazın oturumu kapatıldı. Yeniden oturum açmak için parolanızı girin.</string>
     <string name="t_86f6aa06140d">Bu cihazdaki gizli anahtar kopyası bu hesaba ait değil: acil durum kitinizle yeniden oturum açın.</string>
     <string name="t_51e97723d3bc">Bu cihazda kayıtlı kopya okunamadı, bu yüzden sunucudaki kopyayla değiştirildi</string>
+    <string name="t_62ec70e39d26">Bunun süresi {date} tarihinde doldu. Güncelleyin veya artık gerekmiyorsa arşivleyin.</string>
+    <string name="t_e3bc6c52e238">Bunun süresi {date} tarihinde doluyor.</string>
     <string name="t_0bb512910b96">Bunun süresi doldu.</string>
     <string name="t_aa692e2e5632">Bu, bir uygulamanın içindeki bir web sayfası ({name}) ve Plaintext adresini kontrol edemez. Yalnızca bu giriş bilgisini burada kullanıyorsanız doldurun.</string>
     <string name="t_26795081276a">Anahtar yalnızca bu kez gösterilir. Onu ajanın çalıştığı yerde saklayın; anahtara sahip olan herkes {name} olarak işlem yapar.</string>
@@ -949,6 +974,10 @@
     <string name="t_3599e60bd8ac">Bu güvenlik anahtarının PIN’i çok fazla yanlış denemeden sonra engellendi. FIDO2 uygulamasını (örneğin Yubico Authenticator ile) sıfırlamak engeli kaldırır, ancak güvenlik anahtarındaki diğer FIDO2 oturum açma kimlik bilgilerini siler.</string>
     <string name="t_4a145bea7e04">Bu giriş bilgisinde doldurulacak tek kullanımlık kod yok.</string>
     <string name="t_a182d3b55f62">Bu giriş bilgisinde burada doldurulacak bir şey yok.</string>
+    <plurals name="t_fb27388eadc3">
+        <item quantity="one">Bu, bu kasadaki {n} başka öğenin kopyası gibi görünüyor. Watchtower bunları birleştirebilir.</item>
+        <item quantity="other">Bu, bu kasadaki {n} başka öğenin kopyası gibi görünüyor. Watchtower bunları birleştirebilir.</item>
+    </plurals>
     <string name="t_3b38e20f04ee">Bu, sunucunuzun bu kişinin anahtarını kendi anahtarıyla değiştiremeyeceğinden emin olmanızı sağlar. Sayıları yüz yüze veya bir aramada karşılaştırın ya da birbirinizin kodunu tarayın.</string>
     <string name="t_e40477f3a1ec">Bu sayfanın kaydedilecek bir web adresi yok.</string>
     <plurals name="t_ea29fc6ad2ba">
@@ -970,6 +999,7 @@
     <string name="t_938f109bdb8a">Bu oturum açma çok uzun sürdü. Baştan başlamak için kilidi yeniden açın.</string>
     <string name="t_95faa76ae3d2">Bu oturum açmanın kayıtlı durumu bozuk; yeniden oturum açın.</string>
     <string name="t_b9aeca2d5897">Bu site iki adımlı doğrulama sunuyor. Tek kullanımlık kod ekleyin.</string>
+    <string name="t_16fb3eab477c">Bu site geçiş anahtarı kabul ediyor. Oradaki hesap ayarlarınızdan bir tane oluşturabilirsiniz.</string>
     <string name="t_cad9c4dace88">Bu işlem sizi ve ajanlarınızı kasadan çıkarır. Kasayı başka kimse kullanmıyorsa, içindeki her şeyle birlikte silinir.</string>
     <string name="t_1e2922868b61">Bu kasa paylaşılamaz: Plaintext hesabınızın giriş bilgisini, gizli anahtarıyla birlikte barındırır.</string>
     <string name="t_bd0299a63ac9">Bu sırada kasa değişti. Tekrar deneyin.</string>
@@ -1068,6 +1098,7 @@
     <string name="t_89e185c01d0d">İçindekiler kalıcı olarak silinir. Kaydettiğiniz parolalar kasalarınızda kalır.</string>
     <string name="t_45dda0cb4d44">Kasalarınız nerede?</string>
     <string name="t_991367efc145">Nereye gideceği</string>
+    <string name="t_478155808b4c">Hangisini tutmak istiyorsunuz?</string>
     <string name="t_47b45c329e6b">Kim okudu, öğe kaydetti veya sildi ve erişimi değiştirdi</string>
     <string name="t_780ff71c8f1f">Wi-Fi</string>
     <string name="t_25c835a2db6a">Wi-Fi Ağları</string>
@@ -1166,6 +1197,7 @@
     <string name="t_ef3cdda2ce89">sunucunun gönderdiği bir şey doğrulanamadı, bu yüzden hiçbir şey değiştirilmedi</string>
     <string name="t_7df0bf92a043">SSH anahtarı</string>
     <string name="t_ccc084f7d38e">{tags} etiketli</string>
+    <string name="t_8da0ea9e14a9">bu kapatılamaz</string>
     <string name="t_19f46faf03f7">güvenlik anahtarlarındaki bu değişiklik hatalı biçimlendirilmiş</string>
     <string name="t_6f2be1fa7eb1">bu kodun süresi doldu veya kod zaten kullanıldı: yeni cihazda yeni bir kod gösterin</string>
     <string name="t_b809a510dca2">bu bir Plaintext doğrulama kodu değil</string>
@@ -1302,6 +1334,7 @@
     <string name="t_86049e8260fe">{seats}, ödemesi {date} tarihinde sona erdi.</string>
     <string name="t_014b5a6ad2c9">{seats}, ödemesi henüz yapılmadı.</string>
     <string name="t_6eaa4fa011b0">{seats}, ödemesi {date} tarihine kadar yapıldı.</string>
+    <string name="t_ee4a8388cf35">{site}, bu parola belirlendikten sonra {date} tarihinde veri sızıntısı yaşadı. Parolayı değiştirin.</string>
     <string name="t_05b98ae02b57">{app} içindeki {site}</string>
     <string name="t_5fc8f51e47e7">{team} ekibi silindi.</string>
     <string name="t_2c4868fe865b">{title} öğesinde doldurulacak tek kullanımlık kod yok.</string>

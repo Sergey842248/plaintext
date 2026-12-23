@@ -96,6 +96,7 @@
     <string name="t_8e2f412438af">Data de nascimento</string>
     <string name="t_00def9ca4704">Bitwarden (.json)</string>
     <string name="t_e24f1bebec65">Comprometidas</string>
+    <string name="t_32f11636b4c3">Sites com fugas de dados</string>
     <string name="t_c562731191ed">CSV (Chrome, Firefox, Safari, outros)</string>
     <string name="t_0718f49a798c">Pode alterar</string>
     <string name="t_cb0ab3da0580">Pode editar</string>
@@ -109,11 +110,12 @@
     <string name="t_64fbd995d3b6">Alterar</string>
     <string name="t_8c684290ce0b">Alterar palavra-passe</string>
     <string name="t_63e32914d13d">Alterado o que {name} pode fazer</string>
+    <string name="t_070aedd7e664">Alterado: {date}</string>
     <string name="t_4179d17051e3">Altera e combina itens, não apaga nenhum (as cópias combinadas vão para o Arquivo)</string>
     <string name="t_3b0476dcc5e8">As alterações que ainda não chegaram ao servidor perdem-se.</string>
     <string name="t_a21cac4fdd03">Alterações a aguardar sincronização</string>
     <string name="t_b6f59f08fd6d">Caracteres</string>
-    <string name="t_a96490413913">Procurar palavras-passe comprometidas</string>
+    <string name="t_d52142ae3216">Procurar palavras-passe e sites comprometidos</string>
     <plurals name="t_b507d55673ac">
         <item quantity="one">A verificar {n} item…</item>
         <item quantity="other">A verificar {n} itens…</item>
@@ -223,7 +225,9 @@
     <string name="t_fa8fc0432141">Descartar alterações</string>
     <string name="t_4cd0172b9fca">Descartar as alterações?</string>
     <string name="t_70afe9eff3f2">Ignorar</string>
+    <string name="t_1d5200e8e2f6">Ignorar isto para {title}</string>
     <string name="t_e8db5f4582e5">Ignorados</string>
+    <string name="t_640c4fe05392">Ignorado para {title}</string>
     <string name="t_e214b8a29923">Documento</string>
     <string name="t_687c82861c95">Documentos</string>
     <string name="t_5fd18784d69b">Não importe dessa aplicação novamente: os itens seriam adicionados em duplicado.</string>
@@ -238,6 +242,7 @@
         <item quantity="other">{n} alterações não enviadas descartadas</item>
     </plurals>
     <string name="t_9afe24a7846e">Descartá-las volta a transferir o cofre do servidor. Copie primeiro tudo o que quiser manter.</string>
+    <string name="t_889a9cca7b59">Duplicados</string>
     <string name="t_212a304f67fc">Cada um inicia sessão uma vez em vez da sua chave de segurança. Anote-os agora e guarde-os separados das suas chaves de segurança: não vão ser mostrados novamente.</string>
     <string name="t_d68f88450b31">Sempre que arranca, espera que o permita na sua caixa de entrada</string>
     <string name="t_5301648dcf6b">Editar</string>
@@ -253,8 +258,11 @@
     <string name="t_ee0137b66e2b">Todos os cofres</string>
     <string name="t_57010e2e5885">Todos neste servidor</string>
     <string name="t_59dba69289bd">Tudo, como alguém que pode ver</string>
+    <string name="t_3a0e54982d6e">Expirados ou prestes a expirar</string>
+    <string name="t_7cd25a6a9d20">Expirou: {date}</string>
     <string name="t_a99be3da0c9d">Expira</string>
     <string name="t_dde25e8fde22">Expira: {date}</string>
+    <string name="t_b98d67213b38">A expirar</string>
     <string name="t_6b440cd50680">Data de validade</string>
     <string name="t_f3e4fadb9e37">Exportar</string>
     <string name="t_9e0307515e88">Exportar para um ficheiro do Bitwarden</string>
@@ -352,10 +360,12 @@
     <string name="t_f09b5d564f83">{name} convidado.</string>
     <string name="t_478832afa8bb">Data de emissão</string>
     <string name="t_25f40d65c0b7">País emissor</string>
+    <string name="t_33e03f3ecba9">O Plaintext também transfere a lista de sites com fugas de dados do Have I Been Pwned e compara-a aqui com os seus itens, pelo que ninguém fica a saber que sites utiliza.</string>
     <string name="t_55d2681b6857">O pedido veio de {ip}.</string>
     <string name="t_519e165fd817">Não pode alterar o cofre</string>
     <string name="t_dd3293eeaaee">É removida de todos os itens que a têm. Cada item guarda a versão anterior no respetivo histórico.</string>
     <string name="t_5dbd6e5b5023">Conta para o seu armazenamento: se nenhum dos outros tiver espaço para ele, é apagado para todos.</string>
+    <string name="t_e47962269e8e">Recebe tudo o que os outros têm e que lhe falta. Os outros vão para Apagados recentemente.</string>
     <string name="t_1188159ad8b1">Não tem nenhum dos seus cofres.</string>
     <string name="t_916921553d9f">Oculta-se sozinho dentro de um minuto.</string>
     <string name="t_a9934aa7b31f">Não está guardada para {name}. Preencha apenas se for aqui que usa esta credencial.</string>
@@ -451,6 +461,14 @@
     <string name="t_1cb449c11266">Membros</string>
     <string name="t_53bc9670e723">Cartão de sócio</string>
     <string name="t_e351fc50739c">Cartões de sócio</string>
+    <string name="t_ea8f0d02371e">Combinar</string>
+    <string name="t_c4047aa02718">Combinar as cópias de {title}</string>
+    <plurals name="t_b187b05c2093">
+        <item quantity="one">Combinar {n} item?</item>
+        <item quantity="other">Combinar {n} itens num só?</item>
+    </plurals>
+    <string name="t_eecd403b9dfa">Combinado em {title}</string>
+    <string name="t_f655932a6da6">Combinar…</string>
     <string name="t_176f9c52f29f">Mês e ano</string>
     <string name="t_a1e34f91579d">Mais ações</string>
     <string name="t_f86e8b756073">Mais cofres para {name}</string>
@@ -499,6 +517,7 @@
     <string name="t_f4e12416c6b8">Sem itens</string>
     <string name="t_4eeecae294d4">Ainda não há nenhuma credencial com código de utilização única guardada para {name}. Pesquise para preencher outra credencial.</string>
     <string name="t_982419b33724">Não abriu nenhuma aplicação de email, por isso o endereço e os detalhes foram copiados: cole-os num email.</string>
+    <string name="t_ca7d9e54b112">Sem chave de acesso</string>
     <string name="t_50224ddd712e">Sem lugar</string>
     <string name="t_0ebedf366f8e">De momento não há ligações de partilha abertas. Para criar uma, abra um item e escolha Partilhar.</string>
     <string name="t_7199f93c9cd9">Sem cofres</string>
@@ -556,6 +575,7 @@
     <string name="t_8834f28507a4">Outras credenciais</string>
     <string name="t_51e174d34b4b">Os proprietários não podem ter data de expiração; em vez disso, dê-lhes acesso de edição com data de expiração.</string>
     <string name="t_3adadd31e712">PIN</string>
+    <string name="t_d82fa4747abc">Chave de acesso disponível</string>
     <string name="t_20fc1dc97060">Chave de acesso apagada</string>
     <string name="t_8bd4eac13adf">Chave de acesso de {site} adicionada</string>
     <string name="t_135d13c07aec">Chave de acesso de {site} removida</string>
@@ -765,6 +785,7 @@
     <string name="t_044b852f30b6">Mostrar palavra-passe</string>
     <string name="t_ec2cd05235df">Mostrar o código</string>
     <string name="t_4f7efc7a19e2">Mostrar o código de início de sessão</string>
+    <string name="t_b55235851a3f">Mostrar isto novamente para {title}</string>
     <string name="t_d221a0485c51">Mostrar {label} em letra grande</string>
     <string name="t_037d382ab4ef">Mostra só o título</string>
     <string name="t_fdf6a8d33d0b">Mostra: {what}</string>
@@ -889,6 +910,7 @@
     <string name="t_71583fc9c71b">A chave de segurança não foi tocada a tempo. Tente novamente.</string>
     <string name="t_3ddeeaac9af3">O PIN FIDO2 da própria chave de segurança, não a sua palavra-passe.</string>
     <string name="t_0ff19029c057">O PIN FIDO2 da própria chave de segurança, não a sua palavra-passe: a chave pede-o antes de criar uma credencial. Deixe-o vazio se a sua chave de segurança não tiver PIN.</string>
+    <string name="t_2c4adbdded4e">As listas de sites com fugas de dados e de sites que aceitam chaves de acesso provêm do Have I Been Pwned e do 2factorauth (CC BY 4.0).</string>
     <string name="t_55beb5715c0b">Os números coincidem</string>
     <string name="t_cd0500945c03">Os que tem agora deixam de funcionar</string>
     <string name="t_3f1d841a5e51">A página que abre as ligações partilhadas. Se alojar a sua própria cópia, introduza aqui o endereço; nunca a aloje no servidor dos seus cofres.</string>
@@ -903,6 +925,7 @@
     <string name="t_bd8d0b0fe173">O cofre recebe uma chave nova, por isso a chave do agente não consegue abrir nada do que for adicionado a partir de agora.</string>
     <string name="t_69ade085c307">O cofre recebe uma chave nova, por isso essa pessoa não consegue abrir nada do que for adicionado a partir de agora. O que já viu pode continuar nos dispositivos dela.</string>
     <string name="t_737972491c2e">O nome ou a descrição do cofre mudou</string>
+    <string name="t_849faea67a53">As palavras-passe são diferentes. A do item que mantiver continua em utilização e as outras vão para o respetivo histórico de palavras-passe.</string>
     <string name="t_7ddd5e45802e">O nome de utilizador da pessoa</string>
     <string name="t_6f6381adb921">A partir daí, só uma chave de segurança pedida pelo dispositivo que está a iniciar sessão (a CLI do Plaintext, a extensão do navegador, as aplicações Plaintext ou a aplicação web no endereço do seu próprio servidor), ou um código de recuperação, conclui um início de sessão, por isso ninguém o pode enganar para aprovar o dele. Um iPad passa a precisar de um código de recuperação para iniciar sessão, exceto no Plaintext Cloud. Ativar esta opção termina a sessão dos dispositivos que a sua chave de segurança não deixou entrar.</string>
     <string name="t_f1791bb38227">Não há nenhuma credencial única guardada neste site para essa palavra-passe.</string>
@@ -936,6 +959,8 @@
     <string name="t_c315216a451b">A sessão deste dispositivo foi terminada. Introduza a sua palavra-passe para iniciar sessão novamente.</string>
     <string name="t_86f6aa06140d">A cópia da chave secreta neste dispositivo não é desta conta: inicie sessão novamente com o seu kit de emergência.</string>
     <string name="t_51e97723d3bc">Não foi possível ler a cópia guardada neste dispositivo, por isso foi substituída pela do servidor</string>
+    <string name="t_62ec70e39d26">Isto expirou em {date}. Atualize-o ou, se já não precisar dele, arquive-o.</string>
+    <string name="t_e3bc6c52e238">Isto expira em {date}.</string>
     <string name="t_0bb512910b96">Isto expirou.</string>
     <string name="t_aa692e2e5632">Esta é uma página web dentro de uma aplicação, {name}, e o Plaintext não consegue verificar o respetivo endereço. Preencha apenas se for aqui que usa esta credencial.</string>
     <string name="t_26795081276a">Esta é a única vez que é mostrada. Guarde-a onde o agente é executado; quem a tiver age como {name}.</string>
@@ -949,6 +974,10 @@
     <string name="t_3599e60bd8ac">O PIN desta chave de segurança está bloqueado após demasiadas tentativas erradas. Repor a respetiva aplicação FIDO2 (com o Yubico Authenticator, por exemplo) desbloqueia-o, mas apaga as outras credenciais FIDO2 da chave de segurança.</string>
     <string name="t_4a145bea7e04">Esta credencial não tem nenhum código de utilização única para preencher.</string>
     <string name="t_a182d3b55f62">Esta credencial não tem nada para preencher aqui.</string>
+    <plurals name="t_fb27388eadc3">
+        <item quantity="one">Isto parece uma cópia de {n} outro item deste cofre. O Watchtower pode combiná-los.</item>
+        <item quantity="other">Isto parece uma cópia de {n} outros itens deste cofre. O Watchtower pode combiná-los.</item>
+    </plurals>
     <string name="t_3b38e20f04ee">Isto garante que o seu servidor não pode trocar a chave dessa pessoa pela dele. Comparem os números pessoalmente ou numa chamada, ou digitalizem o código um do outro.</string>
     <string name="t_e40477f3a1ec">Esta página não tem um endereço web para guardar.</string>
     <plurals name="t_ea29fc6ad2ba">
@@ -970,6 +999,7 @@
     <string name="t_938f109bdb8a">Este início de sessão demorou demasiado. Desbloqueie novamente para recomeçar.</string>
     <string name="t_95faa76ae3d2">O estado guardado deste início de sessão está danificado; inicie sessão novamente.</string>
     <string name="t_b9aeca2d5897">Este site oferece autenticação de dois fatores. Adicione um código de utilização única.</string>
+    <string name="t_16fb3eab477c">Este site aceita chaves de acesso. Pode criar uma nas definições da sua conta no site.</string>
     <string name="t_cad9c4dace88">Isto retira-o a si e aos seus agentes do cofre. Se mais ninguém o usar, é apagado com tudo o que contém.</string>
     <string name="t_1e2922868b61">Este cofre não pode ser partilhado: contém a credencial da sua conta Plaintext, com a chave secreta.</string>
     <string name="t_bd0299a63ac9">Entretanto, este cofre mudou. Tente novamente.</string>
@@ -1068,6 +1098,7 @@
     <string name="t_89e185c01d0d">O que lá está desaparece para sempre. As palavras-passe guardadas continuam nos seus cofres.</string>
     <string name="t_45dda0cb4d44">Onde estão os seus cofres?</string>
     <string name="t_991367efc145">Para onde vai</string>
+    <string name="t_478155808b4c">Qual pretende manter?</string>
     <string name="t_47b45c329e6b">Quem o leu, guardou ou apagou itens e alterou quem tem acesso</string>
     <string name="t_780ff71c8f1f">Wi-Fi</string>
     <string name="t_25c835a2db6a">Redes Wi-Fi</string>
@@ -1166,6 +1197,7 @@
     <string name="t_ef3cdda2ce89">algo que o servidor enviou não bate certo, por isso nada foi alterado</string>
     <string name="t_7df0bf92a043">chave SSH</string>
     <string name="t_ccc084f7d38e">etiquetados com {tags}</string>
+    <string name="t_8da0ea9e14a9">isso não pode ser ignorado</string>
     <string name="t_19f46faf03f7">essa alteração às chaves de segurança está mal formada</string>
     <string name="t_6f2be1fa7eb1">esse código expirou ou já foi utilizado: mostre um novo no novo dispositivo</string>
     <string name="t_b809a510dca2">isso não é um código de verificação do Plaintext</string>
@@ -1302,6 +1334,7 @@
     <string name="t_86049e8260fe">{seats}, o pagamento terminou a {date}.</string>
     <string name="t_014b5a6ad2c9">{seats}, ainda não pago.</string>
     <string name="t_6eaa4fa011b0">{seats}, pago até {date}.</string>
+    <string name="t_ee4a8388cf35">{site} teve uma fuga de dados em {date}, depois de esta palavra-passe ter sido definida. Altere-a.</string>
     <string name="t_05b98ae02b57">{site} em {app}</string>
     <string name="t_5fc8f51e47e7">{team} foi apagada.</string>
     <string name="t_2c4868fe865b">{title} não tem nenhum código de utilização única para preencher.</string>

@@ -18,8 +18,8 @@
 # simulator with HINGE=<duo-hinge> (github.com/tosbaha/duo-fold-control, tools/duo-hinge.m: clang -fobjc-arc
 # -framework Foundation -o duo-hinge duo-hinge.m), else by turning any iPhone simulator sideways.
 # STORE=1 with HINGE on a Duo simulator also keeps its inner display: inner-1 (Watchtower) and inner-2 (an item).
-# With HISTORY=1 it opens an earlier version from an item's History and restores it, deletes the item's passkey, and
-# dismisses a two-factor finding in Watchtower and on the item, with Undo and Show again.
+# With HISTORY=1 it opens an earlier version from an item's History and restores it, deletes the item's passkey, merges
+# two copies of a login and dismisses a two-factor finding in Watchtower and on the item, with Undo and Show again.
 # With SELECT=1 it selects two items and deletes them with one Undo, filters by a kind and a tag from the vault menu
 # (the iPad's sidebar) and renames the tag (UI.md "Selecting many on a touch screen").
 # With NOTES=1 it reads a Wi-Fi item's QR code off the screen and checks its notes show their Markdown.
@@ -149,6 +149,8 @@ else
     pt import bitwarden "$tmp/passkey.json" >/dev/null
     pt edit webauthn.io --notes "first notes" >/dev/null
     pt edit webauthn.io --notes "second notes" >/dev/null
+    pt add Wiki --username alice --url https://wiki.example --generate >/dev/null
+    pt add "Wiki (old)" --username alice --url https://wiki.example --generate >/dev/null
   fi
   if [ "${NOTES:-}" = 1 ]; then
     notes=$(printf '# In the hall\nReset it with a **pin**, _slowly_, then type `admin#1*`.\n- [manual](https://router.example/m)\n- lights:\n  green, then blue\n\nOld code: a*b*c_d_e\n<b>not html</b>')

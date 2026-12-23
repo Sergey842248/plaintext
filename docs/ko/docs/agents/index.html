@@ -141,7 +141,7 @@ plaintext inject -i config.tpl -o config.yml       <span class="c"># {{ pt://Inf
 <tr><th scope="row"><code>update_item</code>, <code>merge_items</code>, <code>move_item</code>, <code>delete_item</code></th><td>에이전트가 편집할 수 있는 곳에서는 항목을 바꾸거나 중복을 합치고, 삭제도 할 수 있는 곳에서는 항목을 다른 보관함이나 최근 삭제된 항목으로 옮겨요.</td></tr>
 <tr><th scope="row"><code>create_vault</code></th><td>항목을 정리해 넣을 보관함을 만들어요. 소유자도 이 보관함을 보고 관리해요.</td></tr>
 <tr><th scope="row"><code>create_child_key</code></th><td>선택된 항목만 읽을 수 있는 하위 에이전트의 키를 만들어요. 키는 키체인이나 파일에 저장되며, 모델은 절대 볼 수 없어요.</td></tr>
-<tr><th scope="row"><code>watchtower</code></th><td>취약한 비밀번호, 재사용된 비밀번호, 유출된 비밀번호, <code>http://</code> 주소, 일회용 코드가 없는 항목을 “이름만”을 포함한 모든 접근 수준에서 알려 줘요. 항목이 어떤 점검에 걸리는지만 알려 주며, 값은 절대 알려 주지 않아요.</td></tr>
+<tr><th scope="row"><code>watchtower</code></th><td>취약한 비밀번호, 재사용된 비밀번호, 유출된 비밀번호, 유출된 사이트, <code>http://</code> 주소, 일회용 코드가 없는 항목을 “이름만”을 포함한 모든 접근 수준에서 알려 줘요. 에이전트가 내용을 볼 수 있는 곳에서는 중복 항목, 곧 만료되는 항목, 패스키를 지원하는 사이트도 알려 줘요. 항목이 어떤 점검에 걸리는지만 알려 주며, 값은 절대 알려 주지 않아요.</td></tr>
 <tr><th scope="row"><code>request_access</code></th><td>소유자에게 접근 권한을 요청해요. 요청은 소유자의 수신함에 도착하며 7일 후에 만료돼요.</td></tr>
 </tbody>
 </table>

@@ -6,6 +6,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use plaintext_core::api::{Changes, Contents, Hex};
 use plaintext_core::Vault;
+use plaintext_core::findings::SiteBreaches;
 use plaintext_core::item::{Field, FileRef, Item, MERGED_INTO, OldPassword, SECRET_KINDS, Section};
 use plaintext_core::site;
 use plaintext_core::tools::{self, Finding};
@@ -294,6 +295,9 @@ pub fn merged(keep: &Item, others: &[(Hex, &Item)], now_ms: u64) -> (Item, Vec<S
     }
     let mut it = keep.clone();
     it.edit(next, now_ms);
+    // `created` is the oldest one's below, whatever its password was: the first of them to have this one says since when.
+    let had = std::iter::once(keep).chain(others.iter().map(|(_, o)| *o)).filter(|i| !i.password.is_empty() && i.password == it.password).map(Item::password_set).filter(|t| *t > 0).min();
+    it.password_since = (!it.password.is_empty()).then(|| had.unwrap_or(0));
     // After the edit, which keeps only keep's password history.
     for (_, o) in &newest {
         let olds = std::iter::once(OldPassword { password: o.password.clone(), changed: o.updated }).chain(o.password_history.iter().cloned());
@@ -309,6 +313,9 @@ pub fn merged(keep: &Item, others: &[(Hex, &Item)], now_ms: u64) -> (Item, Vec<S
     it.created = std::iter::once(keep.created).chain(others.iter().map(|(_, o)| o.created)).filter(|c| *c > 0).min().unwrap_or(keep.created);
     (it, plan)
 }
+
+/// How many copies of an item `watchtower_async` names on its row, so a vault full of one item isn't an answer without end.
+pub const MOST_COPIES: usize = 20;
 
 /// What `retag` did: each vault it changed with how many items, and the vaults with the tag where it may not change items.
 pub type Retagged = (Vec<(Hex, usize)>, Vec<Hex>);
@@ -517,26 +524,33 @@ impl<T: AsyncTransport> Session<T> {
     /// title) with the checks it fails, by name, and the ids of the items it shares its password with. Never a value,
     /// a length, a score or a breach count: the rows are built here from an allowlist, as `blind` is. Reuse is told
     /// only among vaults where its contents level is the same, as `find_duplicates`' is, so a vault where it may see or
-    /// use secrets never tells a names-only one's; `vault` narrows what's shown, not what's compared. With `breaches`
-    /// (a transport for `BREACH_API`), "breached" too, one range query per distinct password, never the account's own
-    /// (`own_passwords`).
-    pub async fn watchtower_async<B: AsyncTransport>(&self, vault: Option<&Hex>, breaches: Option<&B>) -> Result<Vec<Value>> {
+    /// use secrets never tells a names-only one's; `vault` narrows what's shown, not what's compared. Expiring,
+    /// duplicate and passkey_available look at fields' values, notes and other items' passkeys, so they're told only
+    /// where it may see those: elsewhere an agent could rename a field or an item to ask about them (`find_duplicates`
+    /// has the duplicates it may know of).
+    /// With `breaches` (a transport for `BREACH_API`), "breached" too, one range query per distinct password, never the
+    /// account's own (`own_passwords`), and with `sites` (`breached_sites`) "breached_site".
+    pub async fn watchtower_async<B: AsyncTransport>(&self, vault: Option<&Hex>, breaches: Option<&B>, sites: &SiteBreaches) -> Result<Vec<Value>> {
         let rows: Vec<(Hex, Hex, &Item)> = self.items(None, false).collect();
         let own = if breaches.is_some() { self.own_passwords() } else { BTreeSet::new() };
         let level: BTreeMap<Hex, Contents> = self.vaults.keys().map(|v| (*v, self.policy(v).contents)).collect();
+        let now = tools::Now { ms: self.clocks_ms().1, breaches: sites };
         let mut out = vec![];
         for c in level.values().collect::<BTreeSet<_>>() {
             // Per level, like reuse: one shared with another level would skip a request when a password is the same
             // as one there, which the timing would tell.
             let mut breached: BTreeMap<&str, bool> = BTreeMap::new();
             let mine: Vec<&(Hex, Hex, &Item)> = rows.iter().filter(|(v, _, _)| level[v] == *c).collect();
-            let found = tools::watchtower(mine.iter().map(|(v, id, it)| ((*v, *id), *it)));
+            let found: BTreeMap<(Hex, Hex), tools::Flagged<()>> = tools::watch(mine.iter().map(|(v, id, it)| ((), *v, *id, *it)), now).into_iter().map(|f| ((f.vault, f.id), f)).collect();
             let mut sharing: BTreeMap<&str, Vec<Hex>> = BTreeMap::new();
             for (_, id, it) in mine.iter().filter(|(_, _, it)| !it.archived && !it.password.is_empty()) {
                 sharing.entry(it.password.as_str()).or_default().push(*id);
             }
             for (v, id, it) in mine.into_iter().filter(|(v, _, _)| vault.is_none_or(|w| w == v)) {
-                let mut flags: Vec<&str> = found.get(&(*v, *id)).map(|f| f.iter().map(Finding::name).collect()).unwrap_or_default();
+                let f = found.get(&(*v, *id));
+                let mut finds: Vec<Finding> = f.map(|f| f.findings.clone()).unwrap_or_default();
+                finds.retain(|x| *c == Contents::See || !matches!(x, Finding::Expiring | Finding::Duplicate | Finding::PasskeyAvailable));
+                let mut flags: Vec<&str> = finds.iter().map(Finding::name).collect();
                 if let Some(b) = breaches.filter(|_| !it.archived && !it.password.is_empty() && !own.contains(&it.password)) {
                     let hit = match breached.get(it.password.as_str()) {
                         Some(h) => *h,
@@ -549,11 +563,25 @@ impl<T: AsyncTransport> Session<T> {
                 if flags.is_empty() {
                     continue;
                 }
-                let reused_with: Vec<&Hex> = match flags.contains(&Finding::Reused.name()) {
+                let reused_with: Vec<&Hex> = match finds.contains(&Finding::Reused) {
                     true => sharing.get(it.password.as_str()).into_iter().flatten().filter(|x| *x != id).collect(),
                     false => vec![],
                 };
-                out.push(json!({"id": id, "vault": self.vaults[v].meta.name, "title": it.title, "flags": flags, "reused_with": reused_with}));
+                let mut row = json!({"id": id, "vault": self.vaults[v].meta.name, "title": it.title, "flags": flags, "reused_with": reused_with});
+                let day = |ms: u64| tools::date((ms / plaintext_core::findings::DAY_MS) as i64);
+                if let Some(e) = f.and_then(|f| f.expires).filter(|_| finds.contains(&Finding::Expiring)) {
+                    row["expires"] = json!(day(e));
+                    if f.is_some_and(|f| f.expired(now.ms)) {
+                        row["expired"] = json!(true);
+                    }
+                }
+                if let Some(f) = f.filter(|_| finds.contains(&Finding::Duplicate)) {
+                    row["duplicate_of"] = json!(f.copies().take(MOST_COPIES).collect::<Vec<_>>());
+                }
+                if let Some(b) = f.and_then(|f| f.breach.as_ref()).filter(|_| finds.contains(&Finding::BreachedSite)) {
+                    row["site_breach"] = json!({"name": b.name, "date": day(b.date)});
+                }
+                out.push(row);
             }
         }
         out.sort_by_cached_key(|r| (r["title"].as_str().unwrap_or_default().to_lowercase(), r["id"].as_str().unwrap_or_default().to_string()));
@@ -566,8 +594,8 @@ impl<T: AsyncTransport> Session<T> {
     }
 
     /// See `watchtower_async`.
-    pub fn watchtower<B: AsyncTransport>(&self, vault: Option<&Hex>, breaches: Option<&B>) -> Result<Vec<Value>> {
-        crate::block_on(self.watchtower_async(vault, breaches))
+    pub fn watchtower<B: AsyncTransport>(&self, vault: Option<&Hex>, breaches: Option<&B>, sites: &SiteBreaches) -> Result<Vec<Value>> {
+        crate::block_on(self.watchtower_async(vault, breaches, sites))
     }
 
     /// Move a live item to another vault as the apps' Move does: a copy (its attachments uploaded again) goes in, then
@@ -809,6 +837,46 @@ mod tests {
         assert_eq!(find(3, 5), Some(vec!["same password", "same title", "same username on the same site"]), "an archived one is still a duplicate");
         assert!(g.iter().all(|(i, _)| !i.contains(&ids[6])), "but not a copy a merge archived: {g:?}");
         assert!(!format!("{g:?}").contains("one"));
+    }
+
+    /// Watchtower's breached sites go by when the password was set, which a merge (`created` is the oldest one's) and the
+    /// edits after it leave as it was.
+    #[test]
+    fn a_merge_says_since_when_the_password_is() {
+        let id = plaintext_core::new_item_id();
+        let at = |password: &str, day: u64| Item { kind: "login".into(), title: "t".into(), password: password.into(), created: day, updated: day, ..Default::default() };
+        let edit = |it: &mut Item, password: &str, now: u64| it.edit(Item { password: password.into(), title: format!("t{now}"), history: vec![], ..it.clone() }, now);
+        let (mut m, _) = merged(&at("new", 500), &[(id, &at("old", 100))], 1000);
+        assert_eq!((m.created, m.password_set()), (100, 500));
+        for now in 1001..1015 {
+            edit(&mut m, "new", now);
+            assert_eq!(m.password_set(), 500, "after {now}");
+        }
+        let mut changed = m.clone();
+        edit(&mut changed, "newest", 2000);
+        assert_eq!((changed.password_set(), changed.password_since), (2000, None));
+        // Put back, that password is as old as it was.
+        let back = changed.version(0).unwrap();
+        changed.edit(back, 3000);
+        assert_eq!(changed.password_set(), 500);
+        // Changed by an app that keeps the field without knowing it.
+        let mut older = m.clone();
+        edit(&mut older, "newest", 2000);
+        older.password_since = Some(500);
+        for now in 2001..2015 {
+            assert_eq!(older.password_set(), 2000, "before {now}");
+            edit(&mut older, "newest", now);
+        }
+        // The kept one had none, or the same: the date of the first that had it.
+        assert_eq!(merged(&at("", 500), &[(id, &at("old", 100))], 1000).0.password_set(), 100);
+        assert_eq!(merged(&at("same", 500), &[(id, &at("same", 100))], 1000).0.password_set(), 100);
+        assert_eq!(merged(&at("", 500), &[(id, &at("", 100))], 1000).0.password_since, None);
+        // An import without dates: nobody knows, and the other one's date isn't its.
+        let csv = Item { created: 0, updated: 0, ..at("new", 0) };
+        let (mut m, _) = merged(&csv, &[(id, &at("old", 100))], 1000);
+        assert_eq!((m.created, m.password_set()), (100, 0));
+        edit(&mut m, "new", 1001);
+        assert_eq!(m.password_set(), 0);
     }
 
     #[test]

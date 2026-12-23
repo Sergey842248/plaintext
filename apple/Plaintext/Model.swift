@@ -245,8 +245,10 @@ final class AppModel: ObservableObject {
         if locked || self.account(account) == nil { hold(account, said) } else { banner = said }
     }
     @Tracked var watch: [WatchItem] = []
-    /// Items with a two-factor finding dismissed (`setDismissed`), for Watchtower's Dismissed group.
+    /// Items with a finding dismissed (`setDismissed`), for Watchtower's Dismissed group.
     @Tracked var dismissed: [WatchItem] = []
+    /// Items that look like copies of each other, a group in one vault each.
+    @Tracked var duplicates: [DuplicateGroup] = []
     @Tracked var inbox: [String: [InboxEntry]] = [:]
     /// Your agents' sessions waiting to be let into a vault set to Ask me first, by account (`pollApprovals`).
     @Tracked var approvals: [String: [AgentApproval]] = [:]
@@ -256,6 +258,10 @@ final class AppModel: ObservableObject {
     @Tracked var showInbox = false
     /// Passwords found in breaches (by item key), once the check ran.
     @Tracked var breached: [String: UInt64] = [:]
+    /// `breached` is a finished check's (none found is a result too), though the list of breached sites may not have come.
+    @Tracked var breachCounted = false
+    /// The list of breached sites is here, so `watch` knows of them.
+    @Tracked var sitesKnown = false
 
     @Tracked var nav: Nav? = .all { didSet { searchHeld = false; if nav != oldValue { endSelection(keepOne: false); dragging = nil }; reload() } }
     @Tracked var query = "" { didSet { requery() } }
@@ -734,6 +740,8 @@ final class AppModel: ObservableObject {
         vaults = []
         watch = []
         dismissed = []
+        duplicates = []
+        (breachCounted, sitesKnown) = (false, false)
         kinds = []
         tagCounts = []
         inbox = [:]
@@ -855,8 +863,8 @@ final class AppModel: ObservableObject {
         if let r = reviewing, warning(account: r.account, vault: r.vault) != r.warning { reviewing = nil }
         vaults = core.vaults()
         tags = core.tags()
-        watch = core.watchtower()
-        dismissed = core.watchtowerDismissed()
+        let found = core.watchtower()
+        (watch, dismissed, duplicates, sitesKnown) = (found.items, found.dismissed, found.duplicates, found.sitesKnown)
         allItems = core.items(account: nil, vault: nil, query: "", archived: false)
         (kinds, tagCounts) = AppModel.kindsAndTags(allItems, order: itemKinds().map(\.id))
         // The last item of a kind or with a tag gone: back to every item (which reloads).
@@ -1292,20 +1300,36 @@ final class AppModel: ObservableObject {
     /// Items whose earlier version is being restored: once at a time, also after going back and opening it again.
     @Tracked var restoring = Set<String>()
 
-    /// Stop suggesting two-factor for an item on every device, with Undo on the toast, or suggest it again
-    /// (UI.md "Watchtower" → Dismissing). It makes no new version.
-    func dismissTwoFactor(_ ref: ItemRef, title: String, _ on: Bool) {
+    /// Dismiss a Watchtower finding on an item (`ids`: a group of copies in its vault) on every device, with Undo on the
+    /// toast, or show it again (UI.md "Watchtower" → Dismissing). It makes no new version.
+    func dismiss(_ finding: Finding, _ ref: ItemRef, ids: [String]? = nil, title: String, _ on: Bool) {
         let gen = lockGen
         Task {
             saving += 1
             defer { saving -= 1 }
             do {
-                try await call { try $0.setDismissed(account: ref.account, vault: ref.vault, id: ref.item, finding: .noTwoFactor, dismissed: on) }
+                try await call { try $0.setDismissed(account: ref.account, vault: ref.vault, ids: ids ?? [ref.item], finding: finding, dismissed: on) }
                 guard gen == lockGen else { return }
                 reload()
-                if on { flash(t("Stopped suggesting two-factor for {title}", ["title": title.isEmpty ? t("Untitled") : title]), undo: { [weak self] in self?.dismissTwoFactor(ref, title: title, false) }) }
+                let name = ["title": title.isEmpty ? t("Untitled") : title]
+                if on {
+                    flash(finding == .noTwoFactor ? t("Stopped suggesting two-factor for {title}", name) : t("Dismissed for {title}", name),
+                          undo: { [weak self] in self?.dismiss(finding, ref, ids: ids, title: title, false) })
+                }
             } catch { show(error) }
         }
+    }
+
+    /// Make one item of a group of copies: `keep` gets everything the others have that it doesn't, and they go to
+    /// Recently Deleted. Throws when it couldn't.
+    func merge(_ g: DuplicateGroup, keep: ItemSummary) async throws {
+        let gen = lockGen
+        saving += 1
+        defer { saving -= 1 }
+        try await call { try $0.mergeItems(account: g.accountId, vault: g.vaultId, keep: keep.id, others: g.items.map(\.id).filter { $0 != keep.id }) }
+        guard gen == lockGen else { return }
+        reload()
+        flash(t("Merged into {title}", ["title": keep.title.isEmpty ? t("Untitled") : keep.title]))
     }
 
     /// Bring an item back from Recently Deleted.
@@ -1608,13 +1632,17 @@ final class AppModel: ObservableObject {
         }
     }
 
-    /// The breach check: only five characters of each password's SHA-1 leave the device.
-    /// Throws when a lookup fails, rather than report a partial check as clean.
+    /// The breach check: only five characters of each password's SHA-1 leave the device, and the list of breached sites
+    /// comes whole. Throws when a lookup fails, rather than report a partial check as clean.
     func runBreachCheck() async throws {
         let gen = lockGen
+        // Not locked meanwhile (the items after a lock are skipped, so the count would be short), nor turned off.
+        let on = { gen == self.lockGen && UserDefaults.standard.bool(forKey: Prefs.breachCheck) }
+        breachCounted = false
         var found: [String: UInt64] = [:]
         var seen: [String: UInt64] = [:]
         for s in try await call({ $0.breachItems() }) {
+            guard on() else { return }
             // Read now, not when listed: one that has become the account password meanwhile is skipped too.
             guard let pw = try await call({ $0.breachPassword(account: s.accountId, vault: s.vaultId, id: s.id) }) else { continue }
             let n: UInt64
@@ -1625,7 +1653,18 @@ final class AppModel: ObservableObject {
             }
             if n > 0 { found[s.key] = n }
         }
-        // Locked meanwhile: the items after the lock were skipped, so this count would be short.
-        if gen == lockGen { breached = found }
+        guard on() else { return }
+        (breached, breachCounted) = (found, true)
+        // Last, so the passwords are checked without it too.
+        try await call { try $0.loadBreachedSites() }
+        if gen == lockGen { reload() }
+    }
+
+    /// The breach check was turned off: nothing more is said of breached passwords or sites.
+    func forgetBreaches() {
+        breached = [:]
+        breachCounted = false
+        core.forgetBreachedSites()
+        if !locked { reload() }
     }
 }

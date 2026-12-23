@@ -95,6 +95,7 @@
     <string name="t_8e2f412438af">Tanggal lahir</string>
     <string name="t_00def9ca4704">Bitwarden (.json)</string>
     <string name="t_e24f1bebec65">Bocor</string>
+    <string name="t_32f11636b4c3">Situs yang bocor</string>
     <string name="t_c562731191ed">CSV (Chrome, Firefox, Safari, dan lainnya)</string>
     <string name="t_0718f49a798c">Bisa mengubah</string>
     <string name="t_cb0ab3da0580">Bisa mengedit</string>
@@ -108,11 +109,12 @@
     <string name="t_64fbd995d3b6">Ubah</string>
     <string name="t_8c684290ce0b">Ubah kata sandi</string>
     <string name="t_63e32914d13d">Izin {name} diubah</string>
+    <string name="t_070aedd7e664">Diubah {date}</string>
     <string name="t_4179d17051e3">Mengubah dan menggabungkan item, tidak menghapus apa pun (salinan yang digabung masuk ke Arsip)</string>
     <string name="t_3b0476dcc5e8">Perubahan pada brankas ini yang belum sampai ke server akan hilang.</string>
     <string name="t_a21cac4fdd03">Perubahan yang menunggu disinkronkan</string>
     <string name="t_b6f59f08fd6d">Karakter</string>
-    <string name="t_a96490413913">Periksa kata sandi bocor</string>
+    <string name="t_d52142ae3216">Periksa kata sandi dan situs yang bocor</string>
     <plurals name="t_b507d55673ac">
         <item quantity="other">Memeriksa {n} item…</item>
     </plurals>
@@ -219,7 +221,9 @@
     <string name="t_fa8fc0432141">Buang perubahan</string>
     <string name="t_4cd0172b9fca">Buang perubahan Anda?</string>
     <string name="t_70afe9eff3f2">Tutup</string>
+    <string name="t_1d5200e8e2f6">Tutup ini untuk {title}</string>
     <string name="t_e8db5f4582e5">Ditutup</string>
+    <string name="t_640c4fe05392">Ditutup untuk {title}</string>
     <string name="t_e214b8a29923">Dokumen</string>
     <string name="t_687c82861c95">Dokumen</string>
     <string name="t_5fd18784d69b">Jangan impor lagi dari aplikasi itu: item akan ditambahkan dua kali.</string>
@@ -233,6 +237,7 @@
         <item quantity="other">{n} perubahan yang belum terkirim dibuang</item>
     </plurals>
     <string name="t_9afe24a7846e">Membuangnya akan mengunduh ulang brankas dari server. Salin dulu apa pun yang ingin Anda simpan.</string>
+    <string name="t_889a9cca7b59">Duplikat</string>
     <string name="t_212a304f67fc">Setiap kode dapat dipakai masuk sekali sebagai pengganti kunci keamanan Anda. Catat sekarang dan simpan terpisah dari kunci keamanan Anda: kode ini tidak akan ditampilkan lagi.</string>
     <string name="t_d68f88450b31">Setiap kali dimulai, agen menunggu Anda mengizinkannya di Kotak Masuk</string>
     <string name="t_5301648dcf6b">Edit</string>
@@ -248,8 +253,11 @@
     <string name="t_ee0137b66e2b">Semua brankas</string>
     <string name="t_57010e2e5885">Semua orang di server ini</string>
     <string name="t_59dba69289bd">Semuanya, seperti orang yang bisa melihat</string>
+    <string name="t_3a0e54982d6e">Kedaluwarsa atau segera kedaluwarsa</string>
+    <string name="t_7cd25a6a9d20">Kedaluwarsa sejak {date}</string>
     <string name="t_a99be3da0c9d">Kedaluwarsa</string>
-    <string name="t_dde25e8fde22">Kedaluwarsa {date}</string>
+    <string name="t_dde25e8fde22">Kedaluwarsa pada {date}</string>
+    <string name="t_b98d67213b38">Segera kedaluwarsa</string>
     <string name="t_6b440cd50680">Tanggal kedaluwarsa</string>
     <string name="t_f3e4fadb9e37">Ekspor</string>
     <string name="t_9e0307515e88">Ekspor ke file Bitwarden</string>
@@ -346,10 +354,12 @@
     <string name="t_f09b5d564f83">{name} diundang.</string>
     <string name="t_478832afa8bb">Tanggal terbit</string>
     <string name="t_25f40d65c0b7">Negara penerbit</string>
+    <string name="t_33e03f3ecba9">Plaintext juga mengunduh daftar situs yang bocor dari Have I Been Pwned dan membandingkannya dengan item Anda di sini, sehingga tidak ada yang tahu situs mana yang Anda pakai.</string>
     <string name="t_55d2681b6857">Permintaan berasal dari {ip}.</string>
     <string name="t_519e165fd817">Agen tidak dapat mengubah brankas</string>
     <string name="t_dd3293eeaaee">Tag ini dilepas dari setiap item yang memilikinya. Setiap item menyimpan versi sebelumnya di riwayatnya.</string>
     <string name="t_5dbd6e5b5023">Brankas ini memakai kuota penyimpanan Anda: jika tidak ada anggota lain yang memiliki ruang untuknya, brankas ini dihapus untuk semua orang.</string>
+    <string name="t_e47962269e8e">Item ini mendapat semua yang dimiliki item lain tetapi belum ada padanya. Item lain masuk ke Baru Dihapus.</string>
     <string name="t_1188159ad8b1">Agen ini tidak memiliki brankas Anda.</string>
     <string name="t_916921553d9f">Kode ini tersembunyi sendiri dalam semenit.</string>
     <string name="t_a9934aa7b31f">Info masuk ini tidak disimpan untuk {name}. Isi hanya jika di sinilah Anda memakainya.</string>
@@ -443,6 +453,13 @@
     <string name="t_1cb449c11266">Anggota</string>
     <string name="t_53bc9670e723">Keanggotaan</string>
     <string name="t_e351fc50739c">Keanggotaan</string>
+    <string name="t_ea8f0d02371e">Gabungkan</string>
+    <string name="t_c4047aa02718">Gabungkan salinan {title}</string>
+    <plurals name="t_b187b05c2093">
+        <item quantity="other">Gabungkan {n} item menjadi satu?</item>
+    </plurals>
+    <string name="t_eecd403b9dfa">Digabungkan ke {title}</string>
+    <string name="t_f655932a6da6">Gabungkan…</string>
     <string name="t_176f9c52f29f">Bulan dan tahun</string>
     <string name="t_a1e34f91579d">Tindakan lainnya</string>
     <string name="t_f86e8b756073">Brankas lain untuk {name}</string>
@@ -488,6 +505,7 @@
     <string name="t_f4e12416c6b8">Tidak ada item</string>
     <string name="t_4eeecae294d4">Belum ada info masuk dengan kode sekali pakai yang disimpan untuk {name}. Cari untuk mengisi info masuk lain.</string>
     <string name="t_982419b33724">Tidak ada aplikasi email yang terbuka, jadi alamat dan detailnya disalin: tempel ke email.</string>
+    <string name="t_ca7d9e54b112">Tanpa kunci sandi</string>
     <string name="t_50224ddd712e">Tanpa kursi</string>
     <string name="t_0ebedf366f8e">Saat ini tidak ada tautan berbagi yang terbuka. Untuk membuatnya, buka sebuah item lalu pilih Bagikan.</string>
     <string name="t_7199f93c9cd9">Tanpa brankas</string>
@@ -545,6 +563,7 @@
     <string name="t_8834f28507a4">Info masuk lain</string>
     <string name="t_51e174d34b4b">Pemilik tidak bisa diberi masa berlaku; sebagai gantinya, beri mereka akses edit dengan masa berlaku.</string>
     <string name="t_3adadd31e712">PIN</string>
+    <string name="t_d82fa4747abc">Kunci sandi tersedia</string>
     <string name="t_20fc1dc97060">Kunci sandi dihapus</string>
     <string name="t_8bd4eac13adf">Kunci sandi untuk {site} ditambahkan</string>
     <string name="t_135d13c07aec">Kunci sandi untuk {site} dihapus</string>
@@ -749,6 +768,7 @@
     <string name="t_044b852f30b6">Tampilkan kata sandi</string>
     <string name="t_ec2cd05235df">Tampilkan kode</string>
     <string name="t_4f7efc7a19e2">Tampilkan kode masuk</string>
+    <string name="t_b55235851a3f">Tampilkan lagi ini untuk {title}</string>
     <string name="t_d221a0485c51">Tampilkan {label} dalam teks besar</string>
     <string name="t_037d382ab4ef">Hanya menampilkan judul</string>
     <string name="t_fdf6a8d33d0b">Menampilkan: {what}</string>
@@ -867,6 +887,7 @@
     <string name="t_71583fc9c71b">Kunci keamanan tidak disentuh tepat waktu. Coba lagi.</string>
     <string name="t_3ddeeaac9af3">PIN FIDO2 milik kunci keamanan itu sendiri, bukan kata sandi Anda.</string>
     <string name="t_0ff19029c057">PIN FIDO2 milik kunci keamanan itu sendiri, bukan kata sandi Anda: kunci memintanya sebelum membuat kredensial masuk. Kosongkan jika kunci keamanan Anda tidak memilikinya.</string>
+    <string name="t_2c4adbdded4e">Daftar situs yang bocor dan daftar situs yang menerima kunci sandi berasal dari Have I Been Pwned dan 2factorauth (CC BY 4.0).</string>
     <string name="t_55beb5715c0b">Angkanya cocok</string>
     <string name="t_cd0500945c03">Kode yang Anda miliki sekarang tidak akan berfungsi lagi</string>
     <string name="t_3f1d841a5e51">Halaman yang membuka tautan berbagi. Jika Anda meng-host salinan sendiri, masukkan alamatnya di sini; jangan pernah meng-host-nya di server brankas Anda.</string>
@@ -881,6 +902,7 @@
     <string name="t_bd8d0b0fe173">Brankas mendapat kunci baru, jadi kunci agen tidak dapat membuka apa pun yang ditambahkan mulai sekarang.</string>
     <string name="t_69ade085c307">Brankas akan mendapat kunci baru, jadi mereka tidak dapat membuka apa pun yang ditambahkan mulai sekarang. Apa pun yang sudah mereka lihat mungkin masih ada di perangkat mereka.</string>
     <string name="t_737972491c2e">Nama atau deskripsi brankas berubah</string>
+    <string name="t_849faea67a53">Kata sandinya berbeda. Kata sandi item yang Anda simpan tetap dipakai, dan yang lain masuk ke riwayat kata sandinya.</string>
     <string name="t_7ddd5e45802e">Nama pengguna mereka</string>
     <string name="t_6f6381adb921">Dengan begitu, hanya kunci keamanan yang diminta oleh perangkat yang sedang masuk (CLI Plaintext, ekstensi browser, aplikasi Plaintext, atau aplikasi web di alamat server Anda sendiri), atau kode pemulihan, yang dapat menyelesaikan proses masuk, sehingga tidak ada yang bisa menipu Anda agar menyetujui proses masuk mereka. iPad kemudian memerlukan kode pemulihan untuk masuk, kecuali di Plaintext Cloud. Mengaktifkannya akan mengeluarkan perangkat yang tidak masuk dengan kunci keamanan Anda.</string>
     <string name="t_f1791bb38227">Di situs ini tidak ada tepat satu info masuk tersimpan untuk kata sandi itu.</string>
@@ -914,6 +936,8 @@
     <string name="t_c315216a451b">Perangkat ini telah dikeluarkan. Masukkan kata sandi Anda untuk masuk lagi.</string>
     <string name="t_86f6aa06140d">Salinan kunci rahasia di perangkat ini bukan milik akun ini: masuk lagi dengan Kit Darurat Anda.</string>
     <string name="t_51e97723d3bc">Salinan tersimpan di perangkat ini tidak dapat dibaca, jadi diganti dengan salinan dari server</string>
+    <string name="t_62ec70e39d26">Ini kedaluwarsa pada {date}. Perbarui, atau arsipkan jika Anda tidak memerlukannya lagi.</string>
+    <string name="t_e3bc6c52e238">Ini akan kedaluwarsa pada {date}.</string>
     <string name="t_0bb512910b96">Ini sudah kedaluwarsa.</string>
     <string name="t_aa692e2e5632">Ini adalah halaman web di dalam aplikasi, {name}, dan Plaintext tidak dapat memeriksa alamatnya. Isi hanya jika di sinilah Anda memakai info masuk ini.</string>
     <string name="t_26795081276a">Ini satu-satunya saat kunci ini ditampilkan. Simpan di tempat agen berjalan; siapa pun yang memilikinya bertindak sebagai {name}.</string>
@@ -927,6 +951,9 @@
     <string name="t_3599e60bd8ac">PIN kunci keamanan ini diblokir setelah terlalu banyak percobaan yang salah. Mereset aplikasi FIDO2-nya (misalnya dengan Yubico Authenticator) akan membuka blokirnya, tetapi menghapus kredensial masuk FIDO2 lain di kunci keamanan itu.</string>
     <string name="t_4a145bea7e04">Info masuk ini tidak memiliki kode sekali pakai untuk diisi.</string>
     <string name="t_a182d3b55f62">Info masuk ini tidak memiliki apa pun untuk diisi di sini.</string>
+    <plurals name="t_fb27388eadc3">
+        <item quantity="other">Ini tampak seperti salinan dari {n} item lain di brankas ini. Watchtower dapat menggabungkannya.</item>
+    </plurals>
     <string name="t_3b38e20f04ee">Ini memastikan server Anda tidak dapat menukar kunci mereka dengan kuncinya sendiri. Bandingkan angkanya secara langsung atau lewat panggilan, atau saling pindai kode.</string>
     <string name="t_e40477f3a1ec">Halaman ini tidak memiliki alamat web untuk disimpan.</string>
     <plurals name="t_ea29fc6ad2ba">
@@ -946,6 +973,7 @@
     <string name="t_938f109bdb8a">Proses masuk ini terlalu lama. Buka kunci lagi untuk memulai dari awal.</string>
     <string name="t_95faa76ae3d2">Status tersimpan proses masuk ini rusak; masuk lagi.</string>
     <string name="t_b9aeca2d5897">Situs ini menyediakan autentikasi dua faktor. Tambahkan kode sekali pakai.</string>
+    <string name="t_16fb3eab477c">Situs ini menerima kunci sandi. Anda dapat membuatnya di pengaturan akun Anda di sana.</string>
     <string name="t_cad9c4dace88">Ini akan mengeluarkan Anda dan agen Anda dari brankas. Jika tidak ada orang lain yang memakainya, brankas ini dihapus beserta seluruh isinya.</string>
     <string name="t_1e2922868b61">Brankas ini tidak dapat dibagikan: brankas ini menyimpan info masuk akun Plaintext Anda, beserta kunci rahasianya.</string>
     <string name="t_bd0299a63ac9">Brankas ini berubah sementara itu. Coba lagi.</string>
@@ -1042,6 +1070,7 @@
     <string name="t_89e185c01d0d">Isinya hilang selamanya. Kata sandi yang Anda simpan tetap ada di brankas Anda.</string>
     <string name="t_45dda0cb4d44">Di mana brankas Anda?</string>
     <string name="t_991367efc145">Tujuan impor</string>
+    <string name="t_478155808b4c">Mana yang ingin Anda simpan?</string>
     <string name="t_47b45c329e6b">Siapa yang membacanya, menyimpan atau menghapus item, dan mengubah siapa yang punya akses</string>
     <string name="t_780ff71c8f1f">Wi-Fi</string>
     <string name="t_25c835a2db6a">Jaringan Wi-Fi</string>
@@ -1140,6 +1169,7 @@
     <string name="t_ef3cdda2ce89">sesuatu yang dikirim server tidak lolos pemeriksaan, jadi tidak ada yang diubah</string>
     <string name="t_7df0bf92a043">kunci SSH</string>
     <string name="t_ccc084f7d38e">bertag {tags}</string>
+    <string name="t_8da0ea9e14a9">itu tidak dapat ditutup</string>
     <string name="t_19f46faf03f7">perubahan kunci keamanan itu tidak valid</string>
     <string name="t_6f2be1fa7eb1">kode itu kedaluwarsa atau sudah digunakan: tampilkan kode baru di perangkat baru</string>
     <string name="t_b809a510dca2">itu bukan kode verifikasi Plaintext</string>
@@ -1259,6 +1289,7 @@
     <string name="t_86049e8260fe">{seats}, pembayarannya berakhir pada {date}.</string>
     <string name="t_014b5a6ad2c9">{seats}, belum dibayar.</string>
     <string name="t_6eaa4fa011b0">{seats}, dibayar hingga {date}.</string>
+    <string name="t_ee4a8388cf35">{site} mengalami kebocoran data pada {date}, setelah kata sandi ini dibuat. Ubahlah.</string>
     <string name="t_05b98ae02b57">{site} di {app}</string>
     <string name="t_5fc8f51e47e7">{team} telah dihapus.</string>
     <string name="t_2c4868fe865b">{title} tidak memiliki kode sekali pakai untuk diisi.</string>

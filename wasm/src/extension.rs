@@ -600,43 +600,72 @@ pub fn watch_rows<T: AsyncTransport>(s: &Session<T>) -> impl Iterator<Item = (He
     })
 }
 
-/// Watchtower over every account's rows (`key` says whose; `core::tools::watch`):
-/// `[{key, vault, id, title, subtitle, kind, findings, reused_with, writable}]`, by
-/// title. `findings` are `weak`, `reused`, `unsecured` and `no_two_factor`,
-/// without what the item dismissed (`Item::watchtower_exclusions`).
-pub fn watchtower<'a>(rows: impl IntoIterator<Item = (&'a str, Hex, Hex, &'a Item, bool)>) -> Vec<Value> {
-    watch_json(rows, false)
+/// Watchtower over every account's rows (`key` says whose; `core::tools::watch`), with the breached sites (`sites`,
+/// empty while the breach check is off): `{list, off, duplicates}`.
+///
+/// - `list` is `[{key, vault, id, title, subtitle, kind, findings, reused_with, writable, brand}]`, by title. `findings`
+///   are `Finding`'s names, without what the item dismissed (`Item::watchtower_exclusions`). An `expiring` one has
+///   `expires` (Unix ms, 10:00 UTC, that day in local time) and `expired`, a `breached_site` one `breach` (`{name,
+///   date}`), and a `duplicate` one `copies`, how many others look like it.
+/// - `off`: the items with something dismissed (`set_dismissed`) that would show otherwise, the same way, with those as
+///   `findings`. One that isn't true any more (a one-time code since) isn't among them.
+/// - `duplicates` is `[{key, vault, writable, passwords_differ, items: [{id, title, subtitle, kind, updated, brand}]}]`,
+///   each group in one vault, the item to keep first.
+pub fn watchtower<'a>(rows: impl IntoIterator<Item = (&'a str, Hex, Hex, &'a Item, bool)>, sites: &core::findings::SiteBreaches) -> Value {
+    use core::tools::{Finding, Flagged};
+    let now = now_ms();
+    let found = core::tools::watch(writable_first(rows).map(|(k, v, i, it, w)| ((k, w), v, i, it)), core::tools::Now { ms: now, breaches: sites });
+    let row = |f: &Flagged<(&str, bool)>, findings: &[Finding]| {
+        let mut r = json!({
+            "key": f.key.0, "vault": f.vault.to_string(), "id": f.id.to_string(), "title": f.item.title, "subtitle": f.item.subtitle(),
+            "kind": f.item.kind, "findings": findings, "reused_with": f.reused_with, "writable": f.key.1,
+            "brand": brand(&f.item.title, &f.item.urls),
+        });
+        if let Some(e) = f.expires {
+            (r["expires"], r["expired"]) = (json!(e), json!(f.expired(now)));
+        }
+        if let Some(b) = &f.breach {
+            r["breach"] = json!({ "name": b.name, "date": core::tools::on_the_day(b.date) });
+        }
+        if f.copy_count() > 0 {
+            r["copies"] = json!(f.copy_count());
+        }
+        r
+    };
+    // One the apps don't offer to dismiss, dismissed by another app, stays out.
+    let off = |f: &Flagged<(&str, bool)>| f.dismissed.iter().copied().filter(Finding::dismissible).collect::<Vec<_>>();
+    let groups = core::tools::duplicate_groups(&found).into_iter().map(|g| {
+        let passwords: BTreeSet<&str> = g.iter().map(|f| f.item.password.as_str()).filter(|p| !p.is_empty()).collect();
+        let items: Vec<Value> = g
+            .iter()
+            .map(|f| json!({ "id": f.id.to_string(), "title": f.item.title, "subtitle": f.item.subtitle(), "kind": f.item.kind, "updated": f.item.updated, "brand": brand(&f.item.title, &f.item.urls) }))
+            .collect();
+        json!({ "key": g[0].key.0, "vault": g[0].vault.to_string(), "writable": g[0].key.1, "passwords_differ": passwords.len() > 1, "items": items })
+    });
+    json!({
+        "list": found.iter().filter(|f| !f.findings.is_empty()).map(|f| row(f, &f.findings)).collect::<Vec<_>>(),
+        "off": found.iter().map(|f| (f, off(f))).filter(|(_, o)| !o.is_empty()).map(|(f, o)| row(f, &o)).collect::<Vec<_>>(),
+        "duplicates": groups.collect::<Vec<_>>(),
+    })
 }
 
-/// The items whose two-factor finding was dismissed (`set_dismissed`) and would show otherwise, as `watchtower` gives
-/// them with `findings` that one (UI.md "Watchtower" → Dismissing). One that has a one-time code since isn't among them.
-pub fn watch_dismissed<'a>(rows: impl IntoIterator<Item = (&'a str, Hex, Hex, &'a Item, bool)>) -> Vec<Value> {
-    watch_json(rows, true)
-}
-
-fn watch_json<'a>(rows: impl IntoIterator<Item = (&'a str, Hex, Hex, &'a Item, bool)>, dismissed: bool) -> Vec<Value> {
-    core::tools::watch(writable_first(rows).map(|(k, v, i, it, w)| ((k, w), v, i, it)))
-        .into_iter()
-        .filter_map(|f| {
-            // Only the two-factor finding can be dismissed here (and shown again): one another app dismissed stays out.
-            let findings: Vec<_> = if dismissed { f.dismissed.iter().filter(|x| **x == core::tools::Finding::NoTwoFactor).cloned().collect() } else { f.findings.clone() };
-            (!findings.is_empty()).then(|| {
-                json!({
-                    "key": f.key.0, "vault": f.vault.to_string(), "id": f.id.to_string(), "title": f.item.title, "subtitle": f.item.subtitle(),
-                    "kind": f.item.kind, "findings": findings, "reused_with": f.reused_with, "writable": f.key.1,
-                    "brand": brand(&f.item.title, &f.item.urls),
-                })
-            })
-        })
-        .collect()
-}
-
-/// Watchtower's two-factor suggestion for an item dismissed, or shown again (UI.md "Watchtower" → Dismissing): saved
-/// with the item, so it holds on every device, without a new version. Only that finding can be dismissed.
-pub async fn set_dismissed<T: AsyncTransport>(s: &mut Session<T>, vault: &str, id: &str, dismissed: bool) -> Result<(), Error> {
+/// A Watchtower finding dismissed on items of one vault (a group of copies, else one), or shown again (UI.md
+/// "Watchtower" → Dismissing): saved with the item, so it holds on every device, without a new version. Only what the
+/// apps offer to dismiss.
+pub async fn set_dismissed<T: AsyncTransport>(s: &mut Session<T>, vault: &str, ids: &[String], finding: &str, dismissed: bool, sites: &core::findings::SiteBreaches) -> Result<(), Error> {
     let vid = writable_vault(s, vault)?;
-    let (_, iid, _) = find(s, vault, id)?;
-    kept(s.set_dismissed_async(&vid, iid, &core::tools::Finding::NoTwoFactor, dismissed).await)
+    let ids = ids.iter().map(|id| find(s, vault, id).map(|(_, iid, _)| iid)).collect::<Result<Vec<_>, _>>()?;
+    let f = core::tools::Finding::ALL.into_iter().find(|f| f.name() == finding && f.dismissible()).ok_or(Error::Refused("that can't be dismissed".into()))?;
+    kept(s.set_dismissed_async(&vid, &ids, f, dismissed, sites).await)
+}
+
+/// Make one item of duplicates in one vault (`organize::merged`): `keep`, with everything the others have that it
+/// doesn't, and the others in Recently Deleted.
+pub async fn merge_items<T: AsyncTransport>(s: &mut Session<T>, vault: &str, keep: &str, others: &[String]) -> Result<(), Error> {
+    let vid = writable_vault(s, vault)?;
+    let (_, keep, _) = find(s, vault, keep)?;
+    let others = others.iter().map(|id| find(s, vault, id).map(|(_, iid, _)| iid)).collect::<Result<Vec<_>, _>>()?;
+    kept(s.merge_items_async(&vid, keep, &others, true).await.map(drop))
 }
 
 /// An item two accounts see (a vault they share) counts as the first one's, so
@@ -2050,9 +2079,19 @@ impl Account {
 
     /// See `set_dismissed`.
     #[wasm_bindgen(js_name = setDismissed)]
-    pub async fn set_dismissed(&self, vault: String, id: String, dismissed: bool) -> Result<(), JsValue> {
+    pub async fn set_dismissed(&self, vault: String, ids: Vec<String>, finding: String, dismissed: bool, sites: &BreachedSites) -> Result<(), JsValue> {
+        let sites = sites.0.clone();
         let mut s = self.take()?;
-        let r = set_dismissed(&mut s, &vault, &id, dismissed).await;
+        let r = set_dismissed(&mut s, &vault, &ids, &finding, dismissed, &sites).await;
+        *self.0.borrow_mut() = Some(s);
+        r.map_err(js_err)
+    }
+
+    /// See `merge_items`.
+    #[wasm_bindgen(js_name = mergeItems)]
+    pub async fn merge_items(&self, vault: String, keep: String, others: Vec<String>) -> Result<(), JsValue> {
+        let mut s = self.take()?;
+        let r = merge_items(&mut s, &vault, &keep, &others).await;
         *self.0.borrow_mut() = Some(s);
         r.map_err(js_err)
     }
@@ -2533,13 +2572,45 @@ impl Account {
     }
 }
 
+/// Have I Been Pwned's refusal, never the vault server's: no signing out on its 401.
+fn breach_err(e: Error) -> JsValue {
+    let err = js_sys::Error::new(&e.to_string());
+    err.set_name(if matches!(e, Error::Server(..)) { "server" } else { code(&e) });
+    err.into()
+}
+
+/// Have I Been Pwned's list of breached sites (`plaintext_client::breached_sites`), for `Watchtower::report`: the whole
+/// list, so nobody learns which sites a person has.
+#[wasm_bindgen]
+#[derive(Default)]
+pub struct BreachedSites(Rc<core::findings::SiteBreaches>);
+
+#[wasm_bindgen]
+impl BreachedSites {
+    /// None of them, while the breach check is off.
+    #[wasm_bindgen(constructor)]
+    pub fn new() -> BreachedSites {
+        BreachedSites::default()
+    }
+
+    /// `fetch` as in `Watchtower::breaches`.
+    pub async fn load(fetch: js_sys::Function) -> Result<BreachedSites, JsValue> {
+        let t = transport(plaintext_client::SITES_API, fetch);
+        plaintext_client::breached_sites_async(&t).await.map(|l| BreachedSites(Rc::new(l))).map_err(breach_err)
+    }
+}
+
 /// Watchtower over every unlocked account (UI.md "Watchtower"): `add` each one,
 /// then `report`, or `breaches` for the opt-in breach check. It holds a copy of
 /// their items, so `free` it once done; it never holds an account, so a breach
 /// check doesn't keep the accounts busy while it waits on the network.
 #[wasm_bindgen]
 #[derive(Default)]
-pub struct Watchtower(Vec<(String, Hex, Hex, Item, bool)>, BTreeSet<String>);
+pub struct Watchtower {
+    rows: Vec<(String, Hex, Hex, Item, bool)>,
+    own: BTreeSet<String>,
+    sites: Rc<core::findings::SiteBreaches>,
+}
 
 #[wasm_bindgen]
 impl Watchtower {
@@ -2551,35 +2622,31 @@ impl Watchtower {
     /// An account's items, under its `key`.
     pub fn add(&mut self, key: String, account: &Account) -> Result<(), JsValue> {
         let (rows, own): (Vec<_>, _) = account.with(|s| (watch_rows(s).map(|(v, i, it, w)| (key.clone(), v, i, it.clone(), w)).collect(), s.own_passwords()))?;
-        self.0.extend(rows);
-        self.1.extend(own);
+        self.rows.extend(rows);
+        self.own.extend(own);
         Ok(())
     }
 
+    /// Look for breached sites too, by this list.
+    #[wasm_bindgen(js_name = breachedSites)]
+    pub fn breached_sites(&mut self, sites: &BreachedSites) {
+        self.sites = sites.0.clone();
+    }
+
     fn rows(&self) -> impl Iterator<Item = (&str, Hex, Hex, &Item, bool)> {
-        self.0.iter().map(|(k, v, i, it, w)| (k.as_str(), *v, *i, it, *w))
+        self.rows.iter().map(|(k, v, i, it, w)| (k.as_str(), *v, *i, it, *w))
     }
 
     /// See `watchtower`, as JSON.
     pub fn report(&self) -> String {
-        json!(watchtower(self.rows())).to_string()
-    }
-
-    /// See `watch_dismissed`, as JSON.
-    pub fn dismissed(&self) -> String {
-        json!(watch_dismissed(self.rows())).to_string()
+        watchtower(self.rows(), &self.sites).to_string()
     }
 
     /// See `breaches`, as JSON. `fetch` is `fetch(method, url)` resolving to
     /// `[status, Uint8Array]`; one that throws (Plaintext locked) stops it.
     pub async fn breaches(&self, fetch: js_sys::Function) -> Result<String, JsValue> {
         let t = transport(plaintext_client::BREACH_API, fetch);
-        breaches(&t, self.rows(), &self.1).await.map(|v| json!(v).to_string()).map_err(|e| {
-            // Have I Been Pwned's refusal, never the vault server's: no signing out on its 401.
-            let err = js_sys::Error::new(&e.to_string());
-            err.set_name(if matches!(e, Error::Server(..)) { "server" } else { code(&e) });
-            err.into()
-        })
+        breaches(&t, self.rows(), &self.own).await.map(|v| json!(v).to_string()).map_err(breach_err)
     }
 }
 

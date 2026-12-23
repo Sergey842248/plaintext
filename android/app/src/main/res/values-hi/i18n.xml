@@ -96,6 +96,7 @@
     <string name="t_8e2f412438af">जन्म तिथि</string>
     <string name="t_00def9ca4704">Bitwarden (.json)</string>
     <string name="t_e24f1bebec65">लीक हुए</string>
+    <string name="t_32f11636b4c3">लीक हुई साइटें</string>
     <string name="t_c562731191ed">CSV (Chrome, Firefox, Safari, अन्य)</string>
     <string name="t_0718f49a798c">बदल सकता है</string>
     <string name="t_cb0ab3da0580">बदल सकते हैं</string>
@@ -109,11 +110,12 @@
     <string name="t_64fbd995d3b6">बदलें</string>
     <string name="t_8c684290ce0b">पासवर्ड बदलें</string>
     <string name="t_63e32914d13d">{name} क्या कर सकता है, यह बदल दिया गया</string>
+    <string name="t_070aedd7e664">बदला गया: {date}</string>
     <string name="t_4179d17051e3">आइटम बदलता और मर्ज करता है, कोई नहीं मिटाता (मर्ज की गई कॉपियां आर्काइव में जाती हैं)</string>
     <string name="t_3b0476dcc5e8">इसके जो बदलाव अभी सर्वर तक नहीं पहुंचे हैं, वे खो जाएंगे।</string>
     <string name="t_a21cac4fdd03">सिंक होने का इंतज़ार कर रहे बदलाव</string>
     <string name="t_b6f59f08fd6d">अक्षर</string>
-    <string name="t_a96490413913">लीक हुए पासवर्ड की जांच करें</string>
+    <string name="t_d52142ae3216">लीक हुए पासवर्ड और साइटों की जांच करें</string>
     <plurals name="t_b507d55673ac">
         <item quantity="one">{n} आइटम की जांच हो रही है…</item>
         <item quantity="other">{n} आइटम की जांच हो रही है…</item>
@@ -223,7 +225,9 @@
     <string name="t_fa8fc0432141">बदलाव छोड़ें</string>
     <string name="t_4cd0172b9fca">अपने बदलाव छोड़ दें?</string>
     <string name="t_70afe9eff3f2">खारिज करें</string>
+    <string name="t_1d5200e8e2f6">{title} के लिए इसे खारिज करें</string>
     <string name="t_e8db5f4582e5">खारिज किए गए</string>
+    <string name="t_640c4fe05392">{title} के लिए खारिज किया गया</string>
     <string name="t_e214b8a29923">दस्तावेज़</string>
     <string name="t_687c82861c95">दस्तावेज़</string>
     <string name="t_5fd18784d69b">उस ऐप से फिर से इंपोर्ट न करें: इससे आइटम दो बार जुड़ जाएंगे।</string>
@@ -238,6 +242,7 @@
         <item quantity="other">{n} न भेजे गए बदलाव छोड़ दिए गए</item>
     </plurals>
     <string name="t_9afe24a7846e">इन्हें छोड़ने पर वॉल्ट सर्वर से फिर से डाउनलोड होगा। जो कुछ रखना चाहते हैं, उसे पहले कॉपी कर लें।</string>
+    <string name="t_889a9cca7b59">डुप्लिकेट</string>
     <string name="t_212a304f67fc">हर कोड आपकी सुरक्षा कुंजी की जगह एक बार साइन इन करता है। इन्हें अभी लिख लें और अपनी सुरक्षा कुंजियों से अलग रखें: ये फिर नहीं दिखाए जाएंगे।</string>
     <string name="t_d68f88450b31">हर बार शुरू होने पर, यह इंतज़ार करता है कि आप इनबॉक्स में इसे अनुमति दें</string>
     <string name="t_5301648dcf6b">बदलें</string>
@@ -253,8 +258,11 @@
     <string name="t_ee0137b66e2b">हर वॉल्ट</string>
     <string name="t_57010e2e5885">इस सर्वर पर हर कोई</string>
     <string name="t_59dba69289bd">सब कुछ, देख सकने वाले किसी व्यक्ति की तरह</string>
+    <string name="t_3a0e54982d6e">समाप्त या जल्द समाप्त होने वाले</string>
+    <string name="t_7cd25a6a9d20">समाप्त: {date}</string>
     <string name="t_a99be3da0c9d">समाप्ति</string>
-    <string name="t_dde25e8fde22">समय-सीमा: {date}</string>
+    <string name="t_dde25e8fde22">समाप्ति: {date}</string>
+    <string name="t_b98d67213b38">जल्द समाप्त</string>
     <string name="t_6b440cd50680">समाप्ति तिथि</string>
     <string name="t_f3e4fadb9e37">एक्सपोर्ट करें</string>
     <string name="t_9e0307515e88">Bitwarden फ़ाइल में एक्सपोर्ट करें</string>
@@ -352,10 +360,12 @@
     <string name="t_f09b5d564f83">{name} को आमंत्रित किया गया।</string>
     <string name="t_478832afa8bb">जारी करने की तिथि</string>
     <string name="t_25f40d65c0b7">जारी करने वाला देश</string>
+    <string name="t_33e03f3ecba9">यह Have I Been Pwned की लीक हुई साइटों की सूची भी डाउनलोड करता है और यहीं आपके आइटम से उसका मिलान करता है, ताकि किसी को पता न चले कि आप कौन-सी साइटें इस्तेमाल करते हैं।</string>
     <string name="t_55d2681b6857">अनुरोध {ip} से आया।</string>
     <string name="t_519e165fd817">यह वॉल्ट नहीं बदल सकता</string>
     <string name="t_dd3293eeaaee">यह उन सभी आइटम से हट जाएगा जिन पर यह लगा है। हर आइटम अपना पिछला वर्शन अपने इतिहास में रखता है।</string>
     <string name="t_5dbd6e5b5023">यह आपके स्टोरेज में गिना जाता है: अगर बाकी लोगों में से किसी के पास इसके लिए जगह नहीं है, तो यह सबके लिए मिट जाएगा।</string>
+    <string name="t_e47962269e8e">इसे दूसरों की वह हर चीज़ मिल जाती है जो इसमें नहीं है। बाकी आइटम “हाल ही में मिटाए गए” में चले जाते हैं।</string>
     <string name="t_1188159ad8b1">इसके पास आपका कोई वॉल्ट नहीं है।</string>
     <string name="t_916921553d9f">यह एक मिनट में अपने आप छिप जाएगा।</string>
     <string name="t_a9934aa7b31f">यह {name} के लिए सेव नहीं है। इसे तभी भरें जब आप इसे यहीं इस्तेमाल करते हों।</string>
@@ -451,6 +461,14 @@
     <string name="t_1cb449c11266">सदस्य</string>
     <string name="t_53bc9670e723">सदस्यता</string>
     <string name="t_e351fc50739c">सदस्यताएं</string>
+    <string name="t_ea8f0d02371e">मर्ज करें</string>
+    <string name="t_c4047aa02718">{title} की कॉपियां मर्ज करें</string>
+    <plurals name="t_b187b05c2093">
+        <item quantity="one">{n} आइटम को मर्ज करें?</item>
+        <item quantity="other">{n} आइटम को मर्ज करके एक बनाएं?</item>
+    </plurals>
+    <string name="t_eecd403b9dfa">{title} में मर्ज किया गया</string>
+    <string name="t_f655932a6da6">मर्ज करें…</string>
     <string name="t_176f9c52f29f">महीना और साल</string>
     <string name="t_a1e34f91579d">और कार्रवाइयां</string>
     <string name="t_f86e8b756073">{name} के लिए और वॉल्ट</string>
@@ -499,6 +517,7 @@
     <string name="t_f4e12416c6b8">कोई आइटम नहीं</string>
     <string name="t_4eeecae294d4">{name} के लिए अभी वन-टाइम कोड वाला कोई लॉगिन सेव नहीं है। कोई दूसरा लॉगिन भरने के लिए खोजें।</string>
     <string name="t_982419b33724">कोई मेल ऐप नहीं खुला, इसलिए पता और जानकारी कॉपी कर दी गई है: इन्हें किसी ईमेल में पेस्ट करें।</string>
+    <string name="t_ca7d9e54b112">पासकी नहीं</string>
     <string name="t_50224ddd712e">कोई सीट नहीं</string>
     <string name="t_0ebedf366f8e">अभी कोई शेयर लिंक खुला नहीं है। लिंक बनाने के लिए कोई आइटम खोलें और “शेयर करें” चुनें।</string>
     <string name="t_7199f93c9cd9">कोई वॉल्ट नहीं</string>
@@ -556,6 +575,7 @@
     <string name="t_8834f28507a4">दूसरे लॉगिन</string>
     <string name="t_51e174d34b4b">मालिकों के लिए समय-सीमा तय नहीं की जा सकती; इसके बजाय उन्हें समय-सीमा के साथ बदलाव करने का एक्सेस दें।</string>
     <string name="t_3adadd31e712">PIN</string>
+    <string name="t_d82fa4747abc">पासकी उपलब्ध है</string>
     <string name="t_20fc1dc97060">पासकी मिटा दी गई</string>
     <string name="t_8bd4eac13adf">{site} के लिए पासकी जोड़ी गई</string>
     <string name="t_135d13c07aec">{site} के लिए पासकी हटाई गई</string>
@@ -765,6 +785,7 @@
     <string name="t_044b852f30b6">पासवर्ड दिखाएं</string>
     <string name="t_ec2cd05235df">कोड दिखाएं</string>
     <string name="t_4f7efc7a19e2">साइन-इन कोड दिखाएं</string>
+    <string name="t_b55235851a3f">{title} के लिए इसे फिर से दिखाएं</string>
     <string name="t_d221a0485c51">{label} बड़े अक्षरों में दिखाएं</string>
     <string name="t_037d382ab4ef">इसमें सिर्फ़ शीर्षक दिखता है</string>
     <string name="t_fdf6a8d33d0b">इसमें दिखता है: {what}</string>
@@ -889,6 +910,7 @@
     <string name="t_71583fc9c71b">सुरक्षा कुंजी को समय पर नहीं छुआ गया। फिर से कोशिश करें।</string>
     <string name="t_3ddeeaac9af3">सुरक्षा कुंजी का अपना FIDO2 PIN, आपका पासवर्ड नहीं।</string>
     <string name="t_0ff19029c057">सुरक्षा कुंजी का अपना FIDO2 PIN, आपका पासवर्ड नहीं: वह लॉगिन बनाने से पहले इसे मांगती है। अगर आपकी सुरक्षा कुंजी का कोई PIN नहीं है, तो इसे खाली छोड़ें।</string>
+    <string name="t_2c4adbdded4e">लीक हुई साइटों की सूची और पासकी स्वीकार करने वाली साइटों की सूची Have I Been Pwned और 2factorauth (CC BY 4.0) से आती हैं।</string>
     <string name="t_55beb5715c0b">नंबर मेल खाते हैं</string>
     <string name="t_cd0500945c03">आपके अभी के कोड काम करना बंद कर देंगे</string>
     <string name="t_3f1d841a5e51">वह पेज जो शेयर किए गए लिंक खोलता है। अगर आप इसकी अपनी कॉपी होस्ट करते हैं, तो उसका पता यहां लिखें; इसे कभी भी अपने वॉल्ट सर्वर पर होस्ट न करें।</string>
@@ -903,6 +925,7 @@
     <string name="t_bd8d0b0fe173">वॉल्ट को नई कुंजी मिलेगी, इसलिए अब से जोड़ी गई कोई भी चीज़ इसकी कुंजी से नहीं खुल सकती।</string>
     <string name="t_69ade085c307">वॉल्ट को नई कुंजी मिलेगी, इसलिए अब से जोड़ी गई कोई भी चीज़ वे नहीं खोल सकते। जो कुछ उन्होंने पहले देख लिया है, वह अब भी उनके डिवाइस पर हो सकता है।</string>
     <string name="t_737972491c2e">वॉल्ट का नाम या विवरण बदला</string>
+    <string name="t_849faea67a53">इनके पासवर्ड अलग-अलग हैं। जिसे आप रखते हैं उसका पासवर्ड इस्तेमाल में रहता है, और बाकी पासवर्ड उसके पासवर्ड इतिहास में चले जाते हैं।</string>
     <string name="t_7ddd5e45802e">उनका उपयोगकर्ता नाम</string>
     <string name="t_6f6381adb921">तब साइन-इन सिर्फ़ उसी सुरक्षा कुंजी से पूरा होता है जिसे साइन इन करने वाला डिवाइस मांगे (Plaintext CLI, ब्राउज़र एक्सटेंशन, Plaintext ऐप, या आपके सर्वर के अपने पते पर वेब ऐप), या किसी रिकवरी कोड से, ताकि कोई आपको धोखे से अपना साइन-इन मंज़ूर न करवा सके। तब iPad को साइन इन करने के लिए रिकवरी कोड चाहिए होगा, Plaintext Cloud को छोड़कर। इसे चालू करने पर वे डिवाइस साइन आउट हो जाते हैं जिन्हें आपकी सुरक्षा कुंजी ने अंदर नहीं आने दिया था।</string>
     <string name="t_f1791bb38227">इस साइट पर उस पासवर्ड के लिए ठीक एक सेव किया गया लॉगिन नहीं है।</string>
@@ -936,6 +959,8 @@
     <string name="t_c315216a451b">यह डिवाइस साइन आउट हो गया। फिर से साइन इन करने के लिए अपना पासवर्ड लिखें।</string>
     <string name="t_86f6aa06140d">इस डिवाइस पर सीक्रेट कुंजी की कॉपी इस खाते की नहीं है: अपनी इमरजेंसी किट से फिर से साइन इन करें।</string>
     <string name="t_51e97723d3bc">इस डिवाइस पर सेव की गई कॉपी पढ़ी नहीं जा सकी, इसलिए उसे सर्वर की कॉपी से बदल दिया गया</string>
+    <string name="t_62ec70e39d26">यह {date} को समाप्त हो गया। इसे अपडेट करें, या अगर अब इसकी ज़रूरत नहीं है तो आर्काइव करें।</string>
+    <string name="t_e3bc6c52e238">यह {date} को समाप्त होगा।</string>
     <string name="t_0bb512910b96">इसकी समय-सीमा खत्म हो गई है।</string>
     <string name="t_aa692e2e5632">यह एक ऐप के अंदर का वेब पेज है, {name}, और Plaintext इसका पता जांच नहीं सकता। इसे तभी भरें जब आप इसे यहीं इस्तेमाल करते हों।</string>
     <string name="t_26795081276a">यह सिर्फ़ इसी बार दिखाई जा रही है। इसे वहां रखें जहां एजेंट चलता है; जिसके पास भी यह है, वह {name} के रूप में काम करता है।</string>
@@ -949,6 +974,10 @@
     <string name="t_3599e60bd8ac">बहुत ज़्यादा गलत कोशिशों के बाद इस सुरक्षा कुंजी का PIN ब्लॉक हो गया है। इसका FIDO2 ऐप रीसेट करने से (जैसे Yubico Authenticator से) यह अनब्लॉक हो जाता है, लेकिन इसके दूसरे FIDO2 लॉगिन मिट जाते हैं।</string>
     <string name="t_4a145bea7e04">इस लॉगिन में भरने के लिए कोई वन-टाइम कोड नहीं है।</string>
     <string name="t_a182d3b55f62">इस लॉगिन में यहां भरने के लिए कुछ नहीं है।</string>
+    <plurals name="t_fb27388eadc3">
+        <item quantity="one">यह इस वॉल्ट के {n} दूसरे आइटम की कॉपी लगता है। Watchtower इन्हें मर्ज कर सकता है।</item>
+        <item quantity="other">यह इस वॉल्ट के {n} दूसरे आइटम की कॉपी लगता है। Watchtower इन्हें मर्ज कर सकता है।</item>
+    </plurals>
     <string name="t_3b38e20f04ee">इससे पक्का होता है कि आपका सर्वर उनकी कुंजी को अपनी कुंजी से नहीं बदल सकता। आमने-सामने या कॉल पर नंबर मिलाएं, या एक-दूसरे का कोड स्कैन करें।</string>
     <string name="t_e40477f3a1ec">इस पेज का सेव करने लायक कोई वेब पता नहीं है।</string>
     <plurals name="t_ea29fc6ad2ba">
@@ -970,6 +999,7 @@
     <string name="t_938f109bdb8a">इस साइन-इन में बहुत देर हो गई। फिर से शुरू करने के लिए दोबारा अनलॉक करें।</string>
     <string name="t_95faa76ae3d2">इस साइन-इन की सेव की गई स्थिति खराब हो गई है; फिर से साइन इन करें।</string>
     <string name="t_b9aeca2d5897">यह साइट टू-फ़ैक्टर ऑथेंटिकेशन देती है। वन-टाइम कोड जोड़ें।</string>
+    <string name="t_16fb3eab477c">यह साइट पासकी स्वीकार करती है। आप वहां अपने खाते की सेटिंग में पासकी बना सकते हैं।</string>
     <string name="t_cad9c4dace88">इससे आप और आपके एजेंट वॉल्ट से बाहर हो जाएंगे। अगर कोई और इसे इस्तेमाल नहीं करता, तो यह अपनी हर चीज़ के साथ मिट जाएगा।</string>
     <string name="t_1e2922868b61">यह वॉल्ट शेयर नहीं किया जा सकता: इसमें आपके Plaintext खाते का लॉगिन है, उसकी सीक्रेट कुंजी के साथ।</string>
     <string name="t_bd0299a63ac9">इस बीच यह वॉल्ट बदल गया। फिर से कोशिश करें।</string>
@@ -1068,6 +1098,7 @@
     <string name="t_89e185c01d0d">इसमें जो कुछ है, वह हमेशा के लिए मिट जाएगा। आपके सेव किए गए पासवर्ड आपके वॉल्ट में बने रहेंगे।</string>
     <string name="t_45dda0cb4d44">आपके वॉल्ट कहां हैं?</string>
     <string name="t_991367efc145">यह कहां जाएगा</string>
+    <string name="t_478155808b4c">आप किसे रखना चाहते हैं?</string>
     <string name="t_47b45c329e6b">किसने इसे पढ़ा, आइटम सेव किए या मिटाए, और एक्सेस में बदलाव किए</string>
     <string name="t_780ff71c8f1f">Wi-Fi</string>
     <string name="t_25c835a2db6a">Wi-Fi नेटवर्क</string>
@@ -1166,6 +1197,7 @@
     <string name="t_ef3cdda2ce89">सर्वर से आई कोई चीज़ जांच में सही नहीं निकली, इसलिए कुछ नहीं बदला गया</string>
     <string name="t_7df0bf92a043">SSH कुंजी</string>
     <string name="t_ccc084f7d38e">{tags} टैग वाले</string>
+    <string name="t_8da0ea9e14a9">इसे खारिज नहीं किया जा सकता</string>
     <string name="t_19f46faf03f7">सुरक्षा कुंजियों में वह बदलाव गलत फ़ॉर्मैट में है</string>
     <string name="t_6f2be1fa7eb1">उस कोड की समय-सीमा खत्म हो गई है या वह पहले ही इस्तेमाल हो चुका है: नए डिवाइस पर नया कोड दिखाएं</string>
     <string name="t_b809a510dca2">यह Plaintext का सत्यापन कोड नहीं है</string>
@@ -1302,6 +1334,7 @@
     <string name="t_86049e8260fe">{seats}, भुगतान {date} को खत्म हो गया।</string>
     <string name="t_014b5a6ad2c9">{seats}, अभी भुगतान नहीं हुआ है।</string>
     <string name="t_6eaa4fa011b0">{seats}, {date} तक भुगतान हुआ है।</string>
+    <string name="t_ee4a8388cf35">{date} को, यह पासवर्ड सेट होने के बाद, {site} का डेटा लीक हुआ था। इसे बदलें।</string>
     <string name="t_05b98ae02b57">{app} में {site}</string>
     <string name="t_5fc8f51e47e7">{team} मिटा दी गई है।</string>
     <string name="t_2c4868fe865b">{title} में भरने के लिए कोई वन-टाइम कोड नहीं है।</string>

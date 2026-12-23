@@ -96,6 +96,7 @@
     <string name="t_8e2f412438af">Birth date</string>
     <string name="t_00def9ca4704">Bitwarden (.json)</string>
     <string name="t_e24f1bebec65">Breached</string>
+    <string name="t_32f11636b4c3">Breached sites</string>
     <string name="t_c562731191ed">CSV (Chrome, Firefox, Safari, others)</string>
     <string name="t_0718f49a798c">Can change</string>
     <string name="t_cb0ab3da0580">Can edit</string>
@@ -109,11 +110,12 @@
     <string name="t_64fbd995d3b6">Change</string>
     <string name="t_8c684290ce0b">Change password</string>
     <string name="t_63e32914d13d">Changed what {name} may do</string>
+    <string name="t_070aedd7e664">Changed {date}</string>
     <string name="t_4179d17051e3">Changes and merges items, deletes none (merged copies go to Archive)</string>
     <string name="t_3b0476dcc5e8">Changes to it that haven\'t reached the server yet are lost.</string>
     <string name="t_a21cac4fdd03">Changes waiting to sync</string>
     <string name="t_b6f59f08fd6d">Characters</string>
-    <string name="t_a96490413913">Check for breached passwords</string>
+    <string name="t_d52142ae3216">Check for breached passwords and sites</string>
     <plurals name="t_b507d55673ac">
         <item quantity="one">Checking {n} item…</item>
         <item quantity="other">Checking {n} items…</item>
@@ -223,7 +225,9 @@
     <string name="t_fa8fc0432141">Discard changes</string>
     <string name="t_4cd0172b9fca">Discard your changes?</string>
     <string name="t_70afe9eff3f2">Dismiss</string>
+    <string name="t_1d5200e8e2f6">Dismiss this for {title}</string>
     <string name="t_e8db5f4582e5">Dismissed</string>
+    <string name="t_640c4fe05392">Dismissed for {title}</string>
     <string name="t_e214b8a29923">Document</string>
     <string name="t_687c82861c95">Documents</string>
     <string name="t_5fd18784d69b">Don\'t import from that app again: it would add the items twice.</string>
@@ -238,6 +242,7 @@
         <item quantity="other">Dropped {n} unsent changes</item>
     </plurals>
     <string name="t_9afe24a7846e">Dropping them downloads the vault again from the server. Copy out anything you want to keep first.</string>
+    <string name="t_889a9cca7b59">Duplicates</string>
     <string name="t_212a304f67fc">Each one signs in once in place of your key. Write them down now and keep them apart from your keys: they won\'t be shown again.</string>
     <string name="t_d68f88450b31">Each time it starts, it waits for you to allow it in your Inbox</string>
     <string name="t_5301648dcf6b">Edit</string>
@@ -253,8 +258,11 @@
     <string name="t_ee0137b66e2b">Every vault</string>
     <string name="t_57010e2e5885">Everyone on this server</string>
     <string name="t_59dba69289bd">Everything, as someone who can view</string>
+    <string name="t_3a0e54982d6e">Expired or expiring soon</string>
+    <string name="t_7cd25a6a9d20">Expired {date}</string>
     <string name="t_a99be3da0c9d">Expires</string>
     <string name="t_dde25e8fde22">Expires {date}</string>
+    <string name="t_b98d67213b38">Expiring</string>
     <string name="t_6b440cd50680">Expiry date</string>
     <string name="t_f3e4fadb9e37">Export</string>
     <string name="t_9e0307515e88">Export to a Bitwarden file</string>
@@ -352,10 +360,12 @@
     <string name="t_f09b5d564f83">Invited {name}.</string>
     <string name="t_478832afa8bb">Issued on</string>
     <string name="t_25f40d65c0b7">Issuing country</string>
+    <string name="t_33e03f3ecba9">It also downloads Have I Been Pwned’s list of breached sites and compares it with your items here, so nobody learns which sites you use.</string>
     <string name="t_55d2681b6857">It asked from {ip}.</string>
     <string name="t_519e165fd817">It can\'t change the vault</string>
     <string name="t_dd3293eeaaee">It comes off every item that has it. Each item keeps its earlier version in its history.</string>
     <string name="t_5dbd6e5b5023">It counts against your storage: if none of the others has room for it, it\'s deleted for everyone.</string>
+    <string name="t_e47962269e8e">It gets everything the others have that it doesn’t. The others go to Recently Deleted.</string>
     <string name="t_1188159ad8b1">It has no vaults of yours.</string>
     <string name="t_916921553d9f">It hides itself in a minute.</string>
     <string name="t_a9934aa7b31f">It isn\'t saved for {name}. Fill it only if this is where you use it.</string>
@@ -451,6 +461,14 @@
     <string name="t_1cb449c11266">Members</string>
     <string name="t_53bc9670e723">Membership</string>
     <string name="t_e351fc50739c">Memberships</string>
+    <string name="t_ea8f0d02371e">Merge</string>
+    <string name="t_c4047aa02718">Merge the copies of {title}</string>
+    <plurals name="t_b187b05c2093">
+        <item quantity="one">Merge {n} item into one?</item>
+        <item quantity="other">Merge {n} items into one?</item>
+    </plurals>
+    <string name="t_eecd403b9dfa">Merged into {title}</string>
+    <string name="t_f655932a6da6">Merge…</string>
     <string name="t_176f9c52f29f">Month and year</string>
     <string name="t_a1e34f91579d">More actions</string>
     <string name="t_f86e8b756073">More vaults for {name}</string>
@@ -499,6 +517,7 @@
     <string name="t_f4e12416c6b8">No items</string>
     <string name="t_4eeecae294d4">No login with a one-time code is saved for {name} yet. Search to fill another login.</string>
     <string name="t_982419b33724">No mail app opened, so the address and details are copied: paste them into an email.</string>
+    <string name="t_ca7d9e54b112">No passkey</string>
     <string name="t_50224ddd712e">No seat</string>
     <string name="t_0ebedf366f8e">No share links are open right now. To make one, open an item and choose Share.</string>
     <string name="t_7199f93c9cd9">No vaults</string>
@@ -556,6 +575,7 @@
     <string name="t_8834f28507a4">Other logins</string>
     <string name="t_51e174d34b4b">Owners can\'t have an expiry; give them edit access with an expiry instead.</string>
     <string name="t_3adadd31e712">PIN</string>
+    <string name="t_d82fa4747abc">Passkey available</string>
     <string name="t_20fc1dc97060">Passkey deleted</string>
     <string name="t_8bd4eac13adf">Passkey for {site} added</string>
     <string name="t_135d13c07aec">Passkey for {site} removed</string>
@@ -765,6 +785,7 @@
     <string name="t_044b852f30b6">Show password</string>
     <string name="t_ec2cd05235df">Show the code</string>
     <string name="t_4f7efc7a19e2">Show the sign-in code</string>
+    <string name="t_b55235851a3f">Show this for {title} again</string>
     <string name="t_d221a0485c51">Show {label} in large type</string>
     <string name="t_037d382ab4ef">Shows only the title</string>
     <string name="t_fdf6a8d33d0b">Shows {what}</string>
@@ -889,6 +910,7 @@
     <string name="t_71583fc9c71b">The key wasn\'t touched in time. Try again.</string>
     <string name="t_3ddeeaac9af3">The key\'s own FIDO2 PIN, not your password.</string>
     <string name="t_0ff19029c057">The key\'s own FIDO2 PIN, not your password: the key asks for it before it makes a login. Leave it empty if your key has none.</string>
+    <string name="t_2c4adbdded4e">The lists of breached sites and of sites that take passkeys come from Have I Been Pwned and 2factorauth (CC BY 4.0).</string>
     <string name="t_55beb5715c0b">The numbers match</string>
     <string name="t_cd0500945c03">The ones you have now stop working</string>
     <string name="t_3f1d841a5e51">The page that opens shared links. If you host your own copy, put its address here; never host it on your vault server.</string>
@@ -903,6 +925,7 @@
     <string name="t_bd8d0b0fe173">The vault gets a new key, so its key can\'t open anything added from now on.</string>
     <string name="t_69ade085c307">The vault gets a new key, so they can\'t open anything added from now on. Anything they already saw may still be on their devices.</string>
     <string name="t_737972491c2e">The vault\'s name or description changed</string>
+    <string name="t_849faea67a53">Their passwords are different. The one you keep stays in use, and the others go to its password history.</string>
     <string name="t_7ddd5e45802e">Their username</string>
     <string name="t_6f6381adb921">Then only a key asked by the device signing in (the Plaintext CLI, the browser extension, the Plaintext apps, or the web app at your server\'s own address), or a recovery code, finishes a sign-in, so nobody can trick you into approving theirs. An iPad then needs a recovery code to sign in, except on Plaintext Cloud. Turning it on signs out the devices your key didn\'t let in.</string>
     <string name="t_f1791bb38227">There\'s no single saved login on this site for that password.</string>
@@ -936,6 +959,8 @@
     <string name="t_c315216a451b">This device was signed out. Enter your password to sign in again.</string>
     <string name="t_86f6aa06140d">This device\'s copy of the Secret Key isn\'t this account\'s: sign in again with your Emergency Kit.</string>
     <string name="t_51e97723d3bc">This device\'s saved copy couldn\'t be read, so it was replaced with the server\'s</string>
+    <string name="t_62ec70e39d26">This expired on {date}. Update it, or archive it if you don’t need it any more.</string>
+    <string name="t_e3bc6c52e238">This expires on {date}.</string>
     <string name="t_0bb512910b96">This has expired.</string>
     <string name="t_aa692e2e5632">This is a web page inside an app, {name}, and Plaintext can\'t check its address. Fill it only if this is where you use it.</string>
     <string name="t_26795081276a">This is the only time it\'s shown. Store it where the agent runs; anyone with it acts as {name}.</string>
@@ -949,6 +974,10 @@
     <string name="t_3599e60bd8ac">This key\'s PIN is blocked after too many wrong tries. Resetting its FIDO2 app (with Yubico Authenticator, say) unblocks it, but erases its other FIDO2 logins.</string>
     <string name="t_4a145bea7e04">This login has no one-time code to fill.</string>
     <string name="t_a182d3b55f62">This login has nothing to fill here.</string>
+    <plurals name="t_fb27388eadc3">
+        <item quantity="one">This looks like a copy of {n} other item in this vault. Watchtower can merge them.</item>
+        <item quantity="other">This looks like a copy of {n} other items in this vault. Watchtower can merge them.</item>
+    </plurals>
     <string name="t_3b38e20f04ee">This makes sure your server can’t swap their key for its own. Compare the numbers in person or on a call, or scan each other’s code.</string>
     <string name="t_e40477f3a1ec">This page has no web address to save.</string>
     <plurals name="t_ea29fc6ad2ba">
@@ -970,6 +999,7 @@
     <string name="t_938f109bdb8a">This sign-in took too long. Unlock again to start over.</string>
     <string name="t_95faa76ae3d2">This sign-in\'s saved state is damaged; sign in again.</string>
     <string name="t_b9aeca2d5897">This site offers two-factor authentication. Add a one-time code.</string>
+    <string name="t_16fb3eab477c">This site takes passkeys. You can make one in your account’s settings there.</string>
     <string name="t_cad9c4dace88">This takes you and your agents out of the vault. If nobody else uses it, it\'s deleted with everything in it.</string>
     <string name="t_1e2922868b61">This vault can’t be shared: it holds the login for your Plaintext account, with its Secret Key.</string>
     <string name="t_bd0299a63ac9">This vault changed meanwhile. Try again.</string>
@@ -1068,6 +1098,7 @@
     <string name="t_89e185c01d0d">What’s in it is gone for good. Passwords you saved stay in your vaults.</string>
     <string name="t_45dda0cb4d44">Where are your vaults?</string>
     <string name="t_991367efc145">Where it goes</string>
+    <string name="t_478155808b4c">Which one do you want to keep?</string>
     <string name="t_47b45c329e6b">Who read it, saved or deleted items, and changed who has access</string>
     <string name="t_780ff71c8f1f">Wi-Fi</string>
     <string name="t_25c835a2db6a">Wi-Fi Networks</string>
@@ -1166,6 +1197,7 @@
     <string name="t_ef3cdda2ce89">something the server sent doesn\'t check out, so nothing was changed</string>
     <string name="t_7df0bf92a043">ssh_key</string>
     <string name="t_ccc084f7d38e">tagged {tags}</string>
+    <string name="t_8da0ea9e14a9">that can\'t be dismissed</string>
     <string name="t_19f46faf03f7">that change to the security keys is malformed</string>
     <string name="t_6f2be1fa7eb1">that code expired or was already used: show a new one on the new device</string>
     <string name="t_b809a510dca2">that isn\'t a Plaintext verification code</string>
@@ -1302,6 +1334,7 @@
     <string name="t_86049e8260fe">{seats}, its payment ran out on {date}.</string>
     <string name="t_014b5a6ad2c9">{seats}, not paid for yet.</string>
     <string name="t_6eaa4fa011b0">{seats}, paid until {date}.</string>
+    <string name="t_ee4a8388cf35">{site} had a data breach on {date}, after this password was set. Change it.</string>
     <string name="t_05b98ae02b57">{site} in {app}</string>
     <string name="t_5fc8f51e47e7">{team} is deleted.</string>
     <string name="t_2c4868fe865b">{title} has no one-time code to fill.</string>

@@ -141,7 +141,7 @@ plaintext inject -i config.tpl -o config.yml       <span class="c"># {{ pt://Inf
 <tr><th scope="row"><code>update_item</code>, <code>merge_items</code>, <code>move_item</code>, <code>delete_item</code></th><td>Modifica un elemento o unisce i duplicati dove l’agente può modificare, e sposta elementi in un’altra cassaforte o in Eliminati di recente dove può anche eliminare.</td></tr>
 <tr><th scope="row"><code>create_vault</code></th><td>Crea una cassaforte in cui riordinare gli elementi, che anche il proprietario vede e gestisce.</td></tr>
 <tr><th scope="row"><code>create_child_key</code></th><td>Crea una chiave per un agente figlio che può leggere solo gli elementi scelti per lui. La chiave va nel portachiavi o in un file, e il modello non la vede mai.</td></tr>
-<tr><th scope="row"><code>watchtower</code></th><td>Indica gli elementi con password deboli, riutilizzate o compromesse, indirizzi <code>http://</code> o senza codice monouso, a ogni livello di accesso, anche in modalità solo nomi. Riporta solo quali controlli un elemento non supera, mai un valore.</td></tr>
+<tr><th scope="row"><code>watchtower</code></th><td>Indica gli elementi con password deboli, riutilizzate o compromesse, siti violati, indirizzi <code>http://</code> o senza codice monouso, a ogni livello di accesso, anche in modalità solo nomi. Dove l’agente vede i contenuti, indica anche i duplicati, gli elementi in scadenza e i siti che accettano le passkey. Riporta solo quali controlli un elemento non supera, mai un valore.</td></tr>
 <tr><th scope="row"><code>request_access</code></th><td>Chiede l’accesso al proprietario; la richiesta arriva nella sua posta in arrivo e scade dopo sette giorni.</td></tr>
 </tbody>
 </table>

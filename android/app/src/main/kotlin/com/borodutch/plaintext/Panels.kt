@@ -77,9 +77,11 @@ import uniffi.plaintext_ffi.AgentContents
 import uniffi.plaintext_ffi.AgentEvent
 import uniffi.plaintext_ffi.AgentInfo
 import uniffi.plaintext_ffi.AgentPolicy
+import uniffi.plaintext_ffi.DuplicateGroup
 import uniffi.plaintext_ffi.Finding
 import uniffi.plaintext_ffi.InboxContent
 import uniffi.plaintext_ffi.InboxEntry
+import uniffi.plaintext_ffi.ItemSummary
 import uniffi.plaintext_ffi.PlaintextException
 import uniffi.plaintext_ffi.Recipe
 import uniffi.plaintext_ffi.Role
@@ -893,23 +895,23 @@ fun WatchtowerScreen() {
     var breachError by remember { mutableStateOf<String?>(null) }
     fun items(f: Finding) = model.watch.filter { f in it.findings }
     val breached = model.core.items(null, null, "", false).filter { model.breached[it.ref.key] != null }
-    val breachKnown = breachCheck && !checking && breachError == null
+    val breachKnown = breachCheck && !checking && model.breachCounted
     fun check() {
         if (checking) return
         checking = true
         breachError = null
         model.act {
-            try { model.runBreachCheck() } catch (e: Exception) { breachError = errorText(e) } finally { checking = false }
+            // Again if it was turned off and on while the list of sites came: that one wasn't kept.
+            try { do model.runBreachCheck() while (model.vault.breachCheck && !model.sitesKnown && !model.locked) } catch (e: Exception) { breachError = errorText(e) } finally { checking = false }
             // Turned off while it ran.
-            if (!model.vault.breachCheck) model.breached = emptyMap()
+            if (!model.vault.breachCheck) model.forgetBreaches()
         }
     }
-    LaunchedEffect(Unit) { if (breachCheck && model.breached.isEmpty()) check() }
+    LaunchedEffect(Unit) { if (breachCheck && (model.breached.isEmpty() || !model.sitesKnown)) check() }
     // Leaving for the site can lock the app, so the new password goes into the item's history first (the current
     // one stays as it is): a lock can't lose it.
-    fun fix(w: WatchItem) {
+    fun fix(ref: ItemRef) {
         if ("fix" in model.running) return
-        val ref = ItemRef(w.accountId, w.vaultId, w.id)
         val data = runCatching { model.core.item(ref.account, ref.vault, ref.item) }.getOrNull() ?: return
         data.password = generatePassword(Recipe.Random(20u, true, true))
         model.act("fix") {
@@ -920,7 +922,26 @@ fun WatchtowerScreen() {
             data.urls.firstOrNull()?.let { openUrl(context, it) }
         }
     }
-    fun canEdit(w: WatchItem) = model.vault(w.accountId, w.vaultId)?.role.let { it != null && it != Role.READER }
+    fun canEdit(account: String, vault: String) = model.vault(account, vault)?.role.let { it != null && it != Role.READER }
+    // The group of copies whose Merge… is open.
+    var merging by remember { mutableStateOf<DuplicateGroup?>(null) }
+    merging?.let { MergeDialog(it) { merging = null } }
+    fun findingName(f: Finding) = when (f) {
+        Finding.BREACHED_SITE -> t("Breached sites")
+        Finding.EXPIRING -> t("Expired or expiring soon")
+        Finding.DUPLICATE -> t("Duplicates")
+        Finding.NO_TWO_FACTOR -> t("Two-factor available")
+        Finding.PASSKEY_AVAILABLE -> t("Passkey available")
+        Finding.WEAK -> t("Weak passwords")
+        Finding.REUSED -> t("Reused passwords")
+        Finding.UNSECURED -> t("Unsecured websites")
+    }
+    fun sub(w: WatchItem, f: Finding?) = when (f) {
+        Finding.REUSED -> t("Used in {n} other items", "n" to w.reusedWith.toLong())
+        Finding.EXPIRING -> dayText(w.expires.toLong()).let { if (w.expired) t("Expired {date}", "date" to it) else t("Expires {date}", "date" to it) }
+        Finding.BREACHED_SITE -> "${w.breach} · ${dayText(w.breachDay.toLong())}"
+        else -> w.subtitle
+    }
     Column(Modifier.fillMaxSize()) {
         TabTitle(t("Watchtower"))
         LazyColumn(Modifier.fillMaxSize().padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -929,17 +950,21 @@ fun WatchtowerScreen() {
                     Stat(t("Weak"), items(Finding.WEAK).size, Modifier.weight(1f))
                     Stat(t("Reused"), items(Finding.REUSED).size, Modifier.weight(1f))
                     Stat(t("Breached"), if (breachKnown) breached.size else null, Modifier.weight(1f))
+                    Stat(t("Breached sites"), if (breachCheck && !checking && model.sitesKnown) items(Finding.BREACHED_SITE).size else null, Modifier.weight(1f))
                     Stat(t("Unsecured"), items(Finding.UNSECURED).size, Modifier.weight(1f))
+                    Stat(t("Expiring"), items(Finding.EXPIRING).size, Modifier.weight(1f))
+                    Stat(t("Duplicates"), items(Finding.DUPLICATE).size, Modifier.weight(1f))
                     Stat(t("No 2FA"), items(Finding.NO_TWO_FACTOR).size, Modifier.weight(1f))
+                    Stat(t("No passkey"), items(Finding.PASSKEY_AVAILABLE).size, Modifier.weight(1f))
                 }
             }
             item {
                 Card {
                     Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(t("Check for breached passwords"), color = P.fg, modifier = Modifier.weight(1f))
+                            Text(t("Check for breached passwords and sites"), color = P.fg, modifier = Modifier.weight(1f))
                             // An app-wide setting: see [Model.restricted].
-                            Switch(breachCheck, enabled = !model.restricted, onCheckedChange = { on -> breachCheck = on; model.vault.breachCheck = on; if (on) check() else { breachError = null; model.breached = emptyMap() } })
+                            Switch(breachCheck, enabled = !model.restricted, onCheckedChange = { on -> breachCheck = on; model.vault.breachCheck = on; if (on) check() else { breachError = null; model.forgetBreaches() } })
                         }
                         if (checking) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp); Text(t("Checking…"), color = P.muted)
@@ -949,61 +974,130 @@ fun WatchtowerScreen() {
                             TextButton(onClick = ::check) { Text(t("Try again")) }
                         }
                         Text(t("Plaintext asks Have I Been Pwned about each password. Only the first 5 characters of its hash leave this device, never the password."), color = P.muted, style = MaterialTheme.typography.bodySmall)
+                        Text(t("It also downloads Have I Been Pwned’s list of breached sites and compares it with your items here, so nobody learns which sites you use."), color = P.muted, style = MaterialTheme.typography.bodySmall)
                     }
                 }
             }
-            if (model.watch.isEmpty() && breached.isEmpty() && (!breachCheck || breachKnown)) item {
+            if (model.watch.isEmpty() && breached.isEmpty() && (!breachCheck || (breachKnown && breachError == null))) item {
                 Row(Modifier.padding(vertical = 16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Icon(Icons.Rounded.Shield, null, tint = P.accent); Text(t("Nothing to fix. Nice."), color = P.accent)
                 }
             }
-            // Title, items, and each one's button.
-            val groups = listOf(
-                Triple(t("Breached"), breached.map { s -> WatchItem(s.accountId, s.vaultId, s.id, s.title, t("Seen in {n} breaches", "n" to (model.breached[s.ref.key] ?: 0uL).toLong()), emptyList(), 0u) }, WatchAct.Change),
-                Triple(t("Weak passwords"), items(Finding.WEAK), WatchAct.Change),
-                Triple(t("Reused passwords"), items(Finding.REUSED), WatchAct.Change),
-                Triple(t("Unsecured websites"), items(Finding.UNSECURED), WatchAct.None),
-                Triple(t("Two-factor available"), items(Finding.NO_TWO_FACTOR), WatchAct.Dismiss),
-                Triple(t("Dismissed"), model.dismissed, WatchAct.ShowAgain),
-            )
-            groups.forEach { (title, list, act) ->
-                if (list.isEmpty()) return@forEach
-                item { SectionTitle(title) }
-                items(list, key = { title + it.accountId + it.vaultId + it.id }) { w ->
-                    Row(
-                        Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(P.surface)
-                            .clickable { model.open(Route.Item(ItemRef(w.accountId, w.vaultId, w.id))) }.heightIn(min = 60.dp).padding(horizontal = 12.dp),
-                        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    ) {
-                        Monogram(w.title, 34)
-                        Column(Modifier.weight(1f)) {
-                            Text(w.title.ifEmpty { t("Untitled") }, color = P.fg, style = MaterialTheme.typography.bodyLarge.copy(textDirection = TextDirection.Content))
-                            Text(if (w.reusedWith > 0u && act == WatchAct.Change) t("Used in {n} other items", "n" to w.reusedWith.toLong()) else w.subtitle, color = P.muted, style = MaterialTheme.typography.bodySmall.copy(textDirection = TextDirection.ContentOrLtr))
-                        }
-                        if (canEdit(w)) when (act) {
-                            WatchAct.Change -> TextButton(onClick = { fix(w) }) { Text(t("Change")) }
-                            WatchAct.Dismiss, WatchAct.ShowAgain -> {
-                                val off = act == WatchAct.Dismiss
-                                val name = w.title.ifEmpty { t("Untitled") }
-                                // The visible text stays the button's name; the action says which item it's for.
-                                val label = if (off) t("Stop suggesting two-factor for {title}", "title" to name) else t("Suggest two-factor for {title} again", "title" to name)
-                                TextButton(
-                                    onClick = { model.dismissTwoFactor(ItemRef(w.accountId, w.vaultId, w.id), w.title, off) },
-                                    enabled = "dismiss/${w.accountId}/${w.vaultId}/${w.id}" !in model.running,
-                                    modifier = Modifier.semantics { onClick(label = label, action = null) },
-                                ) { Text(if (off) t("Dismiss") else t("Show again")) }
+            /** An item: opens it, with a button for each of [acts] on [f] where it can be edited. */
+            fun row(key: String, account: String, vault: String, id: String, title: String, sub: String, f: Finding?, acts: List<WatchAct>) = item(key = "$key/$account/$vault/$id") {
+                val ref = ItemRef(account, vault, id)
+                Row(
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(P.surface)
+                        .clickable { model.open(Route.Item(ref)) }.heightIn(min = 60.dp).padding(horizontal = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    val name = title.ifEmpty { t("Untitled") }
+                    Monogram(title, 34)
+                    Column(Modifier.weight(1f)) {
+                        Text(name, color = P.fg, style = MaterialTheme.typography.bodyLarge.copy(textDirection = TextDirection.Content))
+                        Text(sub, color = P.muted, style = MaterialTheme.typography.bodySmall.copy(textDirection = TextDirection.ContentOrLtr))
+                    }
+                    if (acts.isNotEmpty() && canEdit(account, vault)) Column(horizontalAlignment = Alignment.End) {
+                        acts.forEach { act ->
+                            if (act == WatchAct.Change) return@forEach TextButton(onClick = { fix(ref) }) { Text(t("Change")) }
+                            if (f == null) return@forEach
+                            val off = act == WatchAct.Dismiss
+                            val two = f == Finding.NO_TWO_FACTOR
+                            // The visible text stays the button's name; the action says which item it's for.
+                            val label = when {
+                                off && two -> t("Stop suggesting two-factor for {title}", "title" to name)
+                                off -> t("Dismiss this for {title}", "title" to name)
+                                two -> t("Suggest two-factor for {title} again", "title" to name)
+                                else -> t("Show this for {title} again", "title" to name)
                             }
-                            WatchAct.None -> {}
+                            TextButton(
+                                onClick = { model.dismiss(f, ref, title, off) },
+                                enabled = "dismiss/${ref.key}/$f" !in model.running,
+                                modifier = Modifier.semantics { onClick(label = label, action = null) },
+                            ) { Text(if (off) t("Dismiss") else t("Show again")) }
                         }
                     }
+                }
+            }
+            fun group(title: String, list: List<WatchItem>, f: Finding?, vararg acts: WatchAct) {
+                if (list.isEmpty()) return
+                item { SectionTitle(title) }
+                list.forEach { w -> row(title, w.accountId, w.vaultId, w.id, w.title, sub(w, f), f, acts.toList()) }
+            }
+            if (breached.isNotEmpty()) item { SectionTitle(t("Breached")) }
+            breached.forEach { s -> row("Breached", s.accountId, s.vaultId, s.id, s.title, t("Seen in {n} breaches", "n" to (model.breached[s.ref.key] ?: 0uL).toLong()), null, listOf(WatchAct.Change)) }
+            group(findingName(Finding.BREACHED_SITE), items(Finding.BREACHED_SITE), Finding.BREACHED_SITE, WatchAct.Change, WatchAct.Dismiss)
+            group(t("Weak passwords"), items(Finding.WEAK), Finding.WEAK, WatchAct.Change)
+            group(t("Reused passwords"), items(Finding.REUSED), Finding.REUSED, WatchAct.Change)
+            group(t("Unsecured websites"), items(Finding.UNSECURED), Finding.UNSECURED)
+            group(findingName(Finding.EXPIRING), items(Finding.EXPIRING), Finding.EXPIRING, WatchAct.Dismiss)
+            // The groups of copies, each with Merge… and Dismiss for all of it.
+            if (model.duplicates.isNotEmpty()) item { SectionTitle(findingName(Finding.DUPLICATE)) }
+            model.duplicates.forEach { g ->
+                g.items.forEach { i -> row("copy", i.accountId, i.vaultId, i.id, i.title, copyText(i), null, emptyList()) }
+                val first = g.items.first()
+                if (canEdit(g.accountId, g.vaultId)) item(key = "copies/${g.accountId}/${g.vaultId}/${first.id}") {
+                    val name = first.title.ifEmpty { t("Untitled") }
+                    Row(Modifier.fillMaxWidth().padding(bottom = 8.dp), horizontalArrangement = Arrangement.End) {
+                        TextButton(
+                            onClick = { model.dismiss(Finding.DUPLICATE, first.ref, first.title, true, g.items.map { it.id }) },
+                            enabled = "dismiss/${first.ref.key}/${Finding.DUPLICATE}" !in model.running,
+                            modifier = Modifier.semantics { onClick(label = t("Dismiss this for {title}", "title" to name), action = null) },
+                        ) { Text(t("Dismiss")) }
+                        TextButton(
+                            onClick = { merging = g },
+                            enabled = "merge/${g.vaultId}/${first.id}" !in model.running,
+                            modifier = Modifier.semantics { onClick(label = t("Merge the copies of {title}", "title" to name), action = null) },
+                        ) { Text(t("Merge…")) }
+                    }
+                }
+            }
+            group(findingName(Finding.NO_TWO_FACTOR), items(Finding.NO_TWO_FACTOR), Finding.NO_TWO_FACTOR, WatchAct.Dismiss)
+            group(findingName(Finding.PASSKEY_AVAILABLE), items(Finding.PASSKEY_AVAILABLE), Finding.PASSKEY_AVAILABLE, WatchAct.Dismiss)
+            if (model.dismissed.isNotEmpty()) item { SectionTitle(t("Dismissed")) }
+            model.dismissed.forEach { w -> w.findings.forEach { f -> row("off/$f", w.accountId, w.vaultId, w.id, w.title, findingName(f), f, listOf(WatchAct.ShowAgain)) } }
+            // The licence both lists ask for (CC BY 4.0).
+            item {
+                Column(Modifier.padding(vertical = 8.dp)) {
+                    Text(t("The lists of breached sites and of sites that take passkeys come from Have I Been Pwned and 2factorauth (CC BY 4.0)."), color = P.muted, style = MaterialTheme.typography.bodySmall)
+                    Row { listOf("haveibeenpwned.com", "passkeys.2fa.directory").forEach { h -> TextButton(onClick = { openUrl(context, "https://$h") }) { Text(h, style = MaterialTheme.typography.bodySmall) } } }
                 }
             }
         }
     }
 }
 
-/** What a Watchtower row's button does: a new password, or two-factor no longer (or again) suggested. */
-private enum class WatchAct { None, Change, Dismiss, ShowAgain }
+/** What a Watchtower row's button does: a new password, or its finding no longer (or again) shown. */
+private enum class WatchAct { Change, Dismiss, ShowAgain }
+
+/** One of a group of copies: what it is and when it changed. */
+private fun copyText(i: ItemSummary) = listOf(i.subtitle, t("Changed {date}", "date" to dayText(i.updated.toLong() / 1000))).filter { it.isNotEmpty() }.joinToString(" · ")
+
+/** Merge… (UI.md "Watchtower" → Duplicates): which of the copies to keep, asked first. */
+@Composable
+private fun MergeDialog(g: DuplicateGroup, close: () -> Unit) {
+    val model = LocalContext.current.model
+    var keep by remember(g) { mutableStateOf(0) }
+    AlertDialog(
+        onDismissRequest = close,
+        title = { Text(t("Merge {n} items into one?", "n" to g.items.size)) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(t("Which one do you want to keep?"), color = P.fg)
+                g.items.forEachIndexed { n, i ->
+                    Choice(keep == n, { keep = n }) {
+                        Text(i.title.ifEmpty { t("Untitled") }, color = P.fg, style = MaterialTheme.typography.bodyLarge.copy(textDirection = TextDirection.Content))
+                        Text(copyText(i), color = P.muted, style = MaterialTheme.typography.bodySmall.copy(textDirection = TextDirection.ContentOrLtr))
+                    }
+                }
+                Text(t("It gets everything the others have that it doesn’t. The others go to Recently Deleted."), color = P.muted)
+                if (g.passwordsDiffer) Text(t("Their passwords are different. The one you keep stays in use, and the others go to its password history."), color = P.muted)
+            }
+        },
+        confirmButton = { TextButton(modifier = Modifier.unobscured(), onClick = { close(); model.merge(g, g.items[keep]) }) { Text(t("Merge")) } },
+        dismissButton = { TextButton(onClick = close) { Text(t("Cancel")) } },
+    )
+}
 
 @Composable
 private fun Stat(label: String, n: Int?, modifier: Modifier) {

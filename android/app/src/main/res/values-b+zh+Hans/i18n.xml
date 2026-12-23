@@ -95,6 +95,7 @@
     <string name="t_8e2f412438af">出生日期</string>
     <string name="t_00def9ca4704">Bitwarden (.json)</string>
     <string name="t_e24f1bebec65">已泄露</string>
+    <string name="t_32f11636b4c3">发生过数据泄露的网站</string>
     <string name="t_c562731191ed">CSV（Chrome、Firefox、Safari 等）</string>
     <string name="t_0718f49a798c">可更改</string>
     <string name="t_cb0ab3da0580">可编辑</string>
@@ -108,11 +109,12 @@
     <string name="t_64fbd995d3b6">更改</string>
     <string name="t_8c684290ce0b">更改密码</string>
     <string name="t_63e32914d13d">已更改 {name} 的权限</string>
+    <string name="t_070aedd7e664">更改于 {date}</string>
     <string name="t_4179d17051e3">更改和合并项目，不删除任何项目（合并后的副本会进入“归档”）</string>
     <string name="t_3b0476dcc5e8">尚未同步到服务器的更改将会丢失。</string>
     <string name="t_a21cac4fdd03">等待同步的更改</string>
     <string name="t_b6f59f08fd6d">字符</string>
-    <string name="t_a96490413913">检查已泄露的密码</string>
+    <string name="t_d52142ae3216">检查已泄露的密码和网站</string>
     <plurals name="t_b507d55673ac">
         <item quantity="other">正在检查 {n} 个项目…</item>
     </plurals>
@@ -219,7 +221,9 @@
     <string name="t_fa8fc0432141">放弃更改</string>
     <string name="t_4cd0172b9fca">放弃你的更改？</string>
     <string name="t_70afe9eff3f2">忽略</string>
+    <string name="t_1d5200e8e2f6">为“{title}”忽略此提示</string>
     <string name="t_e8db5f4582e5">已忽略</string>
+    <string name="t_640c4fe05392">已为“{title}”忽略</string>
     <string name="t_e214b8a29923">文档</string>
     <string name="t_687c82861c95">文档</string>
     <string name="t_5fd18784d69b">不要再次从该应用导入：否则项目会被重复添加。</string>
@@ -233,6 +237,7 @@
         <item quantity="other">已丢弃 {n} 项未发送的更改</item>
     </plurals>
     <string name="t_9afe24a7846e">丢弃后会重新从服务器下载该保险库。请先把想保留的内容复制出来。</string>
+    <string name="t_889a9cca7b59">重复项目</string>
     <string name="t_212a304f67fc">每个恢复码可代替安全密钥登录一次。请现在就把它们写下来，并与安全密钥分开存放：它们不会再次显示。</string>
     <string name="t_d68f88450b31">每次启动时，它都会等你在收件箱中允许</string>
     <string name="t_5301648dcf6b">编辑</string>
@@ -248,8 +253,11 @@
     <string name="t_ee0137b66e2b">所有保险库</string>
     <string name="t_57010e2e5885">此服务器上的所有用户</string>
     <string name="t_59dba69289bd">全部内容，与可查看的成员相同</string>
+    <string name="t_3a0e54982d6e">已到期或即将到期</string>
+    <string name="t_7cd25a6a9d20">已于 {date} 到期</string>
     <string name="t_a99be3da0c9d">到期时间</string>
-    <string name="t_dde25e8fde22">到期时间：{date}</string>
+    <string name="t_dde25e8fde22">{date} 到期</string>
+    <string name="t_b98d67213b38">即将到期</string>
     <string name="t_6b440cd50680">有效期至</string>
     <string name="t_f3e4fadb9e37">导出</string>
     <string name="t_9e0307515e88">导出为 Bitwarden 文件</string>
@@ -346,10 +354,12 @@
     <string name="t_f09b5d564f83">已邀请 {name}。</string>
     <string name="t_478832afa8bb">签发日期</string>
     <string name="t_25f40d65c0b7">签发国家</string>
+    <string name="t_33e03f3ecba9">它还会下载 Have I Been Pwned 的数据泄露网站列表，并在此处与你的项目比对，因此没有人会知道你使用哪些网站。</string>
     <string name="t_55d2681b6857">请求来自 {ip}。</string>
     <string name="t_519e165fd817">它无法更改保险库</string>
     <string name="t_dd3293eeaaee">所有带有此标签的项目都会移除它。每个项目的上一个版本会保留在其历史记录中。</string>
     <string name="t_5dbd6e5b5023">它占用的是你的存储空间：如果其他人都没有足够空间，它将对所有人删除。</string>
+    <string name="t_e47962269e8e">它会获得其他项目有而它没有的所有内容。其他项目会移至“最近删除”。</string>
     <string name="t_1188159ad8b1">它没有你的任何保险库。</string>
     <string name="t_916921553d9f">它会在一分钟后自动隐藏。</string>
     <string name="t_a9934aa7b31f">它并未为 {name} 保存。仅当你确实在这里使用它时才填充。</string>
@@ -443,6 +453,13 @@
     <string name="t_1cb449c11266">成员</string>
     <string name="t_53bc9670e723">会员卡</string>
     <string name="t_e351fc50739c">会员卡</string>
+    <string name="t_ea8f0d02371e">合并</string>
+    <string name="t_c4047aa02718">合并“{title}”的副本</string>
+    <plurals name="t_b187b05c2093">
+        <item quantity="other">将 {n} 个项目合并为一个？</item>
+    </plurals>
+    <string name="t_eecd403b9dfa">已合并到“{title}”</string>
+    <string name="t_f655932a6da6">合并…</string>
     <string name="t_176f9c52f29f">年月</string>
     <string name="t_a1e34f91579d">更多操作</string>
     <string name="t_f86e8b756073">为 {name} 添加更多保险库</string>
@@ -488,6 +505,7 @@
     <string name="t_f4e12416c6b8">没有项目</string>
     <string name="t_4eeecae294d4">还没有为 {name} 保存带一次性验证码的登录信息。可搜索并填充其他登录信息。</string>
     <string name="t_982419b33724">没有打开邮件应用，所以已复制地址和详细信息：请将它们粘贴到邮件中。</string>
+    <string name="t_ca7d9e54b112">无通行密钥</string>
     <string name="t_50224ddd712e">无席位</string>
     <string name="t_0ebedf366f8e">目前没有可打开的共享链接。要创建链接，请打开一个项目并选择“共享”。</string>
     <string name="t_7199f93c9cd9">无保险库</string>
@@ -545,6 +563,7 @@
     <string name="t_8834f28507a4">其他登录信息</string>
     <string name="t_51e174d34b4b">所有者不能设置到期时间；请改为授予其带到期时间的编辑权限。</string>
     <string name="t_3adadd31e712">PIN 码</string>
+    <string name="t_d82fa4747abc">可使用通行密钥</string>
     <string name="t_20fc1dc97060">通行密钥已删除</string>
     <string name="t_8bd4eac13adf">已添加 {site} 的通行密钥</string>
     <string name="t_135d13c07aec">已移除 {site} 的通行密钥</string>
@@ -749,6 +768,7 @@
     <string name="t_044b852f30b6">显示密码</string>
     <string name="t_ec2cd05235df">显示此码</string>
     <string name="t_4f7efc7a19e2">显示登录码</string>
+    <string name="t_b55235851a3f">再次为“{title}”显示此提示</string>
     <string name="t_d221a0485c51">以大字显示{label}</string>
     <string name="t_037d382ab4ef">仅显示标题</string>
     <string name="t_fdf6a8d33d0b">显示：{what}</string>
@@ -867,6 +887,7 @@
     <string name="t_71583fc9c71b">未及时触摸安全密钥。请重试。</string>
     <string name="t_3ddeeaac9af3">安全密钥自身的 FIDO2 PIN 码，而不是你的密码。</string>
     <string name="t_0ff19029c057">安全密钥自身的 FIDO2 PIN 码，而不是你的密码：安全密钥在创建登录凭据前会要求输入它。如果你的安全密钥没有 PIN 码，请留空。</string>
+    <string name="t_2c4adbdded4e">数据泄露网站列表和支持通行密钥的网站列表来自 Have I Been Pwned 和 2factorauth（CC BY 4.0）。</string>
     <string name="t_55beb5715c0b">数字一致</string>
     <string name="t_cd0500945c03">你现有的恢复码将失效</string>
     <string name="t_3f1d841a5e51">用于打开共享链接的页面。如果你自行托管一份副本，请在这里填写它的地址；切勿将它托管在你的保险库服务器上。</string>
@@ -881,6 +902,7 @@
     <string name="t_bd8d0b0fe173">保险库会换用新密钥，因此它的密钥无法打开此后添加的任何内容。</string>
     <string name="t_69ade085c307">保险库会换用新密钥，因此对方无法打开此后添加的任何内容。对方已看到过的内容可能仍留在其设备上。</string>
     <string name="t_737972491c2e">保险库的名称或描述已更改</string>
+    <string name="t_849faea67a53">它们的密码不同。你保留的项目的密码会继续使用，其他密码会进入该项目的密码历史。</string>
     <string name="t_7ddd5e45802e">对方的用户名</string>
     <string name="t_6f6381adb921">开启后，只有由正在登录的设备（Plaintext CLI、浏览器扩展、Plaintext 应用，或你服务器自己地址上的网页应用）请求的安全密钥，或恢复码，才能完成登录，因此没有人能骗你批准他们的登录。此后 iPad 需要恢复码才能登录（Plaintext Cloud 除外）。开启此项会让未经你的安全密钥准入的设备退出登录。</string>
     <string name="t_f1791bb38227">此网站上没有唯一一条与该密码对应的已保存登录信息。</string>
@@ -914,6 +936,8 @@
     <string name="t_c315216a451b">此设备已退出登录。请输入密码以重新登录。</string>
     <string name="t_86f6aa06140d">此设备上的秘密密钥副本不属于此账户：请用你的紧急工具包重新登录。</string>
     <string name="t_51e97723d3bc">无法读取此设备上保存的副本，因此已将其替换为服务器上的副本</string>
+    <string name="t_62ec70e39d26">此项目已于 {date} 到期。请更新它；如果不再需要，请将它归档。</string>
+    <string name="t_e3bc6c52e238">此项目将于 {date} 到期。</string>
     <string name="t_0bb512910b96">已过期。</string>
     <string name="t_aa692e2e5632">这是应用内的网页（{name}），Plaintext 无法检查它的地址。仅当你确实在这里使用它时才填充。</string>
     <string name="t_26795081276a">它只会显示这一次。请将它存放在智能体运行的地方；任何持有它的人都能以 {name} 的身份操作。</string>
@@ -927,6 +951,9 @@
     <string name="t_3599e60bd8ac">由于输错次数过多，此安全密钥的 PIN 码已被锁定。重置其 FIDO2 应用（例如使用 Yubico Authenticator）可以解除锁定，但会清除安全密钥上的其他 FIDO2 凭据。</string>
     <string name="t_4a145bea7e04">此登录信息没有可填充的一次性验证码。</string>
     <string name="t_a182d3b55f62">此登录信息在这里没有可填充的内容。</string>
+    <plurals name="t_fb27388eadc3">
+        <item quantity="other">此项目看起来是此保险库中其他 {n} 个项目的副本。Watchtower 可以合并它们。</item>
+    </plurals>
     <string name="t_3b38e20f04ee">这可以确保你的服务器无法把对方的密钥换成它自己的。请当面或通话时核对数字，或互相扫描对方的码。</string>
     <string name="t_e40477f3a1ec">此页面没有可保存的网址。</string>
     <plurals name="t_ea29fc6ad2ba">
@@ -946,6 +973,7 @@
     <string name="t_938f109bdb8a">此次登录耗时太久。请重新解锁以重新开始。</string>
     <string name="t_95faa76ae3d2">此次登录保存的状态已损坏；请重新登录。</string>
     <string name="t_b9aeca2d5897">此网站支持双重验证。请添加一次性验证码。</string>
+    <string name="t_16fb3eab477c">此网站支持通行密钥。你可以在该网站的账户设置中创建一个。</string>
     <string name="t_cad9c4dace88">这会让你和你的智能体退出该保险库。如果没有其他人使用它，它会连同其中所有内容一起被删除。</string>
     <string name="t_1e2922868b61">此保险库无法共享：其中存有你的 Plaintext 账户登录信息及其秘密密钥。</string>
     <string name="t_bd0299a63ac9">此保险库在此期间发生了更改。请重试。</string>
@@ -1042,6 +1070,7 @@
     <string name="t_89e185c01d0d">其中的内容将永久消失。你保存的密码仍在保险库中。</string>
     <string name="t_45dda0cb4d44">你的保险库在哪里？</string>
     <string name="t_991367efc145">导入位置</string>
+    <string name="t_478155808b4c">你想保留哪一个？</string>
     <string name="t_47b45c329e6b">谁读取了它、保存或删除了项目，以及更改了访问权限</string>
     <string name="t_780ff71c8f1f">Wi-Fi</string>
     <string name="t_25c835a2db6a">Wi-Fi 网络</string>
@@ -1140,6 +1169,7 @@
     <string name="t_ef3cdda2ce89">服务器发送的某些内容未通过验证，因此未做任何更改</string>
     <string name="t_7df0bf92a043">SSH 密钥</string>
     <string name="t_ccc084f7d38e">标签为 {tags}</string>
+    <string name="t_8da0ea9e14a9">无法忽略该提示</string>
     <string name="t_19f46faf03f7">对安全密钥的该更改格式有误</string>
     <string name="t_6f2be1fa7eb1">该码已过期或已被使用：请在新设备上显示一个新码</string>
     <string name="t_b809a510dca2">这不是 Plaintext 验证码</string>
@@ -1259,6 +1289,7 @@
     <string name="t_86049e8260fe">{seats}，付费已于 {date} 到期。</string>
     <string name="t_014b5a6ad2c9">{seats}，尚未付费。</string>
     <string name="t_6eaa4fa011b0">{seats}，已付费至 {date}。</string>
+    <string name="t_ee4a8388cf35">{site} 在设置此密码之后，于 {date} 发生了数据泄露。请更改它。</string>
     <string name="t_05b98ae02b57">{app} 中的 {site}</string>
     <string name="t_5fc8f51e47e7">“{team}”已删除。</string>
     <string name="t_2c4868fe865b">“{title}”没有可填充的一次性验证码。</string>

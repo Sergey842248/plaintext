@@ -291,7 +291,7 @@
  "Malicious web vault code": "악의적인 웹 보관함 코드",
  "Most password managers protect you from strangers while trusting their own backend. Plaintext assumes the server can lie, replay old vaults, hand out fake public keys, or leak its entire database, and still never get near your secrets.": "대부분의 비밀번호 관리자는 낯선 사람으로부터 나를 보호하면서도 자기 백엔드는 신뢰해요. Plaintext는 서버가 거짓말을 하거나, 예전 보관함을 다시 내보내거나, 가짜 공개 키를 나눠 주거나, 데이터베이스 전체를 유출할 수 있다고 가정하고, 그래도 서버가 내 비밀에 결코 다가갈 수 없도록 설계했어요.",
  "Moving in and out": "가져오기와 내보내기",
- "Name the items with weak, reused or breached passwords, <code1>http://</code1> addresses or no one-time code, at every access level, names only too. It gives only which checks an item fails, never a value.": "취약한 비밀번호, 재사용된 비밀번호, 유출된 비밀번호, <code1>http://</code1> 주소, 일회용 코드가 없는 항목을 “이름만”을 포함한 모든 접근 수준에서 알려 줘요. 항목이 어떤 점검에 걸리는지만 알려 주며, 값은 절대 알려 주지 않아요.",
+ "Name the items with weak, reused or breached passwords, breached sites, <code1>http://</code1> addresses or no one-time code, at every access level, names only too. Where the agent sees contents, it also names duplicates, items about to expire and sites that take passkeys. It gives only which checks an item fails, never a value.": "취약한 비밀번호, 재사용된 비밀번호, 유출된 비밀번호, 유출된 사이트, <code1>http://</code1> 주소, 일회용 코드가 없는 항목을 “이름만”을 포함한 모든 접근 수준에서 알려 줘요. 에이전트가 내용을 볼 수 있는 곳에서는 중복 항목, 곧 만료되는 항목, 패스키를 지원하는 사이트도 알려 줘요. 항목이 어떤 점검에 걸리는지만 알려 주며, 값은 절대 알려 주지 않아요.",
  "New and in early development, with no outside audit yet": "새로운 제품으로 초기 개발 단계이며, 아직 외부 감사 없음",
  "No": "아니요",
  "No server-hosted vault unless a self-hoster turns their own copy on; the link viewer is static on getplaintext.org.": "자체 호스팅하는 사람이 직접 자기 사본을 켜지 않는 한 서버가 호스팅하는 보관함이 없으며, 링크 뷰어는 getplaintext.org의 정적 페이지예요.",

@@ -95,6 +95,7 @@
     <string name="t_8e2f412438af">生年月日</string>
     <string name="t_00def9ca4704">Bitwarden (.json)</string>
     <string name="t_e24f1bebec65">漏洩</string>
+    <string name="t_32f11636b4c3">情報漏洩のあったサイト</string>
     <string name="t_c562731191ed">CSV（Chrome、Firefox、Safariなど）</string>
     <string name="t_0718f49a798c">変更できる範囲</string>
     <string name="t_cb0ab3da0580">編集可</string>
@@ -108,11 +109,12 @@
     <string name="t_64fbd995d3b6">変更</string>
     <string name="t_8c684290ce0b">パスワードを変更</string>
     <string name="t_63e32914d13d">{name}の権限を変更しました</string>
+    <string name="t_070aedd7e664">変更日：{date}</string>
     <string name="t_4179d17051e3">アイテムの変更と統合はできますが、削除はしません（統合したコピーはアーカイブに移動）</string>
     <string name="t_3b0476dcc5e8">まだサーバーに届いていない変更は失われます。</string>
     <string name="t_a21cac4fdd03">同期待ちの変更</string>
     <string name="t_b6f59f08fd6d">文字</string>
-    <string name="t_a96490413913">漏洩したパスワードをチェック</string>
+    <string name="t_d52142ae3216">漏洩したパスワードとサイトをチェック</string>
     <plurals name="t_b507d55673ac">
         <item quantity="other">{n}件のアイテムをチェックしています…</item>
     </plurals>
@@ -219,7 +221,9 @@
     <string name="t_fa8fc0432141">変更を破棄</string>
     <string name="t_4cd0172b9fca">変更を破棄しますか？</string>
     <string name="t_70afe9eff3f2">閉じる</string>
+    <string name="t_1d5200e8e2f6">{title}のこの項目を非表示にする</string>
     <string name="t_e8db5f4582e5">非表示にした項目</string>
+    <string name="t_640c4fe05392">{title}で非表示にしました</string>
     <string name="t_e214b8a29923">ドキュメント</string>
     <string name="t_687c82861c95">ドキュメント</string>
     <string name="t_5fd18784d69b">そのアプリから再度読み込まないでください。アイテムが重複して追加されます。</string>
@@ -233,6 +237,7 @@
         <item quantity="other">未送信の変更{n}件を破棄しました</item>
     </plurals>
     <string name="t_9afe24a7846e">破棄すると、保管庫をサーバーからもう一度ダウンロードします。残したいものは先にコピーしておいてください。</string>
+    <string name="t_889a9cca7b59">重複</string>
     <string name="t_212a304f67fc">各コードは、セキュリティキーの代わりに1回だけサインインに使えます。今すぐ書き留めて、セキュリティキーとは別の場所に保管してください。再表示はされません。</string>
     <string name="t_d68f88450b31">起動するたびに、受信トレイで許可されるまで待機します</string>
     <string name="t_5301648dcf6b">編集</string>
@@ -248,8 +253,11 @@
     <string name="t_ee0137b66e2b">すべての保管庫</string>
     <string name="t_57010e2e5885">このサーバーのすべてのユーザー</string>
     <string name="t_59dba69289bd">閲覧権限を持つ人と同じく、すべて</string>
+    <string name="t_3a0e54982d6e">期限切れ・まもなく期限切れ</string>
+    <string name="t_7cd25a6a9d20">期限切れ：{date}</string>
     <string name="t_a99be3da0c9d">有効期限</string>
     <string name="t_dde25e8fde22">有効期限：{date}</string>
+    <string name="t_b98d67213b38">期限間近</string>
     <string name="t_6b440cd50680">有効期限</string>
     <string name="t_f3e4fadb9e37">書き出す</string>
     <string name="t_9e0307515e88">Bitwardenファイルに書き出す</string>
@@ -346,10 +354,12 @@
     <string name="t_f09b5d564f83">{name}を招待しました。</string>
     <string name="t_478832afa8bb">発行日</string>
     <string name="t_25f40d65c0b7">発行国</string>
+    <string name="t_33e03f3ecba9">Have I Been Pwnedの情報漏洩サイトの一覧もダウンロードし、ここでアイテムと照合します。そのため、どのサイトを使っているかは誰にも知られません。</string>
     <string name="t_55d2681b6857">{ip}からのリクエストです。</string>
     <string name="t_519e165fd817">保管庫を変更できません</string>
     <string name="t_dd3293eeaaee">このタグが付いているすべてのアイテムから外れます。各アイテムの以前のバージョンは履歴に残ります。</string>
     <string name="t_5dbd6e5b5023">この保管庫はあなたの容量を使っています。ほかのメンバーに空き容量がなければ、全員から削除されます。</string>
+    <string name="t_e47962269e8e">ほかのアイテムにあってこのアイテムにないものは、すべて引き継がれます。ほかのアイテムは「最近削除した項目」に移動します。</string>
     <string name="t_1188159ad8b1">許可されている保管庫はありません。</string>
     <string name="t_916921553d9f">1分後に自動で隠れます。</string>
     <string name="t_a9934aa7b31f">このログインは{name}用に保存されていません。ここで使う場合にのみ入力してください。</string>
@@ -443,6 +453,13 @@
     <string name="t_1cb449c11266">メンバー</string>
     <string name="t_53bc9670e723">会員証</string>
     <string name="t_e351fc50739c">会員証</string>
+    <string name="t_ea8f0d02371e">統合</string>
+    <string name="t_c4047aa02718">{title}のコピーを統合</string>
+    <plurals name="t_b187b05c2093">
+        <item quantity="other">{n}件のアイテムを1つに統合しますか？</item>
+    </plurals>
+    <string name="t_eecd403b9dfa">{title}に統合しました</string>
+    <string name="t_f655932a6da6">統合…</string>
     <string name="t_176f9c52f29f">年月</string>
     <string name="t_a1e34f91579d">その他の操作</string>
     <string name="t_f86e8b756073">{name}にほかの保管庫を許可</string>
@@ -488,6 +505,7 @@
     <string name="t_f4e12416c6b8">アイテムなし</string>
     <string name="t_4eeecae294d4">{name}用のワンタイムコード付きログインはまだ保存されていません。検索して別のログインを入力してください。</string>
     <string name="t_982419b33724">メールアプリが開かなかったため、アドレスと詳細をコピーしました。メールに貼り付けてください。</string>
+    <string name="t_ca7d9e54b112">パスキーなし</string>
     <string name="t_50224ddd712e">席なし</string>
     <string name="t_0ebedf366f8e">現在開ける共有リンクはありません。作成するには、アイテムを開いて「共有」を選びます。</string>
     <string name="t_7199f93c9cd9">保管庫なし</string>
@@ -545,6 +563,7 @@
     <string name="t_8834f28507a4">ほかのログイン</string>
     <string name="t_51e174d34b4b">オーナーには有効期限を設定できません。代わりに、有効期限付きの編集権限を付与してください。</string>
     <string name="t_3adadd31e712">PIN</string>
+    <string name="t_d82fa4747abc">パスキーに対応</string>
     <string name="t_20fc1dc97060">パスキーを削除しました</string>
     <string name="t_8bd4eac13adf">{site}のパスキーを追加</string>
     <string name="t_135d13c07aec">{site}のパスキーを削除</string>
@@ -749,6 +768,7 @@
     <string name="t_044b852f30b6">パスワードを表示</string>
     <string name="t_ec2cd05235df">コードを表示</string>
     <string name="t_4f7efc7a19e2">サインインコードを表示</string>
+    <string name="t_b55235851a3f">{title}のこの項目を再表示する</string>
     <string name="t_d221a0485c51">{label}を大きく表示</string>
     <string name="t_037d382ab4ef">タイトルのみ表示</string>
     <string name="t_fdf6a8d33d0b">表示内容：{what}</string>
@@ -867,6 +887,7 @@
     <string name="t_71583fc9c71b">時間内にセキュリティキーに触れませんでした。もう一度お試しください。</string>
     <string name="t_3ddeeaac9af3">パスワードではなく、セキュリティキー自体のFIDO2 PINです。</string>
     <string name="t_0ff19029c057">パスワードではなく、セキュリティキー自体のFIDO2 PINです。セキュリティキーはログインを作成する前にPINを求めます。セキュリティキーにPINがない場合は空欄のままにしてください。</string>
+    <string name="t_2c4adbdded4e">情報漏洩のあったサイトの一覧とパスキーに対応したサイトの一覧は、Have I Been Pwnedと2factorauthによるものです（CC BY 4.0）。</string>
     <string name="t_55beb5715c0b">数字が一致しています</string>
     <string name="t_cd0500945c03">今あるコードは使えなくなります</string>
     <string name="t_3f1d841a5e51">共有リンクを開くページです。自分でコピーをホストする場合は、そのアドレスをここに入力してください。保管庫のサーバーでは絶対にホストしないでください。</string>
@@ -881,6 +902,7 @@
     <string name="t_bd8d0b0fe173">保管庫に新しい鍵が設定されるため、今後追加されるものはそのキーでは開けません。</string>
     <string name="t_69ade085c307">保管庫に新しい鍵が設定されるため、今後追加されるものはその人には開けません。すでに見たものは、その人のデバイスに残っている可能性があります。</string>
     <string name="t_737972491c2e">保管庫の名前または説明の変更</string>
+    <string name="t_849faea67a53">パスワードが異なります。残すアイテムのパスワードはそのまま使われ、ほかのパスワードはそのアイテムのパスワードの履歴に入ります。</string>
     <string name="t_7ddd5e45802e">相手のユーザー名</string>
     <string name="t_6f6381adb921">そうすると、サインインを完了できるのは、サインインするデバイス（Plaintext CLI、ブラウザ拡張機能、Plaintextアプリ、またはサーバー自身のアドレスにあるウェブアプリ）が求めるセキュリティキーか、リカバリーコードだけになるため、誰かにだまされて相手のサインインを承認してしまうことはありません。また、Plaintext Cloud以外では、iPadのサインインにリカバリーコードが必要になります。オンにすると、セキュリティキーで許可されていないデバイスはサインアウトされます。</string>
     <string name="t_f1791bb38227">このサイトに保存されたログインのうち、そのパスワードに対応するものを1つに特定できません。</string>
@@ -914,6 +936,8 @@
     <string name="t_c315216a451b">このデバイスはサインアウトされました。もう一度サインインするには、パスワードを入力してください。</string>
     <string name="t_86f6aa06140d">このデバイスのシークレットキーのコピーは、このアカウントのものではありません。緊急キットでもう一度サインインしてください。</string>
     <string name="t_51e97723d3bc">このデバイスに保存されたコピーを読み取れなかったため、サーバーのコピーに置き換えました</string>
+    <string name="t_62ec70e39d26">{date}に期限が切れました。更新するか、不要であればアーカイブしてください。</string>
+    <string name="t_e3bc6c52e238">{date}に期限が切れます。</string>
     <string name="t_0bb512910b96">有効期限が切れています。</string>
     <string name="t_aa692e2e5632">これはアプリ内のウェブページ（{name}）で、Plaintextはそのアドレスを確認できません。このログインをここで使う場合にのみ入力してください。</string>
     <string name="t_26795081276a">表示されるのは今回だけです。エージェントを実行する場所に保存してください。これを持っている人は誰でも{name}として操作できます。</string>
@@ -927,6 +951,9 @@
     <string name="t_3599e60bd8ac">間違いが多すぎたため、このセキュリティキーのPINはブロックされています。セキュリティキーのFIDO2アプリを（Yubico Authenticatorなどで）リセットするとブロックは解除されますが、キー内のほかのFIDO2ログインは消去されます。</string>
     <string name="t_4a145bea7e04">このログインには入力できるワンタイムコードがありません。</string>
     <string name="t_a182d3b55f62">このログインには、ここに入力できるものがありません。</string>
+    <plurals name="t_fb27388eadc3">
+        <item quantity="other">この保管庫にあるほかの{n}件のアイテムのコピーのようです。Watchtowerで統合できます。</item>
+    </plurals>
     <string name="t_3b38e20f04ee">これにより、サーバーが相手の鍵を自分の鍵にすり替えられないようにします。会って、または通話で数字を見比べるか、互いのコードをスキャンしてください。</string>
     <string name="t_e40477f3a1ec">このページには保存するウェブアドレスがありません。</string>
     <plurals name="t_ea29fc6ad2ba">
@@ -946,6 +973,7 @@
     <string name="t_938f109bdb8a">サインインに時間がかかりすぎました。もう一度ロックを解除して、最初からやり直してください。</string>
     <string name="t_95faa76ae3d2">このサインインの保存された状態が破損しています。もう一度サインインしてください。</string>
     <string name="t_b9aeca2d5897">このサイトは2要素認証に対応しています。ワンタイムコードを追加してください。</string>
+    <string name="t_16fb3eab477c">このサイトはパスキーに対応しています。サイトのアカウント設定で作成できます。</string>
     <string name="t_cad9c4dace88">あなたとあなたのエージェントがこの保管庫から外れます。ほかに使っている人がいなければ、保管庫は中身ごと削除されます。</string>
     <string name="t_1e2922868b61">この保管庫は共有できません。Plaintextアカウントのログインとシークレットキーが入っています。</string>
     <string name="t_bd0299a63ac9">その間にこの保管庫が変更されました。もう一度お試しください。</string>
@@ -1042,6 +1070,7 @@
     <string name="t_89e185c01d0d">履歴の内容は完全に消えます。保存したパスワードは保管庫に残ります。</string>
     <string name="t_45dda0cb4d44">保管庫はどこにありますか？</string>
     <string name="t_991367efc145">読み込み先</string>
+    <string name="t_478155808b4c">どれを残しますか？</string>
     <string name="t_47b45c329e6b">誰が閲覧し、アイテムを保存・削除し、アクセス権を変更したか</string>
     <string name="t_780ff71c8f1f">Wi-Fi</string>
     <string name="t_25c835a2db6a">Wi-Fi</string>
@@ -1140,6 +1169,7 @@
     <string name="t_ef3cdda2ce89">サーバーから送られたものの検証に失敗したため、何も変更していません</string>
     <string name="t_7df0bf92a043">SSHキー</string>
     <string name="t_ccc084f7d38e">タグ：{tags}</string>
+    <string name="t_8da0ea9e14a9">それは非表示にできません</string>
     <string name="t_19f46faf03f7">そのセキュリティキーの変更は形式が正しくありません</string>
     <string name="t_6f2be1fa7eb1">そのコードは期限切れか、すでに使用されています。新しいデバイスで新しいコードを表示してください</string>
     <string name="t_b809a510dca2">Plaintextの確認コードではありません</string>
@@ -1259,6 +1289,7 @@
     <string name="t_86049e8260fe">{seats}、支払いは{date}に期限切れになりました。</string>
     <string name="t_014b5a6ad2c9">{seats}、まだ支払いはされていません。</string>
     <string name="t_6eaa4fa011b0">{seats}、{date}まで支払い済みです。</string>
+    <string name="t_ee4a8388cf35">{site}では、このパスワードが設定された後の{date}に情報漏洩がありました。変更してください。</string>
     <string name="t_05b98ae02b57">{app}内の{site}</string>
     <string name="t_5fc8f51e47e7">{team}を削除しました。</string>
     <string name="t_2c4868fe865b">{title}には入力できるワンタイムコードがありません。</string>

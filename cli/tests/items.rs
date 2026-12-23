@@ -150,19 +150,48 @@ fn item_commands_end_to_end() {
     let gh = find(&mut alice, &work, "GitHub").unwrap();
     assert!(gh.files.len() == 1 && gh.passkeys.len() == 2);
 
-    // Watchtower: dismissing the two-factor suggestion is the people's (an agent's try is refused); a dismissed one
-    // leaves the list and is listed with --dismissed.
+    // Watchtower: dismissing the two-factor suggestion is the people's, as is the list of what's dismissed (an agent's
+    // try is refused); a dismissed one leaves the list.
     let flags = |out: &str| out.lines().any(|l| l.starts_with("GitHub") && l.contains("no 2FA code saved"));
     assert!(flags(&ok(&url, &key, &["watchtower"])));
     for what in ["--dismiss", "--show-again"] {
         let (bad, out) = cli(&url, &key, &["watchtower", what, "GitHub"]);
         assert!(!bad && out.contains("only people dismiss"), "{out}");
     }
+    let (bad, out) = cli(&url, &key, &["watchtower", "--dismissed"]);
+    assert!(!bad && out.contains("only people dismiss"), "{out}");
+    let none = plaintext_client::plaintext_core::findings::SiteBreaches::default();
+    let now = plaintext_client::plaintext_core::tools::Now { ms: plaintext_client::now_ms(), breaches: &none };
     let mut it = gh.clone();
-    it.exclude("no_two_factor", true);
+    it.exclude(&plaintext_client::plaintext_core::tools::Finding::NoTwoFactor, true, now);
     alice.put_item(&work, id, it).unwrap();
     assert!(!flags(&ok(&url, &key, &["watchtower"])));
-    assert!(ok(&url, &key, &["watchtower", "--dismissed"]).contains("GitHub"));
+    // An expired card, a second copy of it, and a site that takes passkeys are said, dismissed ones aside.
+    let visa = |exp: &str| {
+        let mut it = plaintext_client::plaintext_core::item::template("card");
+        it.title = "Amex".into();
+        for (l, v) in [("Number", "378282246310005"), ("Expiry date", exp)] {
+            it.sections[0].fields.iter_mut().find(|f| f.label == l).unwrap().value = v.into();
+        }
+        it
+    };
+    let (keep, copy) = (plaintext_client::plaintext_core::new_item_id(), plaintext_client::plaintext_core::new_item_id());
+    alice.put_item(&work, keep, visa("2020-01")).unwrap();
+    alice.put_item(&work, copy, visa("2020-01")).unwrap();
+    let mut pay = plaintext_client::plaintext_core::item::template("login");
+    (pay.title, pay.username, pay.password, pay.totp, pay.urls) = ("PayPal".into(), "me".into(), "correct-horse-battery-staple-7".into(), "JBSWY3DPEHPK3PXP".into(), vec!["https://www.paypal.com".into()]);
+    alice.put_item(&work, plaintext_client::plaintext_core::new_item_id(), pay).unwrap();
+    let out = ok(&url, &key, &["watchtower"]);
+    assert!(out.lines().any(|l| l.starts_with("Amex") && l.contains("expired 2020-01-31") && l.contains("looks like a copy of another item")), "{out}");
+    assert!(out.lines().any(|l| l.starts_with("PayPal") && l.contains("the site takes passkeys")), "{out}");
+    let out = ok(&url, &key, &["merge", &keep.to_string(), &copy.to_string(), "--yes"]);
+    assert!(out.contains("Merged 1 item into Amex."), "{out}");
+    assert!(!ok(&url, &key, &["watchtower"]).contains("looks like a copy"));
+    alice.sync().unwrap();
+    let mut it = alice.vaults[&work].get(&keep).unwrap().clone();
+    it.exclude(&plaintext_client::plaintext_core::tools::Finding::Expiring, true, now);
+    alice.put_item(&work, keep, it).unwrap();
+    assert!(!ok(&url, &key, &["watchtower"]).contains("Amex"));
 
     // Moving to another vault, by name. An agent has one account.
     let (bad, out) = cli(&url, &key, &["mv", "Visa", "Home", "--to-account", "bob"]);

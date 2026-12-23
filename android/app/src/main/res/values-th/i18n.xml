@@ -95,6 +95,7 @@
     <string name="t_8e2f412438af">วันเกิด</string>
     <string name="t_00def9ca4704">Bitwarden (.json)</string>
     <string name="t_e24f1bebec65">รั่วไหล</string>
+    <string name="t_32f11636b4c3">เว็บไซต์ที่ข้อมูลรั่วไหล</string>
     <string name="t_c562731191ed">CSV (Chrome, Firefox, Safari และอื่นๆ)</string>
     <string name="t_0718f49a798c">เปลี่ยนได้</string>
     <string name="t_cb0ab3da0580">แก้ไขได้</string>
@@ -108,11 +109,12 @@
     <string name="t_64fbd995d3b6">เปลี่ยน</string>
     <string name="t_8c684290ce0b">เปลี่ยนรหัสผ่าน</string>
     <string name="t_63e32914d13d">เปลี่ยนสิ่งที่ {name} ทำได้แล้ว</string>
+    <string name="t_070aedd7e664">เปลี่ยนเมื่อ {date}</string>
     <string name="t_4179d17051e3">เปลี่ยนและรวมรายการ ไม่ลบรายการใด (สำเนาที่ถูกรวมจะไปที่ “ที่เก็บถาวร”)</string>
     <string name="t_3b0476dcc5e8">การเปลี่ยนแปลงที่ยังไม่ถึงเซิร์ฟเวอร์จะหายไป</string>
     <string name="t_a21cac4fdd03">การเปลี่ยนแปลงที่รอซิงค์</string>
     <string name="t_b6f59f08fd6d">ตัวอักษร</string>
-    <string name="t_a96490413913">ตรวจหารหัสผ่านที่รั่วไหล</string>
+    <string name="t_d52142ae3216">ตรวจหารหัสผ่านและเว็บไซต์ที่รั่วไหล</string>
     <plurals name="t_b507d55673ac">
         <item quantity="other">กำลังตรวจสอบ {n} รายการ…</item>
     </plurals>
@@ -219,7 +221,9 @@
     <string name="t_fa8fc0432141">ทิ้งการเปลี่ยนแปลง</string>
     <string name="t_4cd0172b9fca">ทิ้งการเปลี่ยนแปลงใช่ไหม</string>
     <string name="t_70afe9eff3f2">ปิด</string>
+    <string name="t_1d5200e8e2f6">ปิดสิ่งนี้สำหรับ {title}</string>
     <string name="t_e8db5f4582e5">ที่ปิดไว้</string>
+    <string name="t_640c4fe05392">ปิดสำหรับ {title} แล้ว</string>
     <string name="t_e214b8a29923">เอกสาร</string>
     <string name="t_687c82861c95">เอกสาร</string>
     <string name="t_5fd18784d69b">อย่านำเข้าจากแอปนั้นอีก เพราะจะเพิ่มรายการซ้ำสองครั้ง</string>
@@ -233,6 +237,7 @@
         <item quantity="other">ทิ้งการเปลี่ยนแปลงที่ยังไม่ได้ส่ง {n} รายการแล้ว</item>
     </plurals>
     <string name="t_9afe24a7846e">การทิ้งจะดาวน์โหลดตู้นิรภัยจากเซิร์ฟเวอร์ใหม่ คัดลอกสิ่งที่ต้องการเก็บไว้ออกมาก่อน</string>
+    <string name="t_889a9cca7b59">รายการซ้ำ</string>
     <string name="t_212a304f67fc">แต่ละรหัสใช้ลงชื่อเข้าใช้แทนคีย์ความปลอดภัยได้หนึ่งครั้ง จดไว้ตอนนี้และเก็บแยกจากคีย์ความปลอดภัยของคุณ รหัสเหล่านี้จะไม่แสดงอีก</string>
     <string name="t_d68f88450b31">ทุกครั้งที่เริ่มทำงาน เอเจนต์จะรอให้คุณอนุญาตในกล่องขาเข้า</string>
     <string name="t_5301648dcf6b">แก้ไข</string>
@@ -248,8 +253,11 @@
     <string name="t_ee0137b66e2b">ทุกตู้นิรภัย</string>
     <string name="t_57010e2e5885">ทุกคนบนเซิร์ฟเวอร์นี้</string>
     <string name="t_59dba69289bd">ทุกอย่าง เหมือนผู้ที่ดูได้</string>
+    <string name="t_3a0e54982d6e">หมดอายุหรือใกล้หมดอายุ</string>
+    <string name="t_7cd25a6a9d20">หมดอายุแล้วเมื่อ {date}</string>
     <string name="t_a99be3da0c9d">หมดอายุ</string>
     <string name="t_dde25e8fde22">หมดอายุ {date}</string>
+    <string name="t_b98d67213b38">ใกล้หมดอายุ</string>
     <string name="t_6b440cd50680">วันหมดอายุ</string>
     <string name="t_f3e4fadb9e37">ส่งออก</string>
     <string name="t_9e0307515e88">ส่งออกเป็นไฟล์ Bitwarden</string>
@@ -346,10 +354,12 @@
     <string name="t_f09b5d564f83">เชิญ {name} แล้ว</string>
     <string name="t_478832afa8bb">วันที่ออก</string>
     <string name="t_25f40d65c0b7">ประเทศที่ออก</string>
+    <string name="t_33e03f3ecba9">Plaintext ยังดาวน์โหลดรายชื่อเว็บไซต์ที่ข้อมูลรั่วไหลจาก Have I Been Pwned มาเทียบกับรายการของคุณที่นี่ จึงไม่มีใครรู้ว่าคุณใช้เว็บไซต์ใด</string>
     <string name="t_55d2681b6857">คำขอมาจาก {ip}</string>
     <string name="t_519e165fd817">เปลี่ยนตู้นิรภัยไม่ได้</string>
     <string name="t_dd3293eeaaee">แท็กจะถูกนำออกจากทุกรายการที่มีแท็กนี้ แต่ละรายการจะเก็บเวอร์ชันก่อนหน้าไว้ในประวัติ</string>
     <string name="t_5dbd6e5b5023">ตู้นี้นับรวมในพื้นที่จัดเก็บของคุณ หากคนอื่นไม่มีพื้นที่พอ ตู้จะถูกลบสำหรับทุกคน</string>
+    <string name="t_e47962269e8e">รายการนี้จะได้รับทุกอย่างที่รายการอื่นมีแต่รายการนี้ไม่มี ส่วนรายการอื่นจะย้ายไปที่ “ที่ลบล่าสุด”</string>
     <string name="t_1188159ad8b1">เอเจนต์นี้ไม่มีตู้นิรภัยของคุณ</string>
     <string name="t_916921553d9f">รหัสจะซ่อนเองในหนึ่งนาที</string>
     <string name="t_a9934aa7b31f">รายการนี้ไม่ได้บันทึกไว้สำหรับ {name} ป้อนเฉพาะเมื่อคุณใช้รายการนี้ที่นี่จริงๆ</string>
@@ -443,6 +453,13 @@
     <string name="t_1cb449c11266">สมาชิก</string>
     <string name="t_53bc9670e723">สมาชิกภาพ</string>
     <string name="t_e351fc50739c">สมาชิกภาพ</string>
+    <string name="t_ea8f0d02371e">รวม</string>
+    <string name="t_c4047aa02718">รวมสำเนาของ {title}</string>
+    <plurals name="t_b187b05c2093">
+        <item quantity="other">รวม {n} รายการเป็นรายการเดียวไหม</item>
+    </plurals>
+    <string name="t_eecd403b9dfa">รวมเข้ากับ {title} แล้ว</string>
+    <string name="t_f655932a6da6">รวม…</string>
     <string name="t_176f9c52f29f">เดือนและปี</string>
     <string name="t_a1e34f91579d">การทำงานเพิ่มเติม</string>
     <string name="t_f86e8b756073">ตู้นิรภัยเพิ่มเติมสำหรับ {name}</string>
@@ -488,6 +505,7 @@
     <string name="t_f4e12416c6b8">ไม่มีรายการ</string>
     <string name="t_4eeecae294d4">ยังไม่มีข้อมูลเข้าสู่ระบบที่มีรหัสใช้ครั้งเดียวบันทึกไว้สำหรับ {name} ค้นหาเพื่อป้อนข้อมูลเข้าสู่ระบบอื่น</string>
     <string name="t_982419b33724">ไม่มีแอปอีเมลเปิดขึ้นมา จึงคัดลอกที่อยู่และรายละเอียดไว้ให้แล้ว วางลงในอีเมล</string>
+    <string name="t_ca7d9e54b112">ไม่มีพาสคีย์</string>
     <string name="t_50224ddd712e">ไม่มีที่นั่ง</string>
     <string name="t_0ebedf366f8e">ตอนนี้ไม่มีลิงก์แชร์ที่เปิดได้ หากต้องการสร้างลิงก์ ให้เปิดรายการแล้วเลือก “แชร์”</string>
     <string name="t_7199f93c9cd9">ไม่มีตู้นิรภัย</string>
@@ -545,6 +563,7 @@
     <string name="t_8834f28507a4">ข้อมูลเข้าสู่ระบบอื่น</string>
     <string name="t_51e174d34b4b">กำหนดวันหมดอายุให้เจ้าของไม่ได้ ให้สิทธิ์แก้ไขพร้อมวันหมดอายุแทน</string>
     <string name="t_3adadd31e712">PIN</string>
+    <string name="t_d82fa4747abc">รองรับพาสคีย์</string>
     <string name="t_20fc1dc97060">ลบพาสคีย์แล้ว</string>
     <string name="t_8bd4eac13adf">เพิ่มพาสคีย์สำหรับ {site} แล้ว</string>
     <string name="t_135d13c07aec">นำพาสคีย์สำหรับ {site} ออกแล้ว</string>
@@ -749,6 +768,7 @@
     <string name="t_044b852f30b6">แสดงรหัสผ่าน</string>
     <string name="t_ec2cd05235df">แสดงรหัส</string>
     <string name="t_4f7efc7a19e2">แสดงรหัสลงชื่อเข้าใช้</string>
+    <string name="t_b55235851a3f">แสดงสิ่งนี้สำหรับ {title} อีกครั้ง</string>
     <string name="t_d221a0485c51">แสดง {label} เป็นตัวอักษรใหญ่</string>
     <string name="t_037d382ab4ef">แสดงเฉพาะชื่อ</string>
     <string name="t_fdf6a8d33d0b">แสดง: {what}</string>
@@ -867,6 +887,7 @@
     <string name="t_71583fc9c71b">ไม่ได้แตะคีย์ความปลอดภัยภายในเวลาที่กำหนด ลองอีกครั้ง</string>
     <string name="t_3ddeeaac9af3">PIN FIDO2 ของคีย์ความปลอดภัยเอง ไม่ใช่รหัสผ่านของคุณ</string>
     <string name="t_0ff19029c057">PIN FIDO2 ของคีย์ความปลอดภัยเอง ไม่ใช่รหัสผ่านของคุณ คีย์จะขอ PIN ก่อนสร้างข้อมูลรับรอง เว้นว่างไว้หากคีย์ความปลอดภัยของคุณไม่มี PIN</string>
+    <string name="t_2c4adbdded4e">รายชื่อเว็บไซต์ที่ข้อมูลรั่วไหลและเว็บไซต์ที่รับพาสคีย์มาจาก Have I Been Pwned และ 2factorauth (CC BY 4.0)</string>
     <string name="t_55beb5715c0b">ตัวเลขตรงกัน</string>
     <string name="t_cd0500945c03">รหัสที่คุณมีอยู่ตอนนี้จะใช้ไม่ได้</string>
     <string name="t_3f1d841a5e51">หน้าที่เปิดลิงก์ที่แชร์ หากคุณโฮสต์สำเนาของคุณเอง ให้ใส่ที่อยู่ไว้ที่นี่ อย่าโฮสต์หน้านี้บนเซิร์ฟเวอร์ตู้นิรภัยของคุณเด็ดขาด</string>
@@ -881,6 +902,7 @@
     <string name="t_bd8d0b0fe173">ตู้นิรภัยจะได้คีย์ใหม่ คีย์ของเอเจนต์จึงเปิดสิ่งที่เพิ่มต่อจากนี้ไม่ได้</string>
     <string name="t_69ade085c307">ตู้นิรภัยจะได้คีย์ใหม่ ผู้นั้นจึงเปิดสิ่งที่เพิ่มเข้ามานับจากนี้ไม่ได้ ส่วนสิ่งที่เขาเคยเห็นแล้วอาจยังอยู่บนอุปกรณ์ของเขา</string>
     <string name="t_737972491c2e">ชื่อหรือคำอธิบายของตู้นิรภัยเปลี่ยนไป</string>
+    <string name="t_849faea67a53">รหัสผ่านของรายการเหล่านี้ไม่เหมือนกัน รหัสผ่านของรายการที่เก็บไว้จะยังใช้งานต่อ ส่วนรหัสผ่านอื่นจะไปอยู่ในประวัติรหัสผ่านของรายการนั้น</string>
     <string name="t_7ddd5e45802e">ชื่อผู้ใช้ของผู้นั้น</string>
     <string name="t_6f6381adb921">จากนั้นการลงชื่อเข้าใช้จะเสร็จสิ้นได้ด้วยคีย์ความปลอดภัยที่อุปกรณ์ซึ่งกำลังลงชื่อเข้าใช้ขอ (Plaintext CLI, ส่วนขยายเบราว์เซอร์, แอป Plaintext หรือเว็บแอปที่ที่อยู่ของเซิร์ฟเวอร์คุณเอง) หรือด้วยรหัสกู้คืนเท่านั้น จึงไม่มีใครหลอกให้คุณอนุมัติการลงชื่อเข้าใช้ของเขาได้ จากนั้น iPad จะต้องใช้รหัสกู้คืนเพื่อลงชื่อเข้าใช้ ยกเว้นบน Plaintext Cloud การเปิดตัวเลือกนี้จะทำให้อุปกรณ์ที่คีย์ความปลอดภัยของคุณไม่ได้อนุญาตให้ลงชื่อเข้าใช้ถูกออกจากระบบ</string>
     <string name="t_f1791bb38227">ไม่มีข้อมูลเข้าสู่ระบบที่บันทึกไว้เพียงรายการเดียวบนเว็บไซต์นี้สำหรับรหัสผ่านนั้น</string>
@@ -914,6 +936,8 @@
     <string name="t_c315216a451b">อุปกรณ์นี้ถูกออกจากระบบแล้ว ป้อนรหัสผ่านเพื่อลงชื่อเข้าใช้อีกครั้ง</string>
     <string name="t_86f6aa06140d">สำเนาคีย์ลับบนอุปกรณ์นี้ไม่ใช่ของบัญชีนี้ ลงชื่อเข้าใช้อีกครั้งด้วยชุดฉุกเฉิน</string>
     <string name="t_51e97723d3bc">อ่านสำเนาที่บันทึกไว้ในอุปกรณ์นี้ไม่ได้ จึงแทนที่ด้วยสำเนาของเซิร์ฟเวอร์</string>
+    <string name="t_62ec70e39d26">รายการนี้หมดอายุเมื่อ {date} อัปเดตรายการนี้ หรือเก็บถาวรหากไม่ต้องใช้แล้ว</string>
+    <string name="t_e3bc6c52e238">รายการนี้จะหมดอายุ {date}</string>
     <string name="t_0bb512910b96">สิ่งนี้หมดอายุแล้ว</string>
     <string name="t_aa692e2e5632">นี่คือหน้าเว็บภายในแอป ({name}) และ Plaintext ตรวจสอบที่อยู่ของหน้านี้ไม่ได้ ป้อนเฉพาะเมื่อคุณใช้รายการนี้ที่นี่จริงๆ</string>
     <string name="t_26795081276a">คีย์นี้แสดงเพียงครั้งเดียวเท่านั้น จัดเก็บไว้ในที่ที่เอเจนต์ทำงาน ทุกคนที่มีคีย์นี้จะทำงานในนามของ {name} ได้</string>
@@ -927,6 +951,9 @@
     <string name="t_3599e60bd8ac">PIN ของคีย์ความปลอดภัยนี้ถูกบล็อกเพราะใส่ผิดหลายครั้งเกินไป การรีเซ็ตแอป FIDO2 ของคีย์ความปลอดภัย (เช่น ด้วย Yubico Authenticator) จะปลดบล็อกได้ แต่จะลบข้อมูลรับรอง FIDO2 อื่นๆ ในคีย์ด้วย</string>
     <string name="t_4a145bea7e04">ข้อมูลเข้าสู่ระบบนี้ไม่มีรหัสใช้ครั้งเดียวให้ป้อน</string>
     <string name="t_a182d3b55f62">ข้อมูลเข้าสู่ระบบนี้ไม่มีอะไรให้ป้อนที่นี่</string>
+    <plurals name="t_fb27388eadc3">
+        <item quantity="other">รายการนี้ดูเหมือนเป็นสำเนาของรายการอื่น {n} รายการในตู้นิรภัยนี้ Watchtower รวมให้ได้</item>
+    </plurals>
     <string name="t_3b38e20f04ee">ขั้นตอนนี้ช่วยให้แน่ใจว่าเซิร์ฟเวอร์ของคุณสลับคีย์ของเขาเป็นคีย์ของเซิร์ฟเวอร์เองไม่ได้ เทียบตัวเลขกันต่อหน้าหรือทางโทรศัพท์ หรือสแกนรหัสของกันและกัน</string>
     <string name="t_e40477f3a1ec">หน้านี้ไม่มีที่อยู่เว็บให้บันทึก</string>
     <plurals name="t_ea29fc6ad2ba">
@@ -946,6 +973,7 @@
     <string name="t_938f109bdb8a">การลงชื่อเข้าใช้นี้ใช้เวลานานเกินไป ปลดล็อกอีกครั้งเพื่อเริ่มใหม่</string>
     <string name="t_95faa76ae3d2">สถานะที่บันทึกไว้ของการลงชื่อเข้าใช้นี้เสียหาย ลงชื่อเข้าใช้อีกครั้ง</string>
     <string name="t_b9aeca2d5897">เว็บไซต์นี้รองรับการยืนยันตัวตนแบบสองปัจจัย เพิ่มรหัสใช้ครั้งเดียว</string>
+    <string name="t_16fb3eab477c">เว็บไซต์นี้รับพาสคีย์ คุณสร้างได้ในการตั้งค่าบัญชีของคุณบนเว็บไซต์นั้น</string>
     <string name="t_cad9c4dace88">คุณและเอเจนต์ของคุณจะออกจากตู้นิรภัยนี้ หากไม่มีใครอื่นใช้ ตู้นิรภัยจะถูกลบพร้อมทุกสิ่งข้างใน</string>
     <string name="t_1e2922868b61">แชร์ตู้นิรภัยนี้ไม่ได้ เพราะเก็บข้อมูลเข้าสู่ระบบของบัญชี Plaintext ของคุณพร้อมคีย์ลับ</string>
     <string name="t_bd0299a63ac9">ตู้นิรภัยนี้เปลี่ยนไปในระหว่างนั้น ลองอีกครั้ง</string>
@@ -1042,6 +1070,7 @@
     <string name="t_89e185c01d0d">สิ่งที่อยู่ในประวัติจะหายไปอย่างถาวร รหัสผ่านที่คุณบันทึกไว้ยังอยู่ในตู้นิรภัยของคุณ</string>
     <string name="t_45dda0cb4d44">ตู้นิรภัยของคุณอยู่ที่ไหน</string>
     <string name="t_991367efc145">ปลายทาง</string>
+    <string name="t_478155808b4c">ต้องการเก็บรายการใดไว้</string>
     <string name="t_47b45c329e6b">ใครอ่าน บันทึกหรือลบรายการ และเปลี่ยนผู้มีสิทธิ์เข้าถึง</string>
     <string name="t_780ff71c8f1f">Wi-Fi</string>
     <string name="t_25c835a2db6a">Wi-Fi</string>
@@ -1140,6 +1169,7 @@
     <string name="t_ef3cdda2ce89">ข้อมูลบางอย่างที่เซิร์ฟเวอร์ส่งมาตรวจสอบไม่ผ่าน จึงไม่มีการเปลี่ยนแปลงใดๆ</string>
     <string name="t_7df0bf92a043">คีย์ SSH</string>
     <string name="t_ccc084f7d38e">แท็ก {tags}</string>
+    <string name="t_8da0ea9e14a9">ปิดสิ่งนี้ไม่ได้</string>
     <string name="t_19f46faf03f7">การเปลี่ยนแปลงคีย์ความปลอดภัยนั้นมีรูปแบบไม่ถูกต้อง</string>
     <string name="t_6f2be1fa7eb1">รหัสนั้นหมดอายุหรือถูกใช้ไปแล้ว แสดงรหัสใหม่บนอุปกรณ์ใหม่</string>
     <string name="t_b809a510dca2">นั่นไม่ใช่รหัสยืนยันของ Plaintext</string>
@@ -1259,6 +1289,7 @@
     <string name="t_86049e8260fe">{seats} การชำระเงินหมดอายุเมื่อ {date}</string>
     <string name="t_014b5a6ad2c9">{seats} ยังไม่ได้ชำระเงิน</string>
     <string name="t_6eaa4fa011b0">{seats} ชำระเงินถึง {date}</string>
+    <string name="t_ee4a8388cf35">{site} มีข้อมูลรั่วไหลเมื่อ {date} หลังจากตั้งรหัสผ่านนี้ เปลี่ยนรหัสผ่านนี้</string>
     <string name="t_05b98ae02b57">{site} ใน {app}</string>
     <string name="t_5fc8f51e47e7">ลบ {team} แล้ว</string>
     <string name="t_2c4868fe865b">{title} ไม่มีรหัสใช้ครั้งเดียวให้ป้อน</string>

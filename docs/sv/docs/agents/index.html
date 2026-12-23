@@ -141,7 +141,7 @@ plaintext inject -i config.tpl -o config.yml       <span class="c"># {{ pt://Inf
 <tr><th scope="row"><code>update_item</code>, <code>merge_items</code>, <code>move_item</code>, <code>delete_item</code></th><td>Ändrar ett objekt eller slår ihop dubbletter där agenten får redigera, och flyttar objekt till ett annat valv eller till Nyligen raderade där den även får radera.</td></tr>
 <tr><th scope="row"><code>create_vault</code></th><td>Skapar ett valv att sortera objekt i, som ägaren också ser och hanterar.</td></tr>
 <tr><th scope="row"><code>create_child_key</code></th><td>Skapar en nyckel för en underagent som bara kan läsa de objekt som valts åt den. Nyckeln hamnar i nyckelringen eller i en fil, och modellen ser den aldrig.</td></tr>
-<tr><th scope="row"><code>watchtower</code></th><td>Ange vilka objekt som har svaga, återanvända eller läckta lösenord, <code>http://</code>-adresser eller ingen engångskod, på alla åtkomstnivåer, även i läget med bara namn. Verktyget anger bara vilka kontroller ett objekt inte klarar, aldrig något värde.</td></tr>
+<tr><th scope="row"><code>watchtower</code></th><td>Ange vilka objekt som har svaga, återanvända eller läckta lösenord, webbplatser med dataläckor, <code>http://</code>-adresser eller ingen engångskod, på alla åtkomstnivåer, även i läget med bara namn. Där agenten ser innehållet anger det även dubbletter, objekt som snart går ut och webbplatser som tar emot lösennycklar. Verktyget anger bara vilka kontroller ett objekt inte klarar, aldrig något värde.</td></tr>
 <tr><th scope="row"><code>request_access</code></th><td>Be ägaren om åtkomst; begäran hamnar i ägarens inkorg och går ut efter sju dagar.</td></tr>
 </tbody>
 </table>

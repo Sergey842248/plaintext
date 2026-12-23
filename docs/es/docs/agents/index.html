@@ -141,7 +141,7 @@ plaintext inject -i config.tpl -o config.yml       <span class="c"># {{ pt://Inf
 <tr><th scope="row"><code>update_item</code>, <code>merge_items</code>, <code>move_item</code>, <code>delete_item</code></th><td>Cambia un elemento o combina duplicados donde el agente puede editar, y mueve elementos a otra bóveda o a Eliminados recientemente donde también puede eliminar.</td></tr>
 <tr><th scope="row"><code>create_vault</code></th><td>Crea una bóveda para organizar elementos, que el propietario también ve y gestiona.</td></tr>
 <tr><th scope="row"><code>create_child_key</code></th><td>Crea una clave para un agente hijo que solo puede leer los elementos elegidos para él. La clave va al llavero o a un archivo, y el modelo nunca la ve.</td></tr>
-<tr><th scope="row"><code>watchtower</code></th><td>Nombrar los elementos con contraseñas débiles, reutilizadas o filtradas, direcciones <code>http://</code> o sin código de un solo uso, en cualquier nivel de acceso, también en el de solo nombres. Solo indica qué comprobaciones no supera un elemento, nunca un valor.</td></tr>
+<tr><th scope="row"><code>watchtower</code></th><td>Nombrar los elementos con contraseñas débiles, reutilizadas o filtradas, sitios con filtraciones, direcciones <code>http://</code> o sin código de un solo uso, en cualquier nivel de acceso, también en el de solo nombres. Donde el agente ve el contenido, también nombra los duplicados, los elementos a punto de caducar y los sitios que admiten llaves de acceso. Solo indica qué comprobaciones no supera un elemento, nunca un valor.</td></tr>
 <tr><th scope="row"><code>request_access</code></th><td>Pedir acceso al propietario; la solicitud llega a su bandeja de entrada y caduca a los siete días.</td></tr>
 </tbody>
 </table>

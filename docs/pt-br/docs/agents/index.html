@@ -141,7 +141,7 @@ plaintext inject -i config.tpl -o config.yml       <span class="c"># {{ pt://Inf
 <tr><th scope="row"><code>update_item</code>, <code>merge_items</code>, <code>move_item</code>, <code>delete_item</code></th><td>Altera um item ou mescla duplicados onde o agente pode editar, e move itens para outro cofre ou para Apagados recentemente onde ele também pode apagar.</td></tr>
 <tr><th scope="row"><code>create_vault</code></th><td>Cria um cofre para organizar itens, que o proprietário também vê e gerencia.</td></tr>
 <tr><th scope="row"><code>create_child_key</code></th><td>Cria uma chave para um agente filho que só pode ler os itens escolhidos para ele. A chave vai para o chaveiro ou para um arquivo, e o modelo nunca a vê.</td></tr>
-<tr><th scope="row"><code>watchtower</code></th><td>Apontar os itens com senhas fracas, reutilizadas ou vazadas, endereços <code>http://</code> ou sem código de uso único, em qualquer nível de acesso, inclusive só com nomes. A ferramenta informa apenas quais verificações um item não passa, nunca um valor.</td></tr>
+<tr><th scope="row"><code>watchtower</code></th><td>Apontar os itens com senhas fracas, reutilizadas ou vazadas, sites com vazamento, endereços <code>http://</code> ou sem código de uso único, em qualquer nível de acesso, inclusive só com nomes. Onde o agente vê o conteúdo, ela também aponta duplicados, itens prestes a expirar e sites que aceitam chaves de acesso. A ferramenta informa apenas quais verificações um item não passa, nunca um valor.</td></tr>
 <tr><th scope="row"><code>request_access</code></th><td>Pedir acesso ao proprietário; o pedido chega à caixa de entrada dele e expira depois de sete dias.</td></tr>
 </tbody>
 </table>

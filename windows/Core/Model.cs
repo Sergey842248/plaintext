@@ -108,6 +108,10 @@ internal sealed partial class Model
     public WatchItem[] Watch { get; private set; } = [];
     /// <summary>Items with a Watchtower finding dismissed, which would show otherwise (their <c>Findings</c> are the dismissed ones).</summary>
     public WatchItem[] Dismissed { get; private set; } = [];
+    /// <summary>Items that look like copies of each other, a group in one vault each.</summary>
+    public DuplicateGroup[] Duplicates { get; private set; } = [];
+    /// <summary>The list of breached sites is here, so <see cref="Watch"/> knows of them.</summary>
+    public bool SitesKnown { get; private set; }
     /// <summary>Passwords found in breaches, by <see cref="ItemRef.Key"/>, once Watchtower's check ran.</summary>
     public IReadOnlyDictionary<string, ulong> Breached { get; private set; } = new Dictionary<string, ulong>();
     /// <summary><see cref="Breached"/> is a finished check's (none found is a result too), so Watchtower needn't check again.</summary>
@@ -705,7 +709,7 @@ internal sealed partial class Model
     void ClearScreen(bool keepClipboard = false)
     {
         idle?.Cancel();
-        Accounts = []; Items = []; Vaults = []; Watch = []; Dismissed = [];
+        Accounts = []; Items = []; Vaults = []; Watch = []; Dismissed = []; Duplicates = []; SitesKnown = false;
         Breached = new Dictionary<string, ulong>();
         BreachChecked = false;
         breachSeen.Clear();
@@ -947,8 +951,8 @@ internal sealed partial class Model
     {
         Accounts = Core.Accounts();
         Vaults = Core.Vaults();
-        Watch = Core.Watchtower();
-        Dismissed = Core.WatchtowerDismissed();
+        var found = Core.Watchtower();
+        (Watch, Dismissed, Duplicates, SitesKnown) = (found.Items, found.Dismissed, found.Duplicates, found.SitesKnown);
         // One pass over every item: the sidebar's kinds and tags.
         var every = Core.Items(null, null, "", false);
         (Kinds, Tags) = KindsAndTags(every, KindOrder);
@@ -1382,14 +1386,25 @@ internal sealed partial class Model
         Flash(L("Passkey deleted"));
     });
 
-    /// <summary>Dismiss Watchtower's two-factor note on an item, on every device, with Undo on the toast; or show it again.</summary>
-    public void DismissTwoFactor(ItemRef r, string title, bool dismissed) => Act("dismiss/" + r.Key, async () =>
+    /// <summary>Dismiss a Watchtower finding on an item (<paramref name="ids"/>: a group of copies in its vault), on every device, with Undo on the toast; or show it again.</summary>
+    public void Dismiss(Finding finding, ItemRef r, string title, bool dismissed, string[]? ids = null) => Act("dismiss/" + r.Key, async () =>
     {
         var e = epoch;
-        await Call(c => c.SetDismissed(r.Account, r.Vault, r.Item, Finding.NoTwoFactor, dismissed));
+        await Call(c => c.SetDismissed(r.Account, r.Vault, ids ?? [r.Item], finding, dismissed));
         if (epoch != e) return;
         Reload();
-        if (dismissed) Flash(Lf("Stopped suggesting two-factor for {title}", ("title", Text.Untitled(title))), () => DismissTwoFactor(r, title, false));
+        var name = ("title", (object)Text.Untitled(title));
+        if (dismissed) Flash(finding == Finding.NoTwoFactor ? Lf("Stopped suggesting two-factor for {title}", name) : Lf("Dismissed for {title}", name), () => Dismiss(finding, r, title, false, ids));
+    });
+
+    /// <summary>Make one item of a group of copies: <paramref name="keep"/> gets everything the others have that it doesn't, and they go to Recently Deleted.</summary>
+    public void Merge(DuplicateGroup g, ItemSummary keep) => Act("merge/" + keep.Id, async () =>
+    {
+        var e = epoch;
+        await Call(c => c.MergeItems(g.AccountId, g.VaultId, keep.Id, [.. g.Items.Select(i => i.Id).Where(i => i != keep.Id)]));
+        if (epoch != e) return;
+        Reload();
+        Flash(Lf("Merged into {title}", ("title", Text.Untitled(keep.Title))));
     });
 
     // ----- Vaults -----
@@ -1845,9 +1860,14 @@ internal sealed partial class Model
         Version++;
         Notify();
         if (on) CheckBreaches();
+        else
+        {
+            Core.ForgetBreachedSites();
+            Reload();
+        }
     }
 
-    /// <summary>Ask Have I Been Pwned about every password: only the first 5 characters of each one's SHA-1 leave this PC.</summary>
+    /// <summary>Ask Have I Been Pwned about every password: only the first 5 characters of each one's SHA-1 leave this PC. Its list of breached sites comes whole, once a day.</summary>
     public async void CheckBreaches()
     {
         if (BreachChecking || Locked) return;
@@ -1860,6 +1880,11 @@ internal sealed partial class Model
         var e = epoch;
         try
         {
+            static async Task<T> Ask<T>(Func<T> ask)
+            {
+                try { return await Task.Run(ask); }
+                catch (PlaintextException.Network) { throw new UserError(L("Couldn’t reach Have I Been Pwned, so the breach check didn’t finish. Check your connection and try again.")); }
+            }
             var found = new Dictionary<string, ulong>();
             foreach (var s in await Task.Run(() => Core.BreachItems()))
             {
@@ -1872,15 +1897,18 @@ internal sealed partial class Model
                 if (!breachSeen.TryGetValue(hash, out var n))
                 {
                     // Stops at the first failed lookup: offline, each of the rest would wait out its own timeout.
-                    try { n = await Task.Run(() => Ffi.BreachCount(pw)); }
-                    catch (PlaintextException.Network) { throw new UserError(L("Couldn’t reach Have I Been Pwned, so the breach check didn’t finish. Check your connection and try again.")); }
+                    n = await Ask(() => Ffi.BreachCount(pw));
                     if (run != breachRun) return; // and a lock meanwhile cleared what was seen: nothing outlasts it
                     breachSeen[hash] = n;
                 }
                 if (n > 0) found[r.Key] = n;
             }
             // Locked meanwhile, or turned off: the count would be short or unwanted.
-            if (run == breachRun && epoch == e && Store.BreachCheck) (Breached, BreachChecked) = (found, true);
+            if (run != breachRun || epoch != e || !Store.BreachCheck) return;
+            (Breached, BreachChecked) = (found, true);
+            // Last, so the passwords are checked without it too.
+            await Ask(() => { Core.LoadBreachedSites(); return true; });
+            if (run == breachRun) Reload();
         }
         catch (Exception x) { if (run == breachRun && epoch == e) BreachError = Text.Error(x); }
         finally

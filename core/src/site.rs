@@ -32,7 +32,7 @@ pub fn site(host: &str) -> String {
 
 /// The site, and whether its hosts are each someone's own: a site under a private suffix (a tailnet's
 /// `books.x.ts.net` and `tv.x.ts.net` are two machines) or a TLD the list doesn't know (`.local`, `.lan`).
-fn split(host: &str) -> (String, bool) {
+pub(crate) fn split(host: &str) -> (String, bool) {
     let Some(host) = ascii_host(host) else { return (host.trim_end_matches('.').to_ascii_lowercase(), false) };
     if host.parse::<std::net::IpAddr>().is_ok() || host.starts_with('[') {
         return (host, false);

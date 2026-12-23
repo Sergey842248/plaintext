@@ -95,7 +95,12 @@ Every feature is in every app, and a release waits until each app has every feat
 | **Watchtower** | | | | | | | | | | |
 | Weak, reused, unsecured, no 2FA; breach check | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |
 | Change password from a finding | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | CLI: `edit --generate` keeps the old one in history. |
+| Expired or expiring soon | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |
+| Breached sites, with the breach check | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | CLI: `watchtower --breaches`. |
+| Passkey available | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |
+| Duplicates, and merging them into one | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | CLI: `merge KEEP OTHERS`. |
 | Dismiss a two-factor finding | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | CLI: `watchtower --dismiss ITEM`, `--show-again`, `--dismissed`. |
+| Dismiss an expiring, breached site, duplicates or passkey finding | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | CLI: `watchtower --dismiss ITEM --finding expiring`. |
 | **Import and export** | | | | | | | | | | |
 | Import 1PUX, Bitwarden, CSV, Credential Exchange files | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | Export writes Bitwarden JSON. |
 | Import from another app through the system's Credential Exchange | ✓ | ✓ | ✓ | ✓ | — | — | — | — | — | Only iOS, macOS (26) and Android have a system Credential Exchange. |

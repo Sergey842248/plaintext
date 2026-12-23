@@ -178,7 +178,7 @@ fun ItemDetail(ref: ItemRef) {
                 }
             }
             if (trashed) Text(t("Deleted {date}. It’s deleted for good 30 days after that.", "date" to dateText(data.trashed.toLong())), color = P.muted)
-            if (watch != null || model.breached[ref.key] != null) WatchNotes(watch, model.breached[ref.key], if (canEdit) ({ model.dismissTwoFactor(ref, data.title, true) }) else null)
+            if (watch != null || model.breached[ref.key] != null) WatchNotes(watch, model.breached[ref.key], if (canEdit) ({ model.dismiss(it, ref, data.title, true) }) else null)
 
             ItemFields(data) { large = it }
             Attachments(ref, data, canEdit)
@@ -391,20 +391,29 @@ fun TotpRow(spec: String, label: String = t("One-time code")) {
     }
 }
 
-/** [onDismiss]: *Dismiss* on the two-factor note, where the item can be edited (UI.md "Watchtower" → Dismissing). */
+/** [onDismiss]: *Dismiss* on the notes that can be, where the item can be edited (UI.md "Watchtower" → Dismissing). */
 @Composable
-private fun WatchNotes(w: uniffi.plaintext_ffi.WatchItem?, breached: ULong?, onDismiss: (() -> Unit)?) {
+private fun WatchNotes(w: uniffi.plaintext_ffi.WatchItem?, breached: ULong?, onDismiss: ((uniffi.plaintext_ffi.Finding) -> Unit)?) {
+    @Composable
+    fun line(f: uniffi.plaintext_ffi.Finding, text: String) = Row(verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.weight(1f)) { Note(text) }
+        if (onDismiss != null) TextButton(onClick = { onDismiss(f) }) { Text(t("Dismiss")) }
+    }
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(P.surface).padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         if (breached != null) Note(t("This password appeared in {n} data breaches. Change it.", "n" to breached.toLong()))
         w?.findings?.forEach { f ->
             when (f) {
+                uniffi.plaintext_ffi.Finding.BREACHED_SITE -> line(f, t("{site} had a data breach on {date}, after this password was set. Change it.", "site" to w.breach, "date" to dayText(w.breachDay.toLong())))
                 uniffi.plaintext_ffi.Finding.WEAK -> Note(t("This password is easy to guess. Change it."))
                 uniffi.plaintext_ffi.Finding.REUSED -> Note(t("This password is reused in {n} other items. Change it.", "n" to w.reusedWith.toLong()))
                 uniffi.plaintext_ffi.Finding.UNSECURED -> Note(t("This website address doesn't use https."))
-                uniffi.plaintext_ffi.Finding.NO_TWO_FACTOR -> Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.weight(1f)) { Note(t("This site offers two-factor authentication. Add a one-time code.")) }
-                    if (onDismiss != null) TextButton(onClick = onDismiss) { Text(t("Dismiss")) }
+                uniffi.plaintext_ffi.Finding.EXPIRING -> {
+                    val day = "date" to dayText(w.expires.toLong())
+                    line(f, if (w.expired) t("This expired on {date}. Update it, or archive it if you don’t need it any more.", day) else t("This expires on {date}.", day))
                 }
+                uniffi.plaintext_ffi.Finding.DUPLICATE -> Note(t("This looks like a copy of {n} other items in this vault. Watchtower can merge them.", "n" to w.copies.toLong()))
+                uniffi.plaintext_ffi.Finding.NO_TWO_FACTOR -> line(f, t("This site offers two-factor authentication. Add a one-time code."))
+                uniffi.plaintext_ffi.Finding.PASSKEY_AVAILABLE -> line(f, t("This site takes passkeys. You can make one in your account’s settings there."))
             }
         }
     }

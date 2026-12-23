@@ -98,6 +98,7 @@
     <string name="t_8e2f412438af">Data urodzenia</string>
     <string name="t_00def9ca4704">Bitwarden (.json)</string>
     <string name="t_e24f1bebec65">Z wycieku</string>
+    <string name="t_32f11636b4c3">Strony z wyciekiem danych</string>
     <string name="t_c562731191ed">CSV (Chrome, Firefox, Safari i inne)</string>
     <string name="t_0718f49a798c">Może zmieniać</string>
     <string name="t_cb0ab3da0580">Może edytować</string>
@@ -111,11 +112,12 @@
     <string name="t_64fbd995d3b6">Zmień</string>
     <string name="t_8c684290ce0b">Zmień hasło</string>
     <string name="t_63e32914d13d">Zmieniono uprawnienia agenta {name}</string>
+    <string name="t_070aedd7e664">Zmieniono: {date}</string>
     <string name="t_4179d17051e3">Zmienia i scala elementy, niczego nie usuwa (scalone kopie trafiają do archiwum)</string>
     <string name="t_3b0476dcc5e8">Zmiany w nim, które nie dotarły jeszcze na serwer, zostaną utracone.</string>
     <string name="t_a21cac4fdd03">Zmiany czekające na synchronizację</string>
     <string name="t_b6f59f08fd6d">Znaki</string>
-    <string name="t_a96490413913">Sprawdzaj hasła z wycieków</string>
+    <string name="t_d52142ae3216">Sprawdzaj hasła i strony z wycieków</string>
     <plurals name="t_b507d55673ac">
         <item quantity="few">Sprawdzanie {n} elementów…</item>
         <item quantity="many">Sprawdzanie {n} elementów…</item>
@@ -231,7 +233,9 @@
     <string name="t_fa8fc0432141">Odrzuć zmiany</string>
     <string name="t_4cd0172b9fca">Odrzucić zmiany?</string>
     <string name="t_70afe9eff3f2">Odrzuć</string>
+    <string name="t_1d5200e8e2f6">Odrzuć to dla „{title}”</string>
     <string name="t_e8db5f4582e5">Odrzucone</string>
+    <string name="t_640c4fe05392">Odrzucono dla „{title}”</string>
     <string name="t_e214b8a29923">Dokument</string>
     <string name="t_687c82861c95">Dokumenty</string>
     <string name="t_5fd18784d69b">Nie importuj ponownie z tej aplikacji: elementy zostałyby dodane dwa razy.</string>
@@ -248,6 +252,7 @@
         <item quantity="other">Odrzucono {n} niewysłanej zmiany</item>
     </plurals>
     <string name="t_9afe24a7846e">Odrzucenie ich ponownie pobierze sejf z serwera. Najpierw skopiuj wszystko, co chcesz zachować.</string>
+    <string name="t_889a9cca7b59">Duplikaty</string>
     <string name="t_212a304f67fc">Każdy kod loguje raz zamiast klucza bezpieczeństwa. Zapisz je teraz i przechowuj z dala od kluczy bezpieczeństwa: nie zostaną pokazane ponownie.</string>
     <string name="t_d68f88450b31">Przy każdym uruchomieniu czeka, aż zezwolisz mu w skrzynce odbiorczej</string>
     <string name="t_5301648dcf6b">Edytuj</string>
@@ -263,8 +268,11 @@
     <string name="t_ee0137b66e2b">Wszystkie sejfy</string>
     <string name="t_57010e2e5885">Wszyscy na tym serwerze</string>
     <string name="t_59dba69289bd">Wszystko, jak ktoś z prawem przeglądania</string>
+    <string name="t_3a0e54982d6e">Wygasłe lub wkrótce wygasające</string>
+    <string name="t_7cd25a6a9d20">Wygasło: {date}</string>
     <string name="t_a99be3da0c9d">Wygasa</string>
     <string name="t_dde25e8fde22">Wygasa: {date}</string>
+    <string name="t_b98d67213b38">Wygasające</string>
     <string name="t_6b440cd50680">Data ważności</string>
     <string name="t_f3e4fadb9e37">Eksportuj</string>
     <string name="t_9e0307515e88">Eksportuj do pliku Bitwarden</string>
@@ -364,10 +372,12 @@
     <string name="t_f09b5d564f83">Zaproszono {name}.</string>
     <string name="t_478832afa8bb">Data wydania</string>
     <string name="t_25f40d65c0b7">Kraj wydania</string>
+    <string name="t_33e03f3ecba9">Plaintext pobiera też z Have I Been Pwned listę stron, z których wyciekły dane, i porównuje ją tutaj z Twoimi elementami, więc nikt nie dowiaduje się, z jakich stron korzystasz.</string>
     <string name="t_55d2681b6857">Prośba przyszła z adresu {ip}.</string>
     <string name="t_519e165fd817">Nie może zmieniać sejfu</string>
     <string name="t_dd3293eeaaee">Zniknie ze wszystkich elementów, które go mają. Każdy element zachowa poprzednią wersję w swojej historii.</string>
     <string name="t_5dbd6e5b5023">Wlicza się do Twojego miejsca: jeśli nikt z pozostałych nie ma na niego miejsca, zostanie usunięty dla wszystkich.</string>
+    <string name="t_e47962269e8e">Otrzyma wszystko, co mają pozostałe, a czego sam nie ma. Pozostałe trafią do Ostatnio usuniętych.</string>
     <string name="t_1188159ad8b1">Nie ma dostępu do żadnego z Twoich sejfów.</string>
     <string name="t_916921553d9f">Ukryje się sam za minutę.</string>
     <string name="t_a9934aa7b31f">Te dane logowania nie są zapisane dla {name}. Wypełnij je tylko wtedy, gdy używasz ich właśnie tutaj.</string>
@@ -467,6 +477,16 @@
     <string name="t_1cb449c11266">Członkowie</string>
     <string name="t_53bc9670e723">Członkostwo</string>
     <string name="t_e351fc50739c">Członkostwa</string>
+    <string name="t_ea8f0d02371e">Scal</string>
+    <string name="t_c4047aa02718">Scal kopie elementu „{title}”</string>
+    <plurals name="t_b187b05c2093">
+        <item quantity="few">Scalić {n} elementy w jeden?</item>
+        <item quantity="many">Scalić {n} elementów w jeden?</item>
+        <item quantity="one">Scalić {n} element?</item>
+        <item quantity="other">Scalić {n} elementu w jeden?</item>
+    </plurals>
+    <string name="t_eecd403b9dfa">Scalono z „{title}”</string>
+    <string name="t_f655932a6da6">Scal…</string>
     <string name="t_176f9c52f29f">Miesiąc i rok</string>
     <string name="t_a1e34f91579d">Więcej czynności</string>
     <string name="t_f86e8b756073">Kolejne sejfy dla agenta {name}</string>
@@ -521,6 +541,7 @@
     <string name="t_f4e12416c6b8">Brak elementów</string>
     <string name="t_4eeecae294d4">Dla {name} nie zapisano jeszcze danych logowania z kodem jednorazowym. Wyszukaj inne dane logowania, aby je wypełnić.</string>
     <string name="t_982419b33724">Nie otworzyła się żadna aplikacja pocztowa, więc adres i szczegóły zostały skopiowane: wklej je do wiadomości e-mail.</string>
+    <string name="t_ca7d9e54b112">Bez klucza dostępu</string>
     <string name="t_50224ddd712e">Brak miejsca</string>
     <string name="t_0ebedf366f8e">Żaden link do udostępniania nie jest teraz otwarty. Aby utworzyć link, otwórz element i wybierz „Udostępnij”.</string>
     <string name="t_7199f93c9cd9">Brak sejfów</string>
@@ -578,6 +599,7 @@
     <string name="t_8834f28507a4">Inne dane logowania</string>
     <string name="t_51e174d34b4b">Właściciele nie mogą mieć daty wygaśnięcia; zamiast tego daj im prawo edycji z datą wygaśnięcia.</string>
     <string name="t_3adadd31e712">PIN</string>
+    <string name="t_d82fa4747abc">Dostępny klucz dostępu</string>
     <string name="t_20fc1dc97060">Usunięto klucz dostępu</string>
     <string name="t_8bd4eac13adf">Dodano klucz dostępu dla {site}</string>
     <string name="t_135d13c07aec">Usunięto klucz dostępu dla {site}</string>
@@ -797,6 +819,7 @@
     <string name="t_044b852f30b6">Pokaż hasło</string>
     <string name="t_ec2cd05235df">Pokaż kod</string>
     <string name="t_4f7efc7a19e2">Pokaż kod logowania</string>
+    <string name="t_b55235851a3f">Pokaż to ponownie dla „{title}”</string>
     <string name="t_d221a0485c51">Pokaż dużą czcionką: {label}</string>
     <string name="t_037d382ab4ef">Pokazuje tylko tytuł</string>
     <string name="t_fdf6a8d33d0b">Pokazuje: {what}</string>
@@ -933,6 +956,7 @@
     <string name="t_71583fc9c71b">Klucza bezpieczeństwa nie dotknięto na czas. Spróbuj ponownie.</string>
     <string name="t_3ddeeaac9af3">Własny PIN FIDO2 klucza bezpieczeństwa, a nie Twoje hasło.</string>
     <string name="t_0ff19029c057">Własny PIN FIDO2 klucza bezpieczeństwa, a nie Twoje hasło: klucz prosi o niego, zanim utworzy poświadczenie. Zostaw to pole puste, jeśli Twój klucz bezpieczeństwa nie ma PIN-u.</string>
+    <string name="t_2c4adbdded4e">Listy stron, z których wyciekły dane, i stron obsługujących klucze dostępu pochodzą z Have I Been Pwned i 2factorauth (CC BY 4.0).</string>
     <string name="t_55beb5715c0b">Liczby się zgadzają</string>
     <string name="t_cd0500945c03">Obecne kody przestaną działać</string>
     <string name="t_3f1d841a5e51">Strona, która otwiera udostępnione linki. Jeśli hostujesz własną kopię, wpisz tu jej adres; nigdy nie hostuj jej na serwerze z sejfami.</string>
@@ -947,6 +971,7 @@
     <string name="t_bd8d0b0fe173">Sejf dostanie nowy klucz, więc klucz agenta nie otworzy niczego, co zostanie dodane od teraz.</string>
     <string name="t_69ade085c307">Sejf dostanie nowy klucz, więc ta osoba nie może otworzyć niczego, co zostanie dodane od teraz. To, co już widziała, może nadal być na jej urządzeniach.</string>
     <string name="t_737972491c2e">Zmieniono nazwę lub opis sejfu</string>
+    <string name="t_849faea67a53">Ich hasła są różne. Hasło elementu, który zachowasz, pozostanie w użyciu, a pozostałe trafią do jego historii haseł.</string>
     <string name="t_7ddd5e45802e">Nazwa użytkownika tej osoby</string>
     <string name="t_6f6381adb921">Wtedy logowanie kończy tylko klucz bezpieczeństwa, o który prosi logujące się urządzenie (Plaintext CLI, rozszerzenie przeglądarki, aplikacje Plaintext lub aplikacja internetowa pod własnym adresem Twojego serwera), albo kod odzyskiwania, więc nikt nie może podstępem nakłonić Cię do zatwierdzenia cudzego logowania. iPad będzie wtedy potrzebować kodu odzyskiwania do zalogowania, poza Plaintext Cloud. Włączenie tej opcji wyloguje urządzenia, których nie wpuścił Twój klucz bezpieczeństwa.</string>
     <string name="t_f1791bb38227">Na tej stronie nie ma dokładnie jednych zapisanych danych logowania z tym hasłem.</string>
@@ -980,6 +1005,8 @@
     <string name="t_c315216a451b">To urządzenie zostało wylogowane. Wpisz hasło, aby zalogować się ponownie.</string>
     <string name="t_86f6aa06140d">Kopia tajnego klucza na tym urządzeniu nie należy do tego konta: zaloguj się ponownie zestawem awaryjnym.</string>
     <string name="t_51e97723d3bc">Nie udało się odczytać kopii zapisanej na tym urządzeniu, więc zastąpiono ją kopią z serwera</string>
+    <string name="t_62ec70e39d26">To wygasło {date}. Zaktualizuj ten element albo zarchiwizuj go, jeśli nie jest już potrzebny.</string>
+    <string name="t_e3bc6c52e238">To wygasa {date}.</string>
     <string name="t_0bb512910b96">To już wygasło.</string>
     <string name="t_aa692e2e5632">To strona internetowa wewnątrz aplikacji ({name}) i Plaintext nie może sprawdzić jej adresu. Wypełnij dane logowania tylko wtedy, gdy używasz ich właśnie tutaj.</string>
     <string name="t_26795081276a">Klucz jest pokazywany tylko ten jeden raz. Zapisz go tam, gdzie działa agent; każdy, kto go ma, działa jako {name}.</string>
@@ -993,6 +1020,12 @@
     <string name="t_3599e60bd8ac">PIN tego klucza bezpieczeństwa jest zablokowany po zbyt wielu błędnych próbach. Zresetowanie jego aplikacji FIDO2 (np. w Yubico Authenticator) odblokuje go, ale usunie pozostałe poświadczenia FIDO2 zapisane na kluczu bezpieczeństwa.</string>
     <string name="t_4a145bea7e04">Te dane logowania nie mają kodu jednorazowego do wypełnienia.</string>
     <string name="t_a182d3b55f62">Te dane logowania nie mają tu nic do wypełnienia.</string>
+    <plurals name="t_fb27388eadc3">
+        <item quantity="few">To wygląda na kopię {n} innych elementów w tym sejfie. Watchtower może je scalić.</item>
+        <item quantity="many">To wygląda na kopię {n} innych elementów w tym sejfie. Watchtower może je scalić.</item>
+        <item quantity="one">To wygląda na kopię {n} innego elementu w tym sejfie. Watchtower może je scalić.</item>
+        <item quantity="other">To wygląda na kopię {n} innego elementu w tym sejfie. Watchtower może je scalić.</item>
+    </plurals>
     <string name="t_3b38e20f04ee">Dzięki temu Twój serwer nie może podmienić klucza tej osoby na własny. Porównajcie liczby osobiście lub podczas rozmowy albo zeskanujcie nawzajem swoje kody.</string>
     <string name="t_e40477f3a1ec">Ta strona nie ma adresu internetowego do zapisania.</string>
     <plurals name="t_ea29fc6ad2ba">
@@ -1018,6 +1051,7 @@
     <string name="t_938f109bdb8a">To logowanie trwało zbyt długo. Odblokuj ponownie, aby zacząć od nowa.</string>
     <string name="t_95faa76ae3d2">Zapisany stan tego logowania jest uszkodzony; zaloguj się ponownie.</string>
     <string name="t_b9aeca2d5897">Ta strona oferuje uwierzytelnianie dwuskładnikowe. Dodaj kod jednorazowy.</string>
+    <string name="t_16fb3eab477c">Ta strona obsługuje klucze dostępu. Możesz go utworzyć w ustawieniach swojego konta na tej stronie.</string>
     <string name="t_cad9c4dace88">Ty i Twoi agenci opuścicie sejf. Jeśli nikt inny z niego nie korzysta, zostanie usunięty razem z całą zawartością.</string>
     <string name="t_1e2922868b61">Tego sejfu nie można udostępnić: zawiera dane logowania Twojego konta Plaintext wraz z tajnym kluczem.</string>
     <string name="t_bd0299a63ac9">W międzyczasie ten sejf się zmienił. Spróbuj ponownie.</string>
@@ -1120,6 +1154,7 @@
     <string name="t_89e185c01d0d">Jej zawartość zniknie na zawsze. Zapisane hasła zostaną w Twoich sejfach.</string>
     <string name="t_45dda0cb4d44">Gdzie są Twoje sejfy?</string>
     <string name="t_991367efc145">Dokąd trafi</string>
+    <string name="t_478155808b4c">Który chcesz zachować?</string>
     <string name="t_47b45c329e6b">Kto go czytał, zapisywał lub usuwał elementy i zmieniał dostęp</string>
     <string name="t_780ff71c8f1f">Wi-Fi</string>
     <string name="t_25c835a2db6a">Sieci Wi-Fi</string>
@@ -1218,6 +1253,7 @@
     <string name="t_ef3cdda2ce89">coś, co wysłał serwer, nie przechodzi weryfikacji, więc nic nie zostało zmienione</string>
     <string name="t_7df0bf92a043">klucz SSH</string>
     <string name="t_ccc084f7d38e">z tagami {tags}</string>
+    <string name="t_8da0ea9e14a9">tego nie można odrzucić</string>
     <string name="t_19f46faf03f7">ta zmiana kluczy bezpieczeństwa jest nieprawidłowa</string>
     <string name="t_6f2be1fa7eb1">ten kod wygasł lub został już użyty: wyświetl nowy na nowym urządzeniu</string>
     <string name="t_b809a510dca2">to nie jest kod weryfikacyjny Plaintext</string>
@@ -1388,6 +1424,7 @@
     <string name="t_86049e8260fe">{seats}, opłata wygasła {date}.</string>
     <string name="t_014b5a6ad2c9">{seats}, jeszcze nieopłacone.</string>
     <string name="t_6eaa4fa011b0">{seats}, opłacone do {date}.</string>
+    <string name="t_ee4a8388cf35">{site}: {date} doszło do wycieku danych, już po ustawieniu tego hasła. Zmień je.</string>
     <string name="t_05b98ae02b57">{site} w {app}</string>
     <string name="t_5fc8f51e47e7">Usunięto zespół {team}.</string>
     <string name="t_2c4868fe865b">„{title}” nie ma kodu jednorazowego do wypełnienia.</string>

@@ -6,8 +6,11 @@
 //! at all is decided by the agent account's vault access, enforced by keys.
 
 use std::io::{BufRead, Write};
+use std::sync::Mutex;
+use std::time::{Duration, Instant};
 
 use plaintext_client::plaintext_core::Content;
+use plaintext_client::plaintext_core::findings::SiteBreaches;
 use plaintext_client::plaintext_core::item::Item;
 use plaintext_client::plaintext_core::tools::{self, Recipe};
 use plaintext_client::plaintext_core::new_item_id as new_id;
@@ -41,7 +44,7 @@ fn tools_list(pols: &[Policy], children: bool, vaults: bool) -> Value {
             "inputSchema": o(json!({"vault": {"type": "string"}, "cursor": cursor}), &[])}),
         json!({"name": "list_tags", "description": "Each tag with how many items in each vault have it (archived ones too, not Recently Deleted). Tags are told apart exactly: \"Work\" and \"work\" are two.",
             "inputSchema": o(json!({"vault": {"type": "string"}}), &[])}),
-        json!({"name": "watchtower", "description": "Items Watchtower flags, 100 at a time, by id and title, with only the names of the checks each fails: weak (an easily guessed password), reused (its password is another item's too; reused_with lists their ids), unsecured (an http:// address), no_two_factor (a login with a website and no one-time code saved; the site may not offer one) and, with breaches=true, breached (its password is in Have I Been Pwned; only a 5-character hash prefix leaves this computer, one request per distinct password, so it's slower, and each page asks again: narrow it to a vault). Never a value, length or score. Reuse is told only among vaults where your access to contents is the same. Findings the owner dismissed and archived items are left out.",
+        json!({"name": "watchtower", "description": "Items Watchtower flags, 100 at a time, by id and title, with only the names of the checks each fails: weak (an easily guessed password), reused (its password is another item's too; reused_with lists their ids), unsecured (an http:// address), no_two_factor (a login with a website and no one-time code saved; the site may not offer one) and, with breaches=true, breached (its password is in Have I Been Pwned; only a 5-character hash prefix leaves this computer, one request per distinct password, so it's slower, and each page asks again: narrow it to a vault) and breached_site (its site had a data breach, site_breach, after the password was set). In vaults whose contents you see, also expiring (a date that's past or close, expires), duplicate (it looks like a copy of the items in duplicate_of, 20 at most; elsewhere find_duplicates has what you may know) and passkey_available (the site takes passkeys and none is saved). Never a value, length or score. Reuse is told only among vaults where your access to contents is the same. Findings the owner dismissed and archived items are left out.",
             "inputSchema": o(json!({"vault": {"type": "string"}, "breaches": {"type": "boolean"}, "cursor": cursor}), &[])}),
     ];
     if some(&|p| p.compare) {
@@ -406,7 +409,20 @@ fn blind_call(s: &mut S, name: &str, a: &Value, vault: Option<Hex>) -> Res<Strin
         }
         "watchtower" => {
             let breaches = a.get("breaches").and_then(Value::as_bool).unwrap_or(false).then(|| plaintext_client::Http::new(plaintext_client::BREACH_API));
-            paged("items", s.watchtower(vault.as_ref(), breaches.as_ref())?, a, |w| w)?
+            // The passwords are checked all the same without the list of sites.
+            // One list a day for all the pages.
+            static SITES: Mutex<Option<(Instant, SiteBreaches)>> = Mutex::new(None);
+            let mut sites = SITES.lock().expect("lock");
+            if breaches.is_some() && sites.as_ref().is_none_or(|(at, _)| at.elapsed() > Duration::from_secs(24 * 3600)) {
+                *sites = plaintext_client::breached_sites(&plaintext_client::Http::new(plaintext_client::SITES_API)).ok().map(|l| (Instant::now(), l));
+            }
+            let none = SiteBreaches::default();
+            let known = sites.as_ref().filter(|_| breaches.is_some()).map(|(_, l)| l);
+            let mut r = paged("items", s.watchtower(vault.as_ref(), breaches.as_ref(), known.unwrap_or(&none))?, a, |w| w)?;
+            if breaches.is_some() && known.is_none() {
+                r["breached_sites_unchecked"] = json!("Have I Been Pwned's list of breached sites didn't come: no breached_site here means nothing");
+            }
+            r
         }
         "update_item" => {
             const KNOWN: &[&str] = &["id", "title", "username", "urls", "tags", "favorite", "archived", "rename_fields"];

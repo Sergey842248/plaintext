@@ -144,7 +144,7 @@ plaintext inject -i config.tpl -o config.yml       <span class="c"># {{ pt://Inf
 <tr><th scope="row"><code>update_item</code>, <code>merge_items</code>, <code>move_item</code>, <code>delete_item</code></th><td>Change an item or merge duplicates where the agent may edit, and move items to another vault or to Recently Deleted where it may also delete.</td></tr>
 <tr><th scope="row"><code>create_vault</code></th><td>Make a vault to sort items into, which the owner sees and manages too.</td></tr>
 <tr><th scope="row"><code>create_child_key</code></th><td>Make a key for a child agent that can read only the items chosen for it. The key goes into the keychain or a file, and the model never sees it.</td></tr>
-<tr><th scope="row"><code>watchtower</code></th><td>Name the items with weak, reused or breached passwords, <code>http://</code> addresses or no one-time code, at every access level, names only too. It gives only which checks an item fails, never a value.</td></tr>
+<tr><th scope="row"><code>watchtower</code></th><td>Name the items with weak, reused or breached passwords, breached sites, <code>http://</code> addresses or no one-time code, at every access level, names only too. Where the agent sees contents, it also names duplicates, items about to expire and sites that take passkeys. It gives only which checks an item fails, never a value.</td></tr>
 <tr><th scope="row"><code>request_access</code></th><td>Ask the owner for access; the request lands in their inbox and expires after seven days.</td></tr>
 </tbody>
 </table>

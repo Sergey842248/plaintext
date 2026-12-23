@@ -291,7 +291,7 @@
  "Malicious web vault code": "惡意的網頁版保險庫程式碼",
  "Most password managers protect you from strangers while trusting their own backend. Plaintext assumes the server can lie, replay old vaults, hand out fake public keys, or leak its entire database, and still never get near your secrets.": "大多數密碼管理工具會保護你免受陌生人侵擾，卻信任自己的後端。Plaintext 則假設伺服器可能說謊、重播舊的保險庫、發放假的公開金鑰，或洩漏整個資料庫，而即使如此，它也依然碰不到你的機密資料。",
  "Moving in and out": "匯入和匯出",
- "Name the items with weak, reused or breached passwords, <code1>http://</code1> addresses or no one-time code, at every access level, names only too. It gives only which checks an item fails, never a value.": "列出密碼太弱、重複使用或已外洩，使用 <code1>http://</code1> 位址，或沒有一次性驗證碼的項目，適用於每一種存取層級，包括「只看名稱」。它只會說明項目沒有通過哪些檢查，絕不提供任何值。",
+ "Name the items with weak, reused or breached passwords, breached sites, <code1>http://</code1> addresses or no one-time code, at every access level, names only too. Where the agent sees contents, it also names duplicates, items about to expire and sites that take passkeys. It gives only which checks an item fails, never a value.": "列出密碼太弱、重複使用或已外洩，所用網站發生過資料外洩，使用 <code1>http://</code1> 位址，或沒有一次性驗證碼的項目，適用於每一種存取層級，包括「只看名稱」。在代理程式能看到內容的地方，它也會列出重複項目、即將到期的項目和支援密碼金鑰的網站。它只會說明項目沒有通過哪些檢查，絕不提供任何值。",
  "New and in early development, with no outside audit yet": "全新且仍處於早期開發階段，目前尚未經過外部稽核",
  "No": "否",
  "No server-hosted vault unless a self-hoster turns their own copy on; the link viewer is static on getplaintext.org.": "除非自架者開啟自己的副本，否則沒有由伺服器代管的保險庫；連結檢視器是 getplaintext.org 上的靜態頁面。",

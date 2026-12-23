@@ -56,7 +56,8 @@ pub struct Item {
     #[serde(default, skip_serializing_if = "is_false")]
     pub archived: bool,
     /// Watchtower findings dismissed on this item, by name (`no_two_factor`, …;
-    /// `tools::Finding::name`). Watchtower leaves them out. Names this app
+    /// `tools::Finding::name`), some with what was dismissed (`expiring:2027-03-31`;
+    /// `tools::dismissal`). Watchtower leaves them out. Names this app
     /// doesn't know are kept, and apps from before this field keep it as an
     /// unknown field.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -77,6 +78,10 @@ pub struct Item {
     pub passkeys: Vec<Passkey>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub password_history: Vec<OldPassword>,
+    /// After a merge: since when the password is this one (Unix ms), or 0 when nobody knows, as what's here can't tell
+    /// (`password_set`). An app from before this field keeps it as an unknown one.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub password_since: Option<u64>,
     /// Earlier versions of this item (without their own history), newest first.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub history: Vec<Value>,
@@ -241,12 +246,47 @@ impl Item {
         }
     }
 
-    /// Dismiss a Watchtower finding (by name) on this item, or show it again.
-    pub fn exclude(&mut self, finding: &str, on: bool) {
-        self.watchtower_exclusions.retain(|f| f != finding);
-        if on {
-            self.watchtower_exclusions.push(finding.to_string());
+    /// Dismiss a Watchtower finding on this item, or show it again (`tools::dismissal` says which names that takes).
+    /// With nothing of it to dismiss, it stays as it was.
+    pub fn exclude(&mut self, finding: &crate::tools::Finding, on: bool, now: crate::tools::Now) {
+        let names = if on { crate::tools::dismissal(self, finding, now) } else { vec![] };
+        if on && names.is_empty() {
+            return;
         }
+        self.watchtower_exclusions.retain(|f| f.split(':').next() != Some(finding.name()));
+        self.watchtower_exclusions.extend(names);
+    }
+
+    /// Since when its password is the current one (Unix ms), or 0 when that isn't known (an import without dates): the
+    /// save that brought it, by the versions kept. When none of them had another, the last change its password history
+    /// tells of from before them (an import's), or else when the item was made. `updated` won't do: any edit moves it.
+    /// A merge says it itself (`password_since`).
+    pub fn password_set(&self) -> u64 {
+        // A child agent's copy (`child_copy`) comes without either history, and `password_since` may be from before an
+        // older app's change that only they tell of.
+        if self.copy_of.is_some() {
+            return 0;
+        }
+        let mut since = self.updated;
+        // A merge from before `password_since` gave an item the earliest `created` of all it took in; the versions
+        // before it still have its own.
+        let mut created = self.created;
+        for v in &self.history {
+            if v.get("password").and_then(Value::as_str).unwrap_or_default() != self.password {
+                // A merge's word came with this password, unless the version before has it too: changed since, by an app
+                // that doesn't know the field.
+                let told = v.get("password_since").and_then(Value::as_u64);
+                return self.password_since.filter(|s| told != Some(*s)).unwrap_or(since);
+            }
+            since = v.get("updated").and_then(Value::as_u64).unwrap_or_default();
+            created = created.max(v.get("created").and_then(Value::as_u64).unwrap_or_default());
+        }
+        if let Some(s) = self.password_since {
+            return s;
+        }
+        // A later entry isn't a change: Watchtower's Change keeps the new password there first (`keep_password`), and a
+        // merge the other item's.
+        self.password_history.iter().map(|p| p.changed).filter(|c| *c <= since).max().unwrap_or_default().max(created)
     }
 
     /// How many passkeys an import brought along but couldn't read, kept as they were in `extra`: Bitwarden's, and
@@ -283,8 +323,11 @@ impl Item {
         c.password_history.clear();
         if level == crate::api::Contents::Names {
             (c.password, c.totp, c.notes) = (String::new(), String::new(), String::new());
+            c.password_since = None;
             c.passkeys.clear();
             c.extra.clear();
+            // A dismissed expiry names its date.
+            c.watchtower_exclusions.retain(|x| !x.contains(':'));
             // What names only shows of a field is its label and kind, never a value (`organize::blind`).
             for f in c.sections.iter_mut().flat_map(|s| &mut s.fields) {
                 f.value.clear();
@@ -374,12 +417,20 @@ impl Item {
     /// Replace this item with `next`, keeping the old version in `history` and the
     /// old password in `password_history`.
     pub fn edit(&mut self, mut next: Item, now_ms: u64) {
+        let set = self.password_set();
         let mut old = std::mem::take(self);
         next.history = std::mem::take(&mut old.history);
         next.password_history = std::mem::take(&mut old.password_history);
         if !old.password.is_empty() && old.password != next.password {
             next.password_history.insert(0, OldPassword { password: old.password.clone(), changed: now_ms });
         }
+        next.password_since = match old.password == next.password {
+            // Not `old.password_since` itself: an app that doesn't know it may have changed the password since.
+            true => old.password_since.map(|_| set),
+            // Another password: an earlier version put back has its own.
+            false if next.password_since == old.password_since => None,
+            false => next.password_since,
+        };
         if let Ok(v) = serde_json::to_value(&old) {
             next.history.insert(0, v);
             // A version sits two levels deeper than the item: past the cap it would stop the vault's pushes.

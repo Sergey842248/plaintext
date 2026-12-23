@@ -96,6 +96,7 @@
     <string name="t_8e2f412438af">Geboortedatum</string>
     <string name="t_00def9ca4704">Bitwarden (.json)</string>
     <string name="t_e24f1bebec65">Gelekt</string>
+    <string name="t_32f11636b4c3">Sites met een datalek</string>
     <string name="t_c562731191ed">CSV (Chrome, Firefox, Safari, andere)</string>
     <string name="t_0718f49a798c">Kan wijzigen</string>
     <string name="t_cb0ab3da0580">Kan bewerken</string>
@@ -109,11 +110,12 @@
     <string name="t_64fbd995d3b6">Wijzigen</string>
     <string name="t_8c684290ce0b">Wachtwoord wijzigen</string>
     <string name="t_63e32914d13d">Gewijzigd wat {name} mag doen</string>
+    <string name="t_070aedd7e664">Gewijzigd: {date}</string>
     <string name="t_4179d17051e3">Wijzigt items en voegt ze samen, verwijdert er geen (samengevoegde kopieën gaan naar Archief)</string>
     <string name="t_3b0476dcc5e8">Wijzigingen die de server nog niet hebben bereikt, gaan verloren.</string>
     <string name="t_a21cac4fdd03">Wijzigingen die wachten op synchronisatie</string>
     <string name="t_b6f59f08fd6d">Tekens</string>
-    <string name="t_a96490413913">Controleren op gelekte wachtwoorden</string>
+    <string name="t_d52142ae3216">Controleren op gelekte wachtwoorden en sites</string>
     <plurals name="t_b507d55673ac">
         <item quantity="one">{n} item controleren…</item>
         <item quantity="other">{n} items controleren…</item>
@@ -223,7 +225,9 @@
     <string name="t_fa8fc0432141">Wijzigingen weggooien</string>
     <string name="t_4cd0172b9fca">Je wijzigingen weggooien?</string>
     <string name="t_70afe9eff3f2">Negeren</string>
+    <string name="t_1d5200e8e2f6">Dit negeren voor {title}</string>
     <string name="t_e8db5f4582e5">Genegeerd</string>
+    <string name="t_640c4fe05392">Genegeerd voor {title}</string>
     <string name="t_e214b8a29923">Document</string>
     <string name="t_687c82861c95">Documenten</string>
     <string name="t_5fd18784d69b">Importeer niet nog een keer uit die app: dan worden de items dubbel toegevoegd.</string>
@@ -238,6 +242,7 @@
         <item quantity="other">{n} niet-verstuurde wijzigingen weggegooid</item>
     </plurals>
     <string name="t_9afe24a7846e">Als je ze weggooit, wordt de kluis opnieuw van de server gedownload. Kopieer eerst alles wat je wilt bewaren.</string>
+    <string name="t_889a9cca7b59">Dubbele items</string>
     <string name="t_212a304f67fc">Met elke code log je één keer in zonder je beveiligingssleutel. Schrijf ze nu op en bewaar ze apart van je beveiligingssleutels: ze worden niet meer getoond.</string>
     <string name="t_d68f88450b31">Elke keer dat hij start, wacht hij tot je hem toestaat in je Inbox</string>
     <string name="t_5301648dcf6b">Bewerken</string>
@@ -253,8 +258,11 @@
     <string name="t_ee0137b66e2b">Alle kluizen</string>
     <string name="t_57010e2e5885">Iedereen op deze server</string>
     <string name="t_59dba69289bd">Alles, zoals iemand die kan bekijken</string>
+    <string name="t_3a0e54982d6e">Verlopen of bijna verlopen</string>
+    <string name="t_7cd25a6a9d20">Verlopen: {date}</string>
     <string name="t_a99be3da0c9d">Verloopt</string>
     <string name="t_dde25e8fde22">Verloopt: {date}</string>
+    <string name="t_b98d67213b38">Verloopt</string>
     <string name="t_6b440cd50680">Vervaldatum</string>
     <string name="t_f3e4fadb9e37">Exporteren</string>
     <string name="t_9e0307515e88">Exporteren naar een Bitwarden-bestand</string>
@@ -352,10 +360,12 @@
     <string name="t_f09b5d564f83">{name} uitgenodigd.</string>
     <string name="t_478832afa8bb">Afgegeven op</string>
     <string name="t_25f40d65c0b7">Land van afgifte</string>
+    <string name="t_33e03f3ecba9">Plaintext downloadt ook de lijst met gelekte sites van Have I Been Pwned en vergelijkt die hier met je items, zodat niemand te weten komt welke sites je gebruikt.</string>
     <string name="t_55d2681b6857">Het verzoek kwam van {ip}.</string>
     <string name="t_519e165fd817">Hij kan de kluis niet wijzigen</string>
     <string name="t_dd3293eeaaee">De tag verdwijnt van elk item dat hem heeft. Elk item houdt zijn eerdere versie in zijn geschiedenis.</string>
     <string name="t_5dbd6e5b5023">Hij telt mee voor je opslag: als geen van de anderen er ruimte voor heeft, wordt hij voor iedereen verwijderd.</string>
+    <string name="t_e47962269e8e">Het krijgt alles wat de andere wel hebben en dit item niet. De andere gaan naar Recent verwijderd.</string>
     <string name="t_1188159ad8b1">Hij heeft geen kluizen van jou.</string>
     <string name="t_916921553d9f">Hij verdwijnt over een minuut vanzelf.</string>
     <string name="t_a9934aa7b31f">Het is niet opgeslagen voor {name}. Vul het alleen in als je het hier gebruikt.</string>
@@ -451,6 +461,14 @@
     <string name="t_1cb449c11266">Leden</string>
     <string name="t_53bc9670e723">Lidmaatschap</string>
     <string name="t_e351fc50739c">Lidmaatschappen</string>
+    <string name="t_ea8f0d02371e">Samenvoegen</string>
+    <string name="t_c4047aa02718">Kopieën van {title} samenvoegen</string>
+    <plurals name="t_b187b05c2093">
+        <item quantity="one">{n} item samenvoegen?</item>
+        <item quantity="other">{n} items samenvoegen tot één?</item>
+    </plurals>
+    <string name="t_eecd403b9dfa">Samengevoegd in {title}</string>
+    <string name="t_f655932a6da6">Samenvoegen…</string>
     <string name="t_176f9c52f29f">Maand en jaar</string>
     <string name="t_a1e34f91579d">Meer acties</string>
     <string name="t_f86e8b756073">Meer kluizen voor {name}</string>
@@ -499,6 +517,7 @@
     <string name="t_f4e12416c6b8">Geen items</string>
     <string name="t_4eeecae294d4">Er is nog geen login met een eenmalige code opgeslagen voor {name}. Zoek om een andere login in te vullen.</string>
     <string name="t_982419b33724">Er is geen mail-app geopend, dus het adres en de gegevens zijn gekopieerd: plak ze in een e-mail.</string>
+    <string name="t_ca7d9e54b112">Geen toegangssleutel</string>
     <string name="t_50224ddd712e">Geen plaats</string>
     <string name="t_0ebedf366f8e">Er zijn nu geen deellinks open. Open een item en kies Delen om er een te maken.</string>
     <string name="t_7199f93c9cd9">Geen kluizen</string>
@@ -556,6 +575,7 @@
     <string name="t_8834f28507a4">Andere logins</string>
     <string name="t_51e174d34b4b">Eigenaars kunnen geen vervaldatum hebben; geef ze in plaats daarvan bewerkrechten met een vervaldatum.</string>
     <string name="t_3adadd31e712">Pincode</string>
+    <string name="t_d82fa4747abc">Toegangssleutel mogelijk</string>
     <string name="t_20fc1dc97060">Toegangssleutel verwijderd</string>
     <string name="t_8bd4eac13adf">Toegangssleutel voor {site} toegevoegd</string>
     <string name="t_135d13c07aec">Toegangssleutel voor {site} verwijderd</string>
@@ -765,6 +785,7 @@
     <string name="t_044b852f30b6">Wachtwoord tonen</string>
     <string name="t_ec2cd05235df">Code tonen</string>
     <string name="t_4f7efc7a19e2">Inlogcode tonen</string>
+    <string name="t_b55235851a3f">Dit weer tonen voor {title}</string>
     <string name="t_d221a0485c51">{label} in grote letters tonen</string>
     <string name="t_037d382ab4ef">Laat alleen de titel zien</string>
     <string name="t_fdf6a8d33d0b">Laat zien: {what}</string>
@@ -889,6 +910,7 @@
     <string name="t_71583fc9c71b">De beveiligingssleutel is niet op tijd aangeraakt. Probeer het opnieuw.</string>
     <string name="t_3ddeeaac9af3">De eigen FIDO2-pincode van de beveiligingssleutel, niet je wachtwoord.</string>
     <string name="t_0ff19029c057">De eigen FIDO2-pincode van de beveiligingssleutel, niet je wachtwoord: de sleutel vraagt erom voordat hij een login aanmaakt. Laat het leeg als je beveiligingssleutel er geen heeft.</string>
+    <string name="t_2c4adbdded4e">De lijsten met gelekte sites en met sites die toegangssleutels accepteren, komen van Have I Been Pwned en 2factorauth (CC BY 4.0).</string>
     <string name="t_55beb5715c0b">De cijfers komen overeen</string>
     <string name="t_cd0500945c03">De codes die je nu hebt, werken dan niet meer</string>
     <string name="t_3f1d841a5e51">De pagina die gedeelde links opent. Host je je eigen kopie, vul dan hier het adres ervan in; host hem nooit op je kluisserver.</string>
@@ -903,6 +925,7 @@
     <string name="t_bd8d0b0fe173">De kluis krijgt een nieuwe sleutel, dus de sleutel van de agent kan niets openen wat vanaf nu wordt toegevoegd.</string>
     <string name="t_69ade085c307">De kluis krijgt een nieuwe sleutel, dus diegene kan niets openen wat vanaf nu wordt toegevoegd. Wat diegene al heeft gezien, kan nog op diens apparaten staan.</string>
     <string name="t_737972491c2e">De naam of beschrijving van de kluis is gewijzigd</string>
+    <string name="t_849faea67a53">De wachtwoorden zijn verschillend. Het wachtwoord van het item dat je houdt, blijft in gebruik. De andere gaan naar de wachtwoordgeschiedenis van dat item.</string>
     <string name="t_7ddd5e45802e">Diens gebruikersnaam</string>
     <string name="t_6f6381adb921">Dan rondt alleen een beveiligingssleutel die het inloggende apparaat zelf vraagt (de Plaintext-CLI, de browserextensie, de Plaintext-apps of de web-app op het eigen adres van je server), of een herstelcode, het inloggen af, zodat niemand je kan misleiden om diens inlogpoging goed te keuren. Een iPad heeft dan een herstelcode nodig om in te loggen, behalve bij Plaintext Cloud. Als je dit aanzet, worden de apparaten uitgelogd die je beveiligingssleutel niet heeft binnengelaten.</string>
     <string name="t_f1791bb38227">Er is op deze site niet precies één opgeslagen login voor dat wachtwoord.</string>
@@ -936,6 +959,8 @@
     <string name="t_c315216a451b">Dit apparaat is uitgelogd. Voer je wachtwoord in om opnieuw in te loggen.</string>
     <string name="t_86f6aa06140d">De kopie van de geheime sleutel op dit apparaat hoort niet bij dit account: log opnieuw in met je noodkit.</string>
     <string name="t_51e97723d3bc">De opgeslagen kopie op dit apparaat kon niet worden gelezen, dus is die vervangen door die van de server</string>
+    <string name="t_62ec70e39d26">Dit is verlopen op {date}. Werk het bij, of archiveer het als je het niet meer nodig hebt.</string>
+    <string name="t_e3bc6c52e238">Dit verloopt op {date}.</string>
     <string name="t_0bb512910b96">Dit is verlopen.</string>
     <string name="t_aa692e2e5632">Dit is een webpagina in een app, {name}, en Plaintext kan het adres niet controleren. Vul de login alleen in als je hem hier gebruikt.</string>
     <string name="t_26795081276a">Dit is de enige keer dat hij wordt getoond. Bewaar hem waar de agent draait; wie hem heeft, handelt als {name}.</string>
@@ -949,6 +974,10 @@
     <string name="t_3599e60bd8ac">De pincode van deze beveiligingssleutel is geblokkeerd na te veel onjuiste pogingen. Door de FIDO2-app ervan te resetten (bijvoorbeeld met Yubico Authenticator) wordt hij gedeblokkeerd, maar dat wist de andere FIDO2-logins erop.</string>
     <string name="t_4a145bea7e04">Deze login heeft geen eenmalige code om in te vullen.</string>
     <string name="t_a182d3b55f62">Deze login heeft hier niets om in te vullen.</string>
+    <plurals name="t_fb27388eadc3">
+        <item quantity="one">Dit lijkt een kopie van {n} ander item in deze kluis. Watchtower kan ze samenvoegen.</item>
+        <item quantity="other">Dit lijkt een kopie van {n} andere items in deze kluis. Watchtower kan ze samenvoegen.</item>
+    </plurals>
     <string name="t_3b38e20f04ee">Zo weet je zeker dat je server diens sleutel niet kan verwisselen voor een eigen sleutel. Vergelijk de cijfers in persoon of tijdens een gesprek, of scan elkaars code.</string>
     <string name="t_e40477f3a1ec">Deze pagina heeft geen webadres om op te slaan.</string>
     <plurals name="t_ea29fc6ad2ba">
@@ -970,6 +999,7 @@
     <string name="t_938f109bdb8a">Dit inloggen duurde te lang. Ontgrendel opnieuw om opnieuw te beginnen.</string>
     <string name="t_95faa76ae3d2">De opgeslagen status van deze inlogpoging is beschadigd; log opnieuw in.</string>
     <string name="t_b9aeca2d5897">Deze site biedt tweestapsverificatie. Voeg een eenmalige code toe.</string>
+    <string name="t_16fb3eab477c">Deze site accepteert toegangssleutels. Je kunt er een maken in je accountinstellingen op die site.</string>
     <string name="t_cad9c4dace88">Hiermee verlaten jij en je agents de kluis. Gebruikt niemand anders hem, dan wordt hij verwijderd met alles erin.</string>
     <string name="t_1e2922868b61">Deze kluis kan niet worden gedeeld: hij bevat de login voor je Plaintext-account, met de geheime sleutel.</string>
     <string name="t_bd0299a63ac9">Deze kluis is intussen gewijzigd. Probeer het opnieuw.</string>
@@ -1068,6 +1098,7 @@
     <string name="t_89e185c01d0d">Wat erin staat, is voorgoed weg. Wachtwoorden die je hebt bewaard, blijven in je kluizen.</string>
     <string name="t_45dda0cb4d44">Waar staan je kluizen?</string>
     <string name="t_991367efc145">Waar het naartoe gaat</string>
+    <string name="t_478155808b4c">Welke wil je houden?</string>
     <string name="t_47b45c329e6b">Wie de kluis heeft gelezen, items heeft opgeslagen of verwijderd, en de toegang heeft gewijzigd</string>
     <string name="t_780ff71c8f1f">Wifi</string>
     <string name="t_25c835a2db6a">Wifi-netwerken</string>
@@ -1166,6 +1197,7 @@
     <string name="t_ef3cdda2ce89">iets wat de server stuurde klopt niet, dus er is niets gewijzigd</string>
     <string name="t_7df0bf92a043">SSH-sleutel</string>
     <string name="t_ccc084f7d38e">met de tag {tags}</string>
+    <string name="t_8da0ea9e14a9">dat kan niet worden genegeerd</string>
     <string name="t_19f46faf03f7">die wijziging aan de beveiligingssleutels is ongeldig</string>
     <string name="t_6f2be1fa7eb1">die code is verlopen of al gebruikt: toon een nieuwe op het nieuwe apparaat</string>
     <string name="t_b809a510dca2">dat is geen verificatiecode van Plaintext</string>
@@ -1302,6 +1334,7 @@
     <string name="t_86049e8260fe">{seats}, de betaling is op {date} verlopen.</string>
     <string name="t_014b5a6ad2c9">{seats}, nog niet betaald.</string>
     <string name="t_6eaa4fa011b0">{seats}, betaald tot {date}.</string>
+    <string name="t_ee4a8388cf35">{site} had op {date} een datalek, nadat dit wachtwoord was ingesteld. Wijzig het.</string>
     <string name="t_05b98ae02b57">{site} in {app}</string>
     <string name="t_5fc8f51e47e7">{team} is verwijderd.</string>
     <string name="t_2c4868fe865b">{title} heeft geen eenmalige code om in te vullen.</string>

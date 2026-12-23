@@ -686,12 +686,28 @@ Check(m.Toast?.Message == "Version restored", "and says so");
 WatchItem? TwoFactor(WatchItem[] l) => l.FirstOrDefault(x => x.Id == router.Item && x.Findings.Contains(Finding.NoTwoFactor));
 Check(TwoFactor(m.Watch) != null && TwoFactor(m.Dismissed) == null, "a login without a one-time code gets the two-factor finding");
 var routerVersions = m.Item(router)!.History.Length;
-m.DismissTwoFactor(router, "Router", true);
+m.Dismiss(Finding.NoTwoFactor, router, "Router", true);
 await Until(() => TwoFactor(m.Watch) == null && TwoFactor(m.Dismissed) != null, "Dismiss moves it to the dismissed ones");
 await Until(() => m.Toast?.Message == "Stopped suggesting two-factor for Router" && m.Toast.Undo != null, "with Undo on the toast");
 Check(m.Item(router)!.History.Length == routerVersions, "dismissing makes no new version");
 m.Toast!.Undo!();
 await Until(() => TwoFactor(m.Watch) != null && TwoFactor(m.Dismissed) == null, "Undo shows it again");
+
+// Copies of one login: dismissed as a group, then merged into the one kept.
+var copyA = new ItemRef(acct, vault, Ffi.NewItemId());
+var copyB = new ItemRef(acct, vault, Ffi.NewItemId());
+await m.Save(acct, vault, null, copyA.Item, Ffi.ItemTemplate("login") with { Title = "Wiki", Username = "alice", Password = "correct-horse-battery-staple-11", Urls = ["https://wiki.example"] });
+await m.Save(acct, vault, null, copyB.Item, Ffi.ItemTemplate("login") with { Title = "Wiki copy", Username = "alice", Password = "correct-horse-battery-staple-12", Urls = ["https://wiki.example"], Notes = "The old one" });
+DuplicateGroup? Group() => m.Duplicates.FirstOrDefault(g => g.Items.Any(i => i.Id == copyA.Item));
+Check(Group() is { PasswordsDiffer: true, Items.Length: 2 }, "two logins for one account on one site are a group of copies");
+m.Dismiss(Finding.Duplicate, copyA, "Wiki", true, [copyA.Item, copyB.Item]);
+await Until(() => Group() == null && m.Dismissed.Count(x => x.Findings.Contains(Finding.Duplicate)) == 2 && m.Toast?.Undo != null, "Dismiss hides the group, with Undo");
+m.Toast!.Undo!();
+await Until(() => Group() != null, "Undo brings the group back");
+m.Merge(Group()!, Group()!.Items.First(i => i.Id == copyA.Item));
+await Until(() => Group() == null && m.Toast?.Message == "Merged into Wiki", "Merge makes one item of them");
+Check(m.Item(copyA)! is { Password: "correct-horse-battery-staple-11" } kept && kept.Notes.EndsWith("The old one") && kept.PasswordHistory.Any(h => h.Password == "correct-horse-battery-staple-12")
+    && m.Core.Items(acct, vault, "", false).All(i => i.Id != copyB.Item), "the one kept has its own password, the other's notes, and its password in the history");
 
 m.SetFilter(new Filter.Vault(acct, work.Id));
 var check = await m.LeaveCheck(acct, work.Id);

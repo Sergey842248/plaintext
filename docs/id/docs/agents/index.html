@@ -141,7 +141,7 @@ plaintext inject -i config.tpl -o config.yml       <span class="c"># {{ pt://Inf
 <tr><th scope="row"><code>update_item</code>, <code>merge_items</code>, <code>move_item</code>, <code>delete_item</code></th><td>Mengubah item atau menggabungkan duplikat di tempat agen boleh mengedit, serta memindahkan item ke brankas lain atau ke Baru Dihapus di tempat agen juga boleh menghapus.</td></tr>
 <tr><th scope="row"><code>create_vault</code></th><td>Membuat brankas untuk menata item, yang juga dilihat dan dikelola pemiliknya.</td></tr>
 <tr><th scope="row"><code>create_child_key</code></th><td>Membuat kunci untuk agen turunan yang hanya bisa membaca item yang dipilih untuknya. Kunci itu masuk ke keychain atau file, dan model tidak pernah melihatnya.</td></tr>
-<tr><th scope="row"><code>watchtower</code></th><td>Menyebutkan item dengan kata sandi yang lemah, dipakai ulang, atau bocor, alamat <code>http://</code>, atau tanpa kode sekali pakai, di setiap tingkat akses, termasuk mode hanya nama. Alat ini hanya memberi tahu pemeriksaan mana yang tidak lolos, tidak pernah nilainya.</td></tr>
+<tr><th scope="row"><code>watchtower</code></th><td>Menyebutkan item dengan kata sandi yang lemah, dipakai ulang, atau bocor, situs yang bocor, alamat <code>http://</code>, atau tanpa kode sekali pakai, di setiap tingkat akses, termasuk mode hanya nama. Jika agen melihat isinya, alat ini juga menyebutkan duplikat, item yang segera kedaluwarsa, dan situs yang menerima kunci sandi. Alat ini hanya memberi tahu pemeriksaan mana yang tidak lolos, tidak pernah nilainya.</td></tr>
 <tr><th scope="row"><code>request_access</code></th><td>Meminta akses kepada pemilik; permintaannya masuk ke Kotak Masuk pemilik dan kedaluwarsa setelah tujuh hari.</td></tr>
 </tbody>
 </table>

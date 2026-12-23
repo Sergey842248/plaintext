@@ -6974,7 +6974,7 @@ fn watchtower_tells_apart_two_vaults_items_with_one_id() {
     alice.put_item(&a, id, Item { kind: "note".into(), title: "No password".into(), ..Default::default() }).unwrap();
     alice.put_item(&b, id, item("Same id", pw)).unwrap();
     alice.put_item(&b, plaintext_core::new_item_id(), item("Same password", pw)).unwrap();
-    let rows = alice.watchtower(None, None::<&Http>).unwrap();
+    let rows = alice.watchtower(None, None::<&Http>, &Default::default()).unwrap();
     let flags = |title: &str| rows.iter().find(|r| r["title"] == title).map(|r| r["flags"].to_string());
     assert_eq!(flags("No password"), None, "{rows:?}");
     assert!(flags("Same id").unwrap().contains("reused"), "{rows:?}");
@@ -7016,7 +7016,7 @@ fn agent_watchtower_breached_flag_only() {
     let mut bot = Session::login(Http::new(&url), &derive_agent(&AgentKey::parse(&key).unwrap()), "x").unwrap();
     bot.sync().unwrap();
     let hibp = Hibp(std::cell::Cell::new(0), plaintext_core::tools::breach_prefix(pw).1);
-    let rows = bot.watchtower(None, Some(&hibp)).unwrap();
+    let rows = bot.watchtower(None, Some(&hibp), &Default::default()).unwrap();
     assert_eq!(hibp.0.get(), 2, "one request per distinct password in each level, none shared between them");
     for id in &ids {
         let r = rows.iter().find(|r| r["id"] == serde_json::json!(id.to_string())).unwrap();

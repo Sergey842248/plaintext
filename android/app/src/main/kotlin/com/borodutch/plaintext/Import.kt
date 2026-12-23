@@ -477,9 +477,9 @@ private fun ImportSummary(flow: ImportFlow, p: ImportPreview) {
     }
 }
 
-/** One of the summary's two Into choices: a radio button and its words, the whole row tappable. */
+/** One of a few choices: a radio button and its words, the whole row tappable. */
 @Composable
-private fun Choice(selected: Boolean, onClick: () -> Unit, content: @Composable () -> Unit) {
+fun Choice(selected: Boolean, onClick: () -> Unit, content: @Composable () -> Unit) {
     Row(
         Modifier.fillMaxWidth().selectable(selected, onClick = onClick, role = SemanticsRole.RadioButton).heightIn(min = 56.dp).padding(horizontal = 4.dp, vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,

@@ -141,7 +141,7 @@ plaintext inject -i config.tpl -o config.yml       <span class="c"># {{ pt://Inf
 <tr><th scope="row"><code>update_item</code>, <code>merge_items</code>, <code>move_item</code>, <code>delete_item</code></th><td>在代理程式可以編輯的地方變更項目或合併重複項目；在它也可以刪除的地方，把項目移到其他保險庫或「最近刪除」。</td></tr>
 <tr><th scope="row"><code>create_vault</code></th><td>建立一個用來整理項目的保險庫，擁有者也能看到並管理它。</td></tr>
 <tr><th scope="row"><code>create_child_key</code></th><td>為子代理程式建立金鑰，它只能讀取為它選定的項目。金鑰會存入鑰匙圈或檔案，模型永遠看不到它。</td></tr>
-<tr><th scope="row"><code>watchtower</code></th><td>列出密碼太弱、重複使用或已外洩，使用 <code>http://</code> 位址，或沒有一次性驗證碼的項目，適用於每一種存取層級，包括「只看名稱」。它只會說明項目沒有通過哪些檢查，絕不提供任何值。</td></tr>
+<tr><th scope="row"><code>watchtower</code></th><td>列出密碼太弱、重複使用或已外洩，所用網站發生過資料外洩，使用 <code>http://</code> 位址，或沒有一次性驗證碼的項目，適用於每一種存取層級，包括「只看名稱」。在代理程式能看到內容的地方，它也會列出重複項目、即將到期的項目和支援密碼金鑰的網站。它只會說明項目沒有通過哪些檢查，絕不提供任何值。</td></tr>
 <tr><th scope="row"><code>request_access</code></th><td>向擁有者要求存取權；這項要求會送到他們的收件匣，並在七天後到期。</td></tr>
 </tbody>
 </table>

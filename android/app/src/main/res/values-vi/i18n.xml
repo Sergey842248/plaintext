@@ -95,6 +95,7 @@
     <string name="t_8e2f412438af">Ngày sinh</string>
     <string name="t_00def9ca4704">Bitwarden (.json)</string>
     <string name="t_e24f1bebec65">Bị lộ</string>
+    <string name="t_32f11636b4c3">Trang web bị rò rỉ</string>
     <string name="t_c562731191ed">CSV (Chrome, Firefox, Safari, khác)</string>
     <string name="t_0718f49a798c">Được thay đổi</string>
     <string name="t_cb0ab3da0580">Có thể sửa</string>
@@ -108,11 +109,12 @@
     <string name="t_64fbd995d3b6">Đổi</string>
     <string name="t_8c684290ce0b">Đổi mật khẩu</string>
     <string name="t_63e32914d13d">Đã thay đổi những gì {name} được làm</string>
+    <string name="t_070aedd7e664">Đã thay đổi {date}</string>
     <string name="t_4179d17051e3">Thay đổi và gộp mục, không xóa mục nào (các bản đã gộp chuyển vào Lưu trữ)</string>
     <string name="t_3b0476dcc5e8">Những thay đổi chưa đến máy chủ sẽ bị mất.</string>
     <string name="t_a21cac4fdd03">Thay đổi đang chờ đồng bộ</string>
     <string name="t_b6f59f08fd6d">Ký tự</string>
-    <string name="t_a96490413913">Kiểm tra mật khẩu bị lộ</string>
+    <string name="t_d52142ae3216">Kiểm tra mật khẩu và trang web bị lộ</string>
     <plurals name="t_b507d55673ac">
         <item quantity="other">Đang kiểm tra {n} mục…</item>
     </plurals>
@@ -219,7 +221,9 @@
     <string name="t_fa8fc0432141">Bỏ thay đổi</string>
     <string name="t_4cd0172b9fca">Bỏ các thay đổi của bạn?</string>
     <string name="t_70afe9eff3f2">Bỏ qua</string>
+    <string name="t_1d5200e8e2f6">Bỏ qua điều này cho {title}</string>
     <string name="t_e8db5f4582e5">Đã bỏ qua</string>
+    <string name="t_640c4fe05392">Đã bỏ qua cho {title}</string>
     <string name="t_e214b8a29923">Tài liệu</string>
     <string name="t_687c82861c95">Tài liệu</string>
     <string name="t_5fd18784d69b">Đừng nhập lại từ ứng dụng đó: các mục sẽ bị thêm hai lần.</string>
@@ -233,6 +237,7 @@
         <item quantity="other">Đã bỏ {n} thay đổi chưa gửi</item>
     </plurals>
     <string name="t_9afe24a7846e">Bỏ thay đổi sẽ tải lại kho từ máy chủ. Hãy sao chép ra trước những gì bạn muốn giữ.</string>
+    <string name="t_889a9cca7b59">Mục trùng lặp</string>
     <string name="t_212a304f67fc">Mỗi mã dùng để đăng nhập một lần thay cho khóa bảo mật. Hãy ghi lại ngay và cất riêng, tách khỏi các khóa bảo mật: các mã này sẽ không được hiển thị lại.</string>
     <string name="t_d68f88450b31">Mỗi lần khởi động, tác nhân sẽ chờ bạn cho phép trong Hộp thư đến</string>
     <string name="t_5301648dcf6b">Sửa</string>
@@ -248,8 +253,11 @@
     <string name="t_ee0137b66e2b">Mọi kho</string>
     <string name="t_57010e2e5885">Mọi người trên máy chủ này</string>
     <string name="t_59dba69289bd">Mọi thứ, như người có quyền xem</string>
+    <string name="t_3a0e54982d6e">Đã hết hạn hoặc sắp hết hạn</string>
+    <string name="t_7cd25a6a9d20">Đã hết hạn {date}</string>
     <string name="t_a99be3da0c9d">Hết hạn</string>
-    <string name="t_dde25e8fde22">Hết hạn: {date}</string>
+    <string name="t_dde25e8fde22">Hết hạn {date}</string>
+    <string name="t_b98d67213b38">Sắp hết hạn</string>
     <string name="t_6b440cd50680">Ngày hết hạn</string>
     <string name="t_f3e4fadb9e37">Xuất</string>
     <string name="t_9e0307515e88">Xuất ra tệp Bitwarden</string>
@@ -346,10 +354,12 @@
     <string name="t_f09b5d564f83">Đã mời {name}.</string>
     <string name="t_478832afa8bb">Ngày cấp</string>
     <string name="t_25f40d65c0b7">Quốc gia cấp</string>
+    <string name="t_33e03f3ecba9">Plaintext cũng tải danh sách trang web bị rò rỉ của Have I Been Pwned về rồi so sánh với các mục của bạn ngay tại đây, nên không ai biết bạn dùng những trang web nào.</string>
     <string name="t_55d2681b6857">Yêu cầu đến từ {ip}.</string>
     <string name="t_519e165fd817">Tác nhân không thể thay đổi kho</string>
     <string name="t_dd3293eeaaee">Thẻ sẽ bị gỡ khỏi mọi mục có thẻ này. Mỗi mục giữ phiên bản trước trong lịch sử của mục.</string>
     <string name="t_5dbd6e5b5023">Kho đang tính vào dung lượng của bạn: nếu không ai trong số những người khác còn chỗ cho kho, kho sẽ bị xóa với tất cả mọi người.</string>
+    <string name="t_e47962269e8e">Mục này nhận mọi thứ mà các mục kia có nhưng nó chưa có. Các mục kia chuyển vào Đã xóa gần đây.</string>
     <string name="t_1188159ad8b1">Tác nhân này không có kho nào của bạn.</string>
     <string name="t_916921553d9f">Mã sẽ tự ẩn sau một phút.</string>
     <string name="t_a9934aa7b31f">Mục này không được lưu cho {name}. Chỉ điền nếu đây đúng là nơi bạn dùng nó.</string>
@@ -443,6 +453,13 @@
     <string name="t_1cb449c11266">Thành viên</string>
     <string name="t_53bc9670e723">Thẻ thành viên</string>
     <string name="t_e351fc50739c">Thẻ thành viên</string>
+    <string name="t_ea8f0d02371e">Gộp</string>
+    <string name="t_c4047aa02718">Gộp các bản sao của {title}</string>
+    <plurals name="t_b187b05c2093">
+        <item quantity="other">Gộp {n} mục thành một?</item>
+    </plurals>
+    <string name="t_eecd403b9dfa">Đã gộp vào {title}</string>
+    <string name="t_f655932a6da6">Gộp…</string>
     <string name="t_176f9c52f29f">Tháng và năm</string>
     <string name="t_a1e34f91579d">Thao tác khác</string>
     <string name="t_f86e8b756073">Thêm kho cho {name}</string>
@@ -488,6 +505,7 @@
     <string name="t_f4e12416c6b8">Không có mục nào</string>
     <string name="t_4eeecae294d4">Chưa có thông tin đăng nhập nào kèm mã dùng một lần được lưu cho {name}. Hãy tìm để điền một thông tin đăng nhập khác.</string>
     <string name="t_982419b33724">Không có ứng dụng thư nào mở ra, nên địa chỉ và thông tin chi tiết đã được sao chép: hãy dán vào email.</string>
+    <string name="t_ca7d9e54b112">Chưa có khóa truy cập</string>
     <string name="t_50224ddd712e">Không có chỗ</string>
     <string name="t_0ebedf366f8e">Hiện không có liên kết chia sẻ nào đang mở. Để tạo liên kết, hãy mở một mục rồi chọn Chia sẻ.</string>
     <string name="t_7199f93c9cd9">Không có kho</string>
@@ -545,6 +563,7 @@
     <string name="t_8834f28507a4">Thông tin đăng nhập khác</string>
     <string name="t_51e174d34b4b">Chủ sở hữu không thể có thời hạn; thay vào đó, hãy cấp cho họ quyền sửa có thời hạn.</string>
     <string name="t_3adadd31e712">Mã PIN</string>
+    <string name="t_d82fa4747abc">Có hỗ trợ khóa truy cập</string>
     <string name="t_20fc1dc97060">Đã xóa khóa truy cập</string>
     <string name="t_8bd4eac13adf">Đã thêm khóa truy cập cho {site}</string>
     <string name="t_135d13c07aec">Đã xóa khóa truy cập cho {site}</string>
@@ -749,6 +768,7 @@
     <string name="t_044b852f30b6">Hiện mật khẩu</string>
     <string name="t_ec2cd05235df">Hiện mã</string>
     <string name="t_4f7efc7a19e2">Hiện mã đăng nhập</string>
+    <string name="t_b55235851a3f">Hiện lại điều này cho {title}</string>
     <string name="t_d221a0485c51">Hiện {label} bằng chữ lớn</string>
     <string name="t_037d382ab4ef">Chỉ hiển thị tiêu đề</string>
     <string name="t_fdf6a8d33d0b">Hiển thị: {what}</string>
@@ -867,6 +887,7 @@
     <string name="t_71583fc9c71b">Khóa bảo mật không được chạm kịp lúc. Hãy thử lại.</string>
     <string name="t_3ddeeaac9af3">Mã PIN FIDO2 riêng của khóa bảo mật, không phải mật khẩu của bạn.</string>
     <string name="t_0ff19029c057">Mã PIN FIDO2 riêng của khóa bảo mật, không phải mật khẩu của bạn: khóa sẽ hỏi mã này trước khi tạo thông tin đăng nhập. Để trống nếu khóa bảo mật của bạn không có mã PIN.</string>
+    <string name="t_2c4adbdded4e">Danh sách trang web bị rò rỉ và danh sách trang web chấp nhận khóa truy cập lấy từ Have I Been Pwned và 2factorauth (CC BY 4.0).</string>
     <string name="t_55beb5715c0b">Các con số khớp nhau</string>
     <string name="t_cd0500945c03">Các mã bạn đang có sẽ ngừng hoạt động</string>
     <string name="t_3f1d841a5e51">Trang mở các liên kết được chia sẻ. Nếu bạn tự lưu trữ bản sao riêng, hãy nhập địa chỉ của nó ở đây; đừng bao giờ lưu trữ nó trên máy chủ kho của bạn.</string>
@@ -881,6 +902,7 @@
     <string name="t_bd8d0b0fe173">Kho sẽ nhận khóa mới, nên khóa của tác nhân không mở được bất cứ thứ gì được thêm từ giờ trở đi.</string>
     <string name="t_69ade085c307">Kho sẽ có khóa mới, nên họ không mở được bất cứ thứ gì được thêm từ giờ trở đi. Những gì họ đã xem có thể vẫn còn trên thiết bị của họ.</string>
     <string name="t_737972491c2e">Tên hoặc mô tả của kho đã thay đổi</string>
+    <string name="t_849faea67a53">Mật khẩu của chúng khác nhau. Mật khẩu của mục bạn giữ vẫn được dùng, còn các mật khẩu kia chuyển vào lịch sử mật khẩu của mục đó.</string>
     <string name="t_7ddd5e45802e">Tên người dùng của họ</string>
     <string name="t_6f6381adb921">Khi đó, chỉ khóa bảo mật được chính thiết bị đang đăng nhập hỏi (Plaintext CLI, tiện ích trình duyệt, các ứng dụng Plaintext, hoặc ứng dụng web tại địa chỉ riêng của máy chủ), hoặc một mã khôi phục, mới hoàn tất được việc đăng nhập, nên không ai lừa được bạn phê duyệt lần đăng nhập của họ. Khi đó iPad cần mã khôi phục để đăng nhập, trừ trên Plaintext Cloud. Bật tùy chọn này sẽ đăng xuất các thiết bị mà khóa bảo mật của bạn không cho vào.</string>
     <string name="t_f1791bb38227">Không có đúng một thông tin đăng nhập đã lưu nào trên trang web này cho mật khẩu đó.</string>
@@ -914,6 +936,8 @@
     <string name="t_c315216a451b">Thiết bị này đã bị đăng xuất. Hãy nhập mật khẩu để đăng nhập lại.</string>
     <string name="t_86f6aa06140d">Bản sao khóa bí mật trên thiết bị này không thuộc về tài khoản này: hãy đăng nhập lại bằng bộ khẩn cấp.</string>
     <string name="t_51e97723d3bc">Không đọc được bản sao đã lưu trên thiết bị này, nên đã thay bằng bản của máy chủ</string>
+    <string name="t_62ec70e39d26">Mục này đã hết hạn vào {date}. Hãy cập nhật, hoặc lưu trữ nếu bạn không cần nữa.</string>
+    <string name="t_e3bc6c52e238">Mục này hết hạn vào {date}.</string>
     <string name="t_0bb512910b96">Đã hết hạn.</string>
     <string name="t_aa692e2e5632">Đây là một trang web bên trong ứng dụng ({name}), và Plaintext không thể kiểm tra địa chỉ của trang. Chỉ điền nếu đây đúng là nơi bạn dùng nó.</string>
     <string name="t_26795081276a">Đây là lần duy nhất khóa này được hiển thị. Hãy lưu khóa ở nơi tác nhân chạy; bất kỳ ai có khóa này đều hành động với tư cách {name}.</string>
@@ -927,6 +951,9 @@
     <string name="t_3599e60bd8ac">Mã PIN của khóa bảo mật này đã bị chặn sau quá nhiều lần nhập sai. Đặt lại ứng dụng FIDO2 của khóa bảo mật (chẳng hạn bằng Yubico Authenticator) sẽ bỏ chặn, nhưng cũng xóa các thông tin đăng nhập FIDO2 khác trên khóa.</string>
     <string name="t_4a145bea7e04">Thông tin đăng nhập này không có mã dùng một lần để điền.</string>
     <string name="t_a182d3b55f62">Thông tin đăng nhập này không có gì để điền ở đây.</string>
+    <plurals name="t_fb27388eadc3">
+        <item quantity="other">Mục này có vẻ là bản sao của {n} mục khác trong kho này. Watchtower có thể gộp chúng.</item>
+    </plurals>
     <string name="t_3b38e20f04ee">Việc này đảm bảo máy chủ không thể đánh tráo khóa của họ bằng khóa của chính máy chủ. Hãy so sánh các con số khi gặp trực tiếp hoặc qua cuộc gọi, hoặc quét mã của nhau.</string>
     <string name="t_e40477f3a1ec">Trang này không có địa chỉ web để lưu.</string>
     <plurals name="t_ea29fc6ad2ba">
@@ -946,6 +973,7 @@
     <string name="t_938f109bdb8a">Lần đăng nhập này mất quá nhiều thời gian. Hãy mở khóa lại để bắt đầu lại.</string>
     <string name="t_95faa76ae3d2">Trạng thái đã lưu của lần đăng nhập này bị hỏng; hãy đăng nhập lại.</string>
     <string name="t_b9aeca2d5897">Trang web này hỗ trợ xác thực hai bước. Hãy thêm mã dùng một lần.</string>
+    <string name="t_16fb3eab477c">Trang web này chấp nhận khóa truy cập. Bạn có thể tạo một khóa trong phần cài đặt tài khoản của mình ở đó.</string>
     <string name="t_cad9c4dace88">Thao tác này đưa bạn và các tác nhân của bạn ra khỏi kho. Nếu không còn ai dùng, kho sẽ bị xóa cùng mọi thứ bên trong.</string>
     <string name="t_1e2922868b61">Không thể chia sẻ kho này: kho chứa thông tin đăng nhập tài khoản Plaintext của bạn, kèm khóa bí mật.</string>
     <string name="t_bd0299a63ac9">Kho này đã thay đổi trong lúc đó. Hãy thử lại.</string>
@@ -1042,6 +1070,7 @@
     <string name="t_89e185c01d0d">Nội dung trong đó sẽ mất vĩnh viễn. Mật khẩu bạn đã lưu vẫn ở trong các kho của bạn.</string>
     <string name="t_45dda0cb4d44">Kho của bạn ở đâu?</string>
     <string name="t_991367efc145">Nơi lưu</string>
+    <string name="t_478155808b4c">Bạn muốn giữ mục nào?</string>
     <string name="t_47b45c329e6b">Ai đã đọc kho, lưu hoặc xóa mục, và thay đổi quyền truy cập</string>
     <string name="t_780ff71c8f1f">Wi-Fi</string>
     <string name="t_25c835a2db6a">Mạng Wi-Fi</string>
@@ -1140,6 +1169,7 @@
     <string name="t_ef3cdda2ce89">dữ liệu máy chủ gửi không vượt qua kiểm tra, nên không có gì bị thay đổi</string>
     <string name="t_7df0bf92a043">khóa SSH</string>
     <string name="t_ccc084f7d38e">thẻ {tags}</string>
+    <string name="t_8da0ea9e14a9">không thể bỏ qua điều đó</string>
     <string name="t_19f46faf03f7">thay đổi đó đối với khóa bảo mật không đúng định dạng</string>
     <string name="t_6f2be1fa7eb1">mã đó đã hết hạn hoặc đã được dùng: hãy hiện mã mới trên thiết bị mới</string>
     <string name="t_b809a510dca2">đó không phải mã xác minh Plaintext</string>
@@ -1259,6 +1289,7 @@
     <string name="t_86049e8260fe">{seats}, khoản thanh toán đã hết hạn vào {date}.</string>
     <string name="t_014b5a6ad2c9">{seats}, chưa được thanh toán.</string>
     <string name="t_6eaa4fa011b0">{seats}, đã thanh toán đến {date}.</string>
+    <string name="t_ee4a8388cf35">{site} đã bị rò rỉ dữ liệu vào {date}, sau khi mật khẩu này được đặt. Hãy đổi mật khẩu.</string>
     <string name="t_05b98ae02b57">{site} trong {app}</string>
     <string name="t_5fc8f51e47e7">Đã xóa {team}.</string>
     <string name="t_2c4868fe865b">{title} không có mã dùng một lần để điền.</string>

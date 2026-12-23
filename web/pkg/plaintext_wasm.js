@@ -949,6 +949,31 @@ export class Account {
         }
     }
     /**
+     * See `merge_items`.
+     * @param {string} vault
+     * @param {string} keep
+     * @param {string[]} others
+     * @returns {Promise<void>}
+     */
+    mergeItems(vault, keep, others) {
+        let ptr0, len0, ptr1, len1, ptr2, len2;
+        try {
+            ptr0 = passStringToWasm0(vault, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+            len0 = WASM_VECTOR_LEN;
+            ptr1 = passStringToWasm0(keep, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+            len1 = WASM_VECTOR_LEN;
+            ptr2 = passArrayJsValueToWasm0(others, wasm.__wbindgen_malloc);
+            len2 = WASM_VECTOR_LEN;
+        } catch (e) {
+            if (ptr2) { wasm.__externref_drop_slice(ptr2, len2); wasm.__wbindgen_free(ptr2, len2 * 4, 4); }
+            if (ptr1) { wasm.__wbindgen_free(ptr1, len1 * 1, 1); }
+            if (ptr0) { wasm.__wbindgen_free(ptr0, len0 * 1, 1); }
+            throw e;
+        }
+        const ret = wasm.account_mergeItems(this.__wbg_ptr, ptr0, len0, ptr1, len1, ptr2, len2);
+        return ret;
+    }
+    /**
      * See `move_item`: `to` is the account whose vault `toVault` is (this one, or another).
      * @param {string} vault
      * @param {string} id
@@ -1675,24 +1700,30 @@ export class Account {
     /**
      * See `set_dismissed`.
      * @param {string} vault
-     * @param {string} id
+     * @param {string[]} ids
+     * @param {string} finding
      * @param {boolean} dismissed
+     * @param {BreachedSites} sites
      * @returns {Promise<void>}
      */
-    setDismissed(vault, id, dismissed) {
-        const val3 = +dismissed;
-        let ptr0, len0, ptr1, len1;
+    setDismissed(vault, ids, finding, dismissed, sites) {
+        _assertClass(sites, BreachedSites);
+        const val4 = +dismissed;
+        let ptr0, len0, ptr1, len1, ptr2, len2;
         try {
             ptr0 = passStringToWasm0(vault, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
             len0 = WASM_VECTOR_LEN;
-            ptr1 = passStringToWasm0(id, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+            ptr1 = passArrayJsValueToWasm0(ids, wasm.__wbindgen_malloc);
             len1 = WASM_VECTOR_LEN;
+            ptr2 = passStringToWasm0(finding, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+            len2 = WASM_VECTOR_LEN;
         } catch (e) {
-            if (ptr1) { wasm.__wbindgen_free(ptr1, len1 * 1, 1); }
+            if (ptr2) { wasm.__wbindgen_free(ptr2, len2 * 1, 1); }
+            if (ptr1) { wasm.__externref_drop_slice(ptr1, len1); wasm.__wbindgen_free(ptr1, len1 * 4, 4); }
             if (ptr0) { wasm.__wbindgen_free(ptr0, len0 * 1, 1); }
             throw e;
         }
-        const ret = wasm.account_setDismissed(this.__wbg_ptr, ptr0, len0, ptr1, len1, val3);
+        const ret = wasm.account_setDismissed(this.__wbg_ptr, ptr0, len0, ptr1, len1, ptr2, len2, val4, sites.__wbg_ptr);
         return ret;
     }
     /**
@@ -2121,6 +2152,48 @@ export class Account {
     }
 }
 if (Symbol.dispose) Account.prototype[Symbol.dispose] = Account.prototype.free;
+
+/**
+ * Have I Been Pwned's list of breached sites (`plaintext_client::breached_sites`), for `Watchtower::report`: the whole
+ * list, so nobody learns which sites a person has.
+ */
+export class BreachedSites {
+    static __wrap(ptr) {
+        const obj = Object.create(BreachedSites.prototype);
+        obj.__wbg_ptr = ptr;
+        BreachedSitesFinalization.register(obj, obj.__wbg_ptr, obj);
+        return obj;
+    }
+    __destroy_into_raw() {
+        const ptr = this.__wbg_ptr;
+        this.__wbg_ptr = 0;
+        BreachedSitesFinalization.unregister(this);
+        return ptr;
+    }
+    free() {
+        const ptr = this.__destroy_into_raw();
+        wasm.__wbg_breachedsites_free(ptr, 0);
+    }
+    /**
+     * `fetch` as in `Watchtower::breaches`.
+     * @param {Function} fetch
+     * @returns {Promise<BreachedSites>}
+     */
+    static load(fetch) {
+        const ret = wasm.breachedsites_load(fetch);
+        return ret;
+    }
+    /**
+     * None of them, while the breach check is off.
+     */
+    constructor() {
+        const ret = wasm.breachedsites_new();
+        this.__wbg_ptr = ret;
+        BreachedSitesFinalization.register(this, this.__wbg_ptr, this);
+        return this;
+    }
+}
+if (Symbol.dispose) BreachedSites.prototype[Symbol.dispose] = BreachedSites.prototype.free;
 
 /**
  * What opens an account's history of generated values (DESIGN "Generated values"), on its own so a call that holds the
@@ -2645,6 +2718,14 @@ export class Watchtower {
         }
     }
     /**
+     * Look for breached sites too, by this list.
+     * @param {BreachedSites} sites
+     */
+    breachedSites(sites) {
+        _assertClass(sites, BreachedSites);
+        wasm.watchtower_breachedSites(this.__wbg_ptr, sites.__wbg_ptr);
+    }
+    /**
      * See `breaches`, as JSON. `fetch` is `fetch(method, url)` resolving to
      * `[status, Uint8Array]`; one that throws (Plaintext locked) stops it.
      * @param {Function} fetch
@@ -2653,22 +2734,6 @@ export class Watchtower {
     breaches(fetch) {
         const ret = wasm.watchtower_breaches(this.__wbg_ptr, fetch);
         return ret;
-    }
-    /**
-     * See `watch_dismissed`, as JSON.
-     * @returns {string}
-     */
-    dismissed() {
-        let deferred1_0;
-        let deferred1_1;
-        try {
-            const ret = wasm.watchtower_dismissed(this.__wbg_ptr);
-            deferred1_0 = ret[0];
-            deferred1_1 = ret[1];
-            return getStringFromWasm0(ret[0], ret[1]);
-        } finally {
-            wasm.__wbindgen_free(deferred1_0, deferred1_1, 1);
-        }
     }
     constructor() {
         const ret = wasm.watchtower_new();
@@ -3302,6 +3367,10 @@ function __wbg_get_imports() {
             const ret = arg0.apply(arg1, arg2);
             return ret;
         }, arguments); },
+        __wbg_breachedsites_new: function(arg0) {
+            const ret = BreachedSites.__wrap(arg0);
+            return ret;
+        },
         __wbg_call_40b008ba32f73991: function() { return handleError(function (arg0, arg1) {
             const ret = arg0.call(arg1);
             return ret;
@@ -3469,7 +3538,7 @@ function __wbg_get_imports() {
             return ret;
         },
         __wbindgen_generic_0000000000000001: function(arg0, arg1) {
-            // Cast intrinsic for `Closure(Closure { owned: true, function: Function { arguments: [Externref], shim_idx: 67, ret: Result(Unit), inner_ret: Some(Result(Unit)) }, mutable: true }) -> Externref`.
+            // Cast intrinsic for `Closure(Closure { owned: true, function: Function { arguments: [Externref], shim_idx: 73, ret: Result(Unit), inner_ret: Some(Result(Unit)) }, mutable: true }) -> Externref`.
             const ret = makeMutClosure(arg0, arg1, wasm_bindgen_8b2cccb8a4205336___convert__closures_____invoke___wasm_bindgen_8b2cccb8a4205336___JsValue__core_6a51abefd5362b2___result__Result_____wasm_bindgen_8b2cccb8a4205336___JsError___true_);
             return ret;
         },
@@ -3512,6 +3581,9 @@ function wasm_bindgen_8b2cccb8a4205336___convert__closures_____invoke___js_sys_c
 const AccountFinalization = (typeof FinalizationRegistry === 'undefined')
     ? { register: () => {}, unregister: () => {} }
     : new FinalizationRegistry(ptr => wasm.__wbg_account_free(ptr, 1));
+const BreachedSitesFinalization = (typeof FinalizationRegistry === 'undefined')
+    ? { register: () => {}, unregister: () => {} }
+    : new FinalizationRegistry(ptr => wasm.__wbg_breachedsites_free(ptr, 1));
 const GeneratedFinalization = (typeof FinalizationRegistry === 'undefined')
     ? { register: () => {}, unregister: () => {} }
     : new FinalizationRegistry(ptr => wasm.__wbg_generated_free(ptr, 1));

@@ -96,6 +96,7 @@
     <string name="t_8e2f412438af">Födelsedatum</string>
     <string name="t_00def9ca4704">Bitwarden (.json)</string>
     <string name="t_e24f1bebec65">Läckta</string>
+    <string name="t_32f11636b4c3">Webbplatser med dataläckor</string>
     <string name="t_c562731191ed">CSV (Chrome, Firefox, Safari, andra)</string>
     <string name="t_0718f49a798c">Kan ändra</string>
     <string name="t_cb0ab3da0580">Kan redigera</string>
@@ -109,11 +110,12 @@
     <string name="t_64fbd995d3b6">Byt</string>
     <string name="t_8c684290ce0b">Byt lösenord</string>
     <string name="t_63e32914d13d">Ändrade vad {name} får göra</string>
+    <string name="t_070aedd7e664">Ändrad {date}</string>
     <string name="t_4179d17051e3">Ändrar och slår ihop objekt, raderar inga (sammanslagna kopior hamnar i Arkiv)</string>
     <string name="t_3b0476dcc5e8">Ändringar i det som inte har nått servern än går förlorade.</string>
     <string name="t_a21cac4fdd03">Ändringar som väntar på synkronisering</string>
     <string name="t_b6f59f08fd6d">Tecken</string>
-    <string name="t_a96490413913">Sök efter läckta lösenord</string>
+    <string name="t_d52142ae3216">Sök efter läckta lösenord och webbplatser</string>
     <plurals name="t_b507d55673ac">
         <item quantity="one">Kontrollerar {n} objekt…</item>
         <item quantity="other">Kontrollerar {n} objekt…</item>
@@ -223,7 +225,9 @@
     <string name="t_fa8fc0432141">Släng ändringar</string>
     <string name="t_4cd0172b9fca">Vill du slänga dina ändringar?</string>
     <string name="t_70afe9eff3f2">Avfärda</string>
+    <string name="t_1d5200e8e2f6">Avfärda detta för {title}</string>
     <string name="t_e8db5f4582e5">Avfärdade</string>
+    <string name="t_640c4fe05392">Avfärdat för {title}</string>
     <string name="t_e214b8a29923">Dokument</string>
     <string name="t_687c82861c95">Dokument</string>
     <string name="t_5fd18784d69b">Importera inte från den appen igen: då läggs objekten till två gånger.</string>
@@ -238,6 +242,7 @@
         <item quantity="other">{n} oskickade ändringar har slängts</item>
     </plurals>
     <string name="t_9afe24a7846e">Om du slänger dem laddas valvet ned från servern igen. Kopiera först ut det du vill behålla.</string>
+    <string name="t_889a9cca7b59">Dubbletter</string>
     <string name="t_212a304f67fc">Varje kod loggar in en gång i stället för din säkerhetsnyckel. Skriv ned dem nu och förvara dem åtskilda från dina säkerhetsnycklar: de visas inte igen.</string>
     <string name="t_d68f88450b31">Varje gång den startar väntar den på att du tillåter den i din inkorg</string>
     <string name="t_5301648dcf6b">Redigera</string>
@@ -253,8 +258,11 @@
     <string name="t_ee0137b66e2b">Alla valv</string>
     <string name="t_57010e2e5885">Alla på den här servern</string>
     <string name="t_59dba69289bd">Allt, som någon som kan visa</string>
+    <string name="t_3a0e54982d6e">Har gått ut eller går snart ut</string>
+    <string name="t_7cd25a6a9d20">Gick ut {date}</string>
     <string name="t_a99be3da0c9d">Går ut</string>
-    <string name="t_dde25e8fde22">Går ut: {date}</string>
+    <string name="t_dde25e8fde22">Går ut {date}</string>
+    <string name="t_b98d67213b38">Går ut</string>
     <string name="t_6b440cd50680">Utgångsdatum</string>
     <string name="t_f3e4fadb9e37">Exportera</string>
     <string name="t_9e0307515e88">Exportera till en Bitwarden-fil</string>
@@ -352,10 +360,12 @@
     <string name="t_f09b5d564f83">{name} har bjudits in.</string>
     <string name="t_478832afa8bb">Utfärdat</string>
     <string name="t_25f40d65c0b7">Utfärdande land</string>
+    <string name="t_33e03f3ecba9">Plaintext laddar också ner Have I Been Pwneds lista över webbplatser med dataläckor och jämför den med dina objekt här, så att ingen får veta vilka webbplatser du använder.</string>
     <string name="t_55d2681b6857">Förfrågan kom från {ip}.</string>
     <string name="t_519e165fd817">Den kan inte ändra valvet</string>
     <string name="t_dd3293eeaaee">Den tas bort från alla objekt som har den. Varje objekt behåller sin tidigare version i sin historik.</string>
     <string name="t_5dbd6e5b5023">Det räknas mot ditt lagringsutrymme: om ingen av de andra har plats för det raderas det för alla.</string>
+    <string name="t_e47962269e8e">Det får allt som de andra har och som det självt saknar. De andra hamnar i Nyligen raderade.</string>
     <string name="t_1188159ad8b1">Den har inga av dina valv.</string>
     <string name="t_916921553d9f">Den döljs automatiskt om en minut.</string>
     <string name="t_a9934aa7b31f">Inloggningen är inte sparad för {name}. Fyll bara i den om det är här du använder den.</string>
@@ -451,6 +461,14 @@
     <string name="t_1cb449c11266">Medlemmar</string>
     <string name="t_53bc9670e723">Medlemskap</string>
     <string name="t_e351fc50739c">Medlemskap</string>
+    <string name="t_ea8f0d02371e">Slå ihop</string>
+    <string name="t_c4047aa02718">Slå ihop kopiorna av {title}</string>
+    <plurals name="t_b187b05c2093">
+        <item quantity="one">Slå ihop {n} objekt?</item>
+        <item quantity="other">Slå ihop {n} objekt till ett?</item>
+    </plurals>
+    <string name="t_eecd403b9dfa">Sammanslaget i {title}</string>
+    <string name="t_f655932a6da6">Slå ihop…</string>
     <string name="t_176f9c52f29f">Månad och år</string>
     <string name="t_a1e34f91579d">Fler åtgärder</string>
     <string name="t_f86e8b756073">Fler valv för {name}</string>
@@ -499,6 +517,7 @@
     <string name="t_f4e12416c6b8">Inga objekt</string>
     <string name="t_4eeecae294d4">Ingen inloggning med engångskod har sparats för {name} än. Sök för att fylla i en annan inloggning.</string>
     <string name="t_982419b33724">Ingen e-postapp öppnades, så adressen och uppgifterna har kopierats: klistra in dem i ett e-postmeddelande.</string>
+    <string name="t_ca7d9e54b112">Ingen lösennyckel</string>
     <string name="t_50224ddd712e">Ingen plats</string>
     <string name="t_0ebedf366f8e">Inga delningslänkar är öppna just nu. Öppna ett objekt och välj Dela för att skapa en.</string>
     <string name="t_7199f93c9cd9">Inga valv</string>
@@ -556,6 +575,7 @@
     <string name="t_8834f28507a4">Andra inloggningar</string>
     <string name="t_51e174d34b4b">Ägare kan inte ha ett utgångsdatum; ge dem i stället redigeringsåtkomst med ett utgångsdatum.</string>
     <string name="t_3adadd31e712">PIN-kod</string>
+    <string name="t_d82fa4747abc">Lösennyckel finns</string>
     <string name="t_20fc1dc97060">Lösennyckeln har raderats</string>
     <string name="t_8bd4eac13adf">Lösennyckel för {site} tillagd</string>
     <string name="t_135d13c07aec">Lösennyckel för {site} borttagen</string>
@@ -765,6 +785,7 @@
     <string name="t_044b852f30b6">Visa lösenord</string>
     <string name="t_ec2cd05235df">Visa koden</string>
     <string name="t_4f7efc7a19e2">Visa inloggningskoden</string>
+    <string name="t_b55235851a3f">Visa detta för {title} igen</string>
     <string name="t_d221a0485c51">Visa {label} i stor text</string>
     <string name="t_037d382ab4ef">Visar bara titeln</string>
     <string name="t_fdf6a8d33d0b">Visar: {what}</string>
@@ -889,6 +910,7 @@
     <string name="t_71583fc9c71b">Säkerhetsnyckeln berördes inte i tid. Försök igen.</string>
     <string name="t_3ddeeaac9af3">Säkerhetsnyckelns egen FIDO2-PIN, inte ditt lösenord.</string>
     <string name="t_0ff19029c057">Säkerhetsnyckelns egen FIDO2-PIN, inte ditt lösenord: nyckeln frågar efter den innan den skapar en inloggning. Lämna fältet tomt om säkerhetsnyckeln inte har någon.</string>
+    <string name="t_2c4adbdded4e">Listorna över webbplatser med dataläckor och webbplatser som tar emot lösennycklar kommer från Have I Been Pwned och 2factorauth (CC BY 4.0).</string>
     <string name="t_55beb5715c0b">Siffrorna stämmer</string>
     <string name="t_cd0500945c03">De du har nu slutar fungera</string>
     <string name="t_3f1d841a5e51">Sidan som öppnar delade länkar. Om du hostar en egen kopia anger du dess adress här; hosta den aldrig på din valvserver.</string>
@@ -903,6 +925,7 @@
     <string name="t_bd8d0b0fe173">Valvet får en ny nyckel, så agentens nyckel kan inte öppna något som läggs till från och med nu.</string>
     <string name="t_69ade085c307">Valvet får en ny nyckel, så personen kan inte öppna något som läggs till från och med nu. Det personen redan har sett kan fortfarande finnas på personens enheter.</string>
     <string name="t_737972491c2e">Valvets namn eller beskrivning har ändrats</string>
+    <string name="t_849faea67a53">Lösenorden är olika. Lösenordet i objektet du behåller fortsätter att användas, och de andra hamnar i dess lösenordshistorik.</string>
     <string name="t_7ddd5e45802e">Personens användarnamn</string>
     <string name="t_6f6381adb921">Då slutförs en inloggning bara med en säkerhetsnyckel som enheten som loggar in ber om (Plaintext-CLI:n, webbläsartillägget, Plaintext-apparna eller webbappen på din servers egen adress), eller med en återställningskod, så ingen kan lura dig att godkänna deras. En iPad behöver då en återställningskod för att logga in, utom på Plaintext Cloud. När du slår på det loggas de enheter ut som din säkerhetsnyckel inte släppte in.</string>
     <string name="t_f1791bb38227">Det finns ingen enskild sparad inloggning på den här webbplatsen för det lösenordet.</string>
@@ -936,6 +959,8 @@
     <string name="t_c315216a451b">Den här enheten loggades ut. Ange ditt lösenord för att logga in igen.</string>
     <string name="t_86f6aa06140d">Den här enhetens kopia av den hemliga nyckeln tillhör inte det här kontot: logga in igen med ditt nödkit.</string>
     <string name="t_51e97723d3bc">Den sparade kopian på den här enheten kunde inte läsas, så den ersattes med serverns</string>
+    <string name="t_62ec70e39d26">Detta gick ut {date}. Uppdatera det, eller arkivera det om du inte behöver det längre.</string>
+    <string name="t_e3bc6c52e238">Detta går ut {date}.</string>
     <string name="t_0bb512910b96">Det här har gått ut.</string>
     <string name="t_aa692e2e5632">Det här är en webbsida i en app, {name}, och Plaintext kan inte kontrollera dess adress. Fyll bara i inloggningen om det är här du använder den.</string>
     <string name="t_26795081276a">Det här är enda gången nyckeln visas. Spara den där agenten körs; den som har den agerar som {name}.</string>
@@ -949,6 +974,10 @@
     <string name="t_3599e60bd8ac">Säkerhetsnyckelns PIN-kod är spärrad efter för många felaktiga försök. Om du återställer dess FIDO2-app (till exempel med Yubico Authenticator) häver du spärren, men då raderas dess andra FIDO2-inloggningar.</string>
     <string name="t_4a145bea7e04">Inloggningen har ingen engångskod att fylla i.</string>
     <string name="t_a182d3b55f62">Inloggningen har inget att fylla i här.</string>
+    <plurals name="t_fb27388eadc3">
+        <item quantity="one">Detta ser ut som en kopia av {n} annat objekt i det här valvet. Watchtower kan slå ihop dem.</item>
+        <item quantity="other">Detta ser ut som en kopia av {n} andra objekt i det här valvet. Watchtower kan slå ihop dem.</item>
+    </plurals>
     <string name="t_3b38e20f04ee">Det ser till att din server inte kan byta ut personens nyckel mot sin egen. Jämför siffrorna på plats eller under ett samtal, eller skanna varandras koder.</string>
     <string name="t_e40477f3a1ec">Sidan har ingen webbadress att spara.</string>
     <plurals name="t_ea29fc6ad2ba">
@@ -970,6 +999,7 @@
     <string name="t_938f109bdb8a">Inloggningen tog för lång tid. Lås upp igen för att börja om.</string>
     <string name="t_95faa76ae3d2">Inloggningens sparade tillstånd är skadat; logga in igen.</string>
     <string name="t_b9aeca2d5897">Den här webbplatsen erbjuder tvåstegsverifiering. Lägg till en engångskod.</string>
+    <string name="t_16fb3eab477c">Den här webbplatsen tar emot lösennycklar. Du kan skapa en i inställningarna för ditt konto där.</string>
     <string name="t_cad9c4dace88">Du och dina agenter tas bort från valvet. Om ingen annan använder det raderas det med allt innehåll.</string>
     <string name="t_1e2922868b61">Det här valvet kan inte delas: det innehåller inloggningen för ditt Plaintext-konto, med dess hemliga nyckel.</string>
     <string name="t_bd0299a63ac9">Valvet ändrades under tiden. Försök igen.</string>
@@ -1068,6 +1098,7 @@
     <string name="t_89e185c01d0d">Det som finns i den försvinner för gott. Lösenord som du har sparat finns kvar i dina valv.</string>
     <string name="t_45dda0cb4d44">Var finns dina valv?</string>
     <string name="t_991367efc145">Var det hamnar</string>
+    <string name="t_478155808b4c">Vilket vill du behålla?</string>
     <string name="t_47b45c329e6b">Vem som läste det, sparade eller raderade objekt och ändrade vem som har åtkomst</string>
     <string name="t_780ff71c8f1f">Wi-Fi</string>
     <string name="t_25c835a2db6a">Wi-Fi-nätverk</string>
@@ -1166,6 +1197,7 @@
     <string name="t_ef3cdda2ce89">något som servern skickade stämmer inte, så inget ändrades</string>
     <string name="t_7df0bf92a043">SSH-nyckel</string>
     <string name="t_ccc084f7d38e">taggade {tags}</string>
+    <string name="t_8da0ea9e14a9">det går inte att avfärda</string>
     <string name="t_19f46faf03f7">ändringen av säkerhetsnycklarna har fel format</string>
     <string name="t_6f2be1fa7eb1">koden har gått ut eller redan använts: visa en ny på den nya enheten</string>
     <string name="t_b809a510dca2">det är ingen verifieringskod från Plaintext</string>
@@ -1302,6 +1334,7 @@
     <string name="t_86049e8260fe">{seats}, betalningen gick ut {date}.</string>
     <string name="t_014b5a6ad2c9">{seats}, inte betalt än.</string>
     <string name="t_6eaa4fa011b0">{seats}, betalt till {date}.</string>
+    <string name="t_ee4a8388cf35">{site} hade en dataläcka {date}, efter att det här lösenordet angavs. Byt det.</string>
     <string name="t_05b98ae02b57">{site} i {app}</string>
     <string name="t_5fc8f51e47e7">{team} har raderats.</string>
     <string name="t_2c4868fe865b">{title} har ingen engångskod att fylla i.</string>

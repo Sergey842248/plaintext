@@ -590,6 +590,21 @@ pub fn breach_count<T: Transport>(t: &T, password: &str) -> Result<u64> {
     block_on(breach_count_async(t, password))
 }
 
+/// Have I Been Pwned itself, whose list of breached sites `breached_sites` downloads.
+pub const SITES_API: &str = "https://haveibeenpwned.com";
+
+/// Have I Been Pwned's whole list of data breaches (`SiteBreaches::parse`), through `t` (a transport for `SITES_API`).
+/// It's the same request for everyone and names no site: which of them a person has is worked out on the device.
+pub async fn breached_sites_async<T: AsyncTransport>(t: &T) -> Result<plaintext_core::findings::SiteBreaches> {
+    let (status, body) = t.fetch("GET", "/api/v3/breaches", None, None).await?;
+    let list = (status == 200).then(|| plaintext_core::findings::SiteBreaches::parse(&body)).flatten();
+    list.ok_or(Error::Server(status, "the list of breached sites isn't available right now".into()))
+}
+
+pub fn breached_sites<T: Transport>(t: &T) -> Result<plaintext_core::findings::SiteBreaches> {
+    block_on(breached_sites_async(t))
+}
+
 /// What the server allows before anyone signs in (open signup, setup code).
 pub fn server_info<T: Transport>(t: &T) -> Result<ServerInfo> {
     call(t, "GET", "/v1/info", None, NONE)
@@ -1514,7 +1529,7 @@ impl<T: AsyncTransport> Session<T> {
     /// last file listing; until one, the device's alone). Recently Deleted stamps and
     /// clamps by the later and purges by the earlier, so one wrong clock can make an
     /// item stay longer, never shorter.
-    fn clocks_ms(&self) -> (u64, u64) {
+    pub fn clocks_ms(&self) -> (u64, u64) {
         let (device, server) = (now_ms(), now_ms().saturating_add_signed(self.clock_offset.unwrap_or(0)));
         (device.min(server), device.max(server))
     }
@@ -2589,13 +2604,20 @@ impl<T: AsyncTransport> Session<T> {
         self.put_item_async(vault, id, it).await
     }
 
-    /// Dismiss a Watchtower finding on an item, or show it again, and push. It's
-    /// saved with the item (`Item::watchtower_exclusions`), so it holds on every
-    /// device, without a new version. Offline, it waits here like any change.
-    pub async fn set_dismissed_async(&mut self, vault: &Hex, id: Hex, finding: &plaintext_core::tools::Finding, dismissed: bool) -> Result<()> {
-        let mut it = self.vaults.get(vault).and_then(|v| v.get(&id)).cloned().ok_or(Error::NotFound("that item".into()))?;
-        it.exclude(finding.name(), dismissed);
-        self.put_item_async(vault, id, it).await
+    /// Dismiss a Watchtower finding on items of one vault (each of a group of copies, else one), or show it again, and
+    /// push. It's saved with the item (`Item::watchtower_exclusions`), so it holds on every device, without a new
+    /// version. Offline, it waits here like any change. `sites` is for a breached site: what's dismissed is the breaches
+    /// it had then.
+    pub async fn set_dismissed_async(&mut self, vault: &Hex, ids: &[Hex], finding: plaintext_core::tools::Finding, dismissed: bool, sites: &plaintext_core::findings::SiteBreaches) -> Result<()> {
+        let now = plaintext_core::tools::Now { ms: self.clocks_ms().1, breaches: sites };
+        let v = self.vaults.get(vault).ok_or(Error::NotFound("that item".into()))?;
+        let mut items = vec![];
+        for id in ids {
+            let mut it = v.get(id).cloned().ok_or(Error::NotFound("that item".into()))?;
+            it.exclude(&finding, dismissed, now);
+            items.push((*id, it));
+        }
+        self.change_async(vault, |v| items.into_iter().for_each(|(id, it)| v.put(id, it))).await
     }
 
     /// Bring back an earlier version of an item (`index` into its `history`) and
@@ -4598,8 +4620,8 @@ impl<T: Transport> Session<T> {
     }
 
     /// See `set_dismissed_async`.
-    pub fn set_dismissed(&mut self, vault: &Hex, id: Hex, finding: &plaintext_core::tools::Finding, dismissed: bool) -> Result<()> {
-        block_on(self.set_dismissed_async(vault, id, finding, dismissed))
+    pub fn set_dismissed(&mut self, vault: &Hex, ids: &[Hex], finding: plaintext_core::tools::Finding, dismissed: bool, sites: &plaintext_core::findings::SiteBreaches) -> Result<()> {
+        block_on(self.set_dismissed_async(vault, ids, finding, dismissed, sites))
     }
 
     /// See `remove_passkey_async`.

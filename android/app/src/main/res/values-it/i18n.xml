@@ -96,6 +96,7 @@
     <string name="t_8e2f412438af">Data di nascita</string>
     <string name="t_00def9ca4704">Bitwarden (.json)</string>
     <string name="t_e24f1bebec65">Compromesse</string>
+    <string name="t_32f11636b4c3">Siti violati</string>
     <string name="t_c562731191ed">CSV (Chrome, Firefox, Safari, altri)</string>
     <string name="t_0718f49a798c">Può cambiare</string>
     <string name="t_cb0ab3da0580">Può modificare</string>
@@ -109,11 +110,12 @@
     <string name="t_64fbd995d3b6">Cambia</string>
     <string name="t_8c684290ce0b">Cambia password</string>
     <string name="t_63e32914d13d">Hai cambiato ciò che può fare {name}</string>
+    <string name="t_070aedd7e664">Modificato: {date}</string>
     <string name="t_4179d17051e3">Modifica e unisce elementi, non ne elimina nessuno (le copie unite vanno in Archivio)</string>
     <string name="t_3b0476dcc5e8">Le modifiche che non hanno ancora raggiunto il server andranno perse.</string>
     <string name="t_a21cac4fdd03">Modifiche in attesa di sincronizzazione</string>
     <string name="t_b6f59f08fd6d">Caratteri</string>
-    <string name="t_a96490413913">Cerca password compromesse</string>
+    <string name="t_d52142ae3216">Cerca password e siti compromessi</string>
     <plurals name="t_b507d55673ac">
         <item quantity="one">Controllo di {n} elemento…</item>
         <item quantity="other">Controllo di {n} elementi…</item>
@@ -223,7 +225,9 @@
     <string name="t_fa8fc0432141">Scarta modifiche</string>
     <string name="t_4cd0172b9fca">Scartare le modifiche?</string>
     <string name="t_70afe9eff3f2">Ignora</string>
+    <string name="t_1d5200e8e2f6">Ignora per {title}</string>
     <string name="t_e8db5f4582e5">Ignorati</string>
+    <string name="t_640c4fe05392">Ignorato per {title}</string>
     <string name="t_e214b8a29923">Documento</string>
     <string name="t_687c82861c95">Documenti</string>
     <string name="t_5fd18784d69b">Non importare di nuovo da quell’app: gli elementi verrebbero aggiunti due volte.</string>
@@ -238,6 +242,7 @@
         <item quantity="other">Scartate {n} modifiche non inviate</item>
     </plurals>
     <string name="t_9afe24a7846e">Scartarle scarica di nuovo la cassaforte dal server. Prima copia altrove tutto ciò che vuoi conservare.</string>
+    <string name="t_889a9cca7b59">Duplicati</string>
     <string name="t_212a304f67fc">Ognuno consente un accesso al posto della tua chiave di sicurezza. Annotali subito e conservali lontano dalle tue chiavi di sicurezza: non verranno mostrati di nuovo.</string>
     <string name="t_d68f88450b31">Ogni volta che si avvia, attende che tu lo consenta in In arrivo</string>
     <string name="t_5301648dcf6b">Modifica</string>
@@ -253,8 +258,11 @@
     <string name="t_ee0137b66e2b">Tutte le casseforti</string>
     <string name="t_57010e2e5885">Tutti su questo server</string>
     <string name="t_59dba69289bd">Tutto, come chi può visualizzare</string>
+    <string name="t_3a0e54982d6e">Scaduti o in scadenza</string>
+    <string name="t_7cd25a6a9d20">Scaduto: {date}</string>
     <string name="t_a99be3da0c9d">Scadenza</string>
     <string name="t_dde25e8fde22">Scade: {date}</string>
+    <string name="t_b98d67213b38">In scadenza</string>
     <string name="t_6b440cd50680">Data di scadenza</string>
     <string name="t_f3e4fadb9e37">Esporta</string>
     <string name="t_9e0307515e88">Esporta in un file Bitwarden</string>
@@ -352,10 +360,12 @@
     <string name="t_f09b5d564f83">{name} invitato.</string>
     <string name="t_478832afa8bb">Data di rilascio</string>
     <string name="t_25f40d65c0b7">Paese di rilascio</string>
+    <string name="t_33e03f3ecba9">Scarica anche l’elenco dei siti violati di Have I Been Pwned e lo confronta qui con i tuoi elementi, così nessuno viene a sapere quali siti usi.</string>
     <string name="t_55d2681b6857">La richiesta proviene da {ip}.</string>
     <string name="t_519e165fd817">Non può cambiare la cassaforte</string>
     <string name="t_dd3293eeaaee">Verrà rimosso da tutti gli elementi che lo hanno. Ogni elemento conserva la versione precedente nella sua cronologia.</string>
     <string name="t_5dbd6e5b5023">Occupa il tuo spazio di archiviazione: se nessuno degli altri ha spazio per ospitarla, verrà eliminata per tutti.</string>
+    <string name="t_e47962269e8e">Riceve tutto ciò che gli altri hanno e che a lui manca. Gli altri vanno in Eliminati di recente.</string>
     <string name="t_1188159ad8b1">Non ha nessuna delle tue casseforti.</string>
     <string name="t_916921553d9f">Si nasconde da solo tra un minuto.</string>
     <string name="t_a9934aa7b31f">Non è salvato per {name}. Compilalo solo se è qui che lo usi.</string>
@@ -451,6 +461,14 @@
     <string name="t_1cb449c11266">Membri</string>
     <string name="t_53bc9670e723">Tessera</string>
     <string name="t_e351fc50739c">Tessere</string>
+    <string name="t_ea8f0d02371e">Unisci</string>
+    <string name="t_c4047aa02718">Unisci le copie di {title}</string>
+    <plurals name="t_b187b05c2093">
+        <item quantity="one">Unire {n} elemento?</item>
+        <item quantity="other">Unire {n} elementi in uno solo?</item>
+    </plurals>
+    <string name="t_eecd403b9dfa">Unito a {title}</string>
+    <string name="t_f655932a6da6">Unisci…</string>
     <string name="t_176f9c52f29f">Mese e anno</string>
     <string name="t_a1e34f91579d">Altre azioni</string>
     <string name="t_f86e8b756073">Altre casseforti per {name}</string>
@@ -499,6 +517,7 @@
     <string name="t_f4e12416c6b8">Nessun elemento</string>
     <string name="t_4eeecae294d4">Non c’è ancora nessun login con codice monouso salvato per {name}. Cerca per compilare un altro login.</string>
     <string name="t_982419b33724">Non si è aperta nessuna app di posta, quindi l’indirizzo e i dettagli sono stati copiati: incollali in un’email.</string>
+    <string name="t_ca7d9e54b112">Senza passkey</string>
     <string name="t_50224ddd712e">Nessun posto</string>
     <string name="t_0ebedf366f8e">In questo momento non ci sono link di condivisione aperti. Per crearne uno, apri un elemento e scegli Condividi.</string>
     <string name="t_7199f93c9cd9">Nessuna cassaforte</string>
@@ -556,6 +575,7 @@
     <string name="t_8834f28507a4">Altri login</string>
     <string name="t_51e174d34b4b">I proprietari non possono avere una scadenza; dai loro invece l’accesso in modifica con una scadenza.</string>
     <string name="t_3adadd31e712">PIN</string>
+    <string name="t_d82fa4747abc">Passkey disponibile</string>
     <string name="t_20fc1dc97060">Passkey eliminata</string>
     <string name="t_8bd4eac13adf">Passkey per {site} aggiunta</string>
     <string name="t_135d13c07aec">Passkey per {site} rimossa</string>
@@ -765,6 +785,7 @@
     <string name="t_044b852f30b6">Mostra password</string>
     <string name="t_ec2cd05235df">Mostra il codice</string>
     <string name="t_4f7efc7a19e2">Mostra il codice di accesso</string>
+    <string name="t_b55235851a3f">Mostra di nuovo per {title}</string>
     <string name="t_d221a0485c51">Mostra {label} in caratteri grandi</string>
     <string name="t_037d382ab4ef">Mostra solo il titolo</string>
     <string name="t_fdf6a8d33d0b">Mostra: {what}</string>
@@ -889,6 +910,7 @@
     <string name="t_71583fc9c71b">La chiave di sicurezza non è stata toccata in tempo. Riprova.</string>
     <string name="t_3ddeeaac9af3">Il PIN FIDO2 della chiave di sicurezza stessa, non la tua password.</string>
     <string name="t_0ff19029c057">Il PIN FIDO2 della chiave di sicurezza stessa, non la tua password: la chiave lo chiede prima di creare un login. Lascialo vuoto se la tua chiave di sicurezza non ne ha uno.</string>
+    <string name="t_2c4adbdded4e">Gli elenchi dei siti violati e dei siti che accettano le passkey provengono da Have I Been Pwned e 2factorauth (CC BY 4.0).</string>
     <string name="t_55beb5715c0b">I numeri corrispondono</string>
     <string name="t_cd0500945c03">Quelli che hai ora smetteranno di funzionare</string>
     <string name="t_3f1d841a5e51">La pagina che apre i link condivisi. Se ospiti una tua copia, inserisci qui il suo indirizzo; non ospitarla mai sul server delle tue casseforti.</string>
@@ -903,6 +925,7 @@
     <string name="t_bd8d0b0fe173">La cassaforte riceve una nuova chiave, quindi la sua chiave non potrà aprire nulla di ciò che verrà aggiunto d’ora in poi.</string>
     <string name="t_69ade085c307">La cassaforte riceve una nuova chiave, quindi non potrà aprire nulla di ciò che verrà aggiunto d’ora in poi. Quello che ha già visto potrebbe restare sui suoi dispositivi.</string>
     <string name="t_737972491c2e">Il nome o la descrizione della cassaforte sono cambiati</string>
+    <string name="t_849faea67a53">Le password sono diverse. Quella dell’elemento che tieni resta in uso e le altre vanno nella sua cronologia password.</string>
     <string name="t_7ddd5e45802e">Il suo nome utente</string>
     <string name="t_6f6381adb921">A quel punto solo una chiave di sicurezza richiesta dal dispositivo che sta accedendo (la CLI di Plaintext, l’estensione del browser, le app Plaintext o la web app all’indirizzo del tuo server), o un codice di recupero, completa un accesso, così nessuno può ingannarti per fartene approvare uno suo. Un iPad avrà quindi bisogno di un codice di recupero per accedere, tranne che su Plaintext Cloud. Attivarlo disconnette i dispositivi che la tua chiave di sicurezza non ha fatto entrare.</string>
     <string name="t_f1791bb38227">Su questo sito non c’è un solo login salvato per quella password.</string>
@@ -936,6 +959,8 @@
     <string name="t_c315216a451b">Questo dispositivo è stato disconnesso. Inserisci la tua password per accedere di nuovo.</string>
     <string name="t_86f6aa06140d">La copia della chiave segreta su questo dispositivo non è di questo account: accedi di nuovo con il tuo kit di emergenza.</string>
     <string name="t_51e97723d3bc">Non è stato possibile leggere la copia salvata su questo dispositivo, quindi è stata sostituita con quella del server</string>
+    <string name="t_62ec70e39d26">È scaduto il {date}. Aggiornalo, oppure archivialo se non ti serve più.</string>
+    <string name="t_e3bc6c52e238">Scade il {date}.</string>
     <string name="t_0bb512910b96">È scaduto.</string>
     <string name="t_aa692e2e5632">Questa è una pagina web all’interno di un’app, {name}, e Plaintext non può verificarne l’indirizzo. Compila il login solo se è qui che lo usi.</string>
     <string name="t_26795081276a">Viene mostrata solo questa volta. Conservala dove gira l’agente; chiunque la possieda agisce come {name}.</string>
@@ -949,6 +974,10 @@
     <string name="t_3599e60bd8ac">Il PIN di questa chiave di sicurezza è bloccato dopo troppi tentativi errati. Ripristinare la sua app FIDO2 (ad esempio con Yubico Authenticator) lo sblocca, ma cancella gli altri suoi login FIDO2.</string>
     <string name="t_4a145bea7e04">Questo login non ha nessun codice monouso da compilare.</string>
     <string name="t_a182d3b55f62">Questo login non ha nulla da compilare qui.</string>
+    <plurals name="t_fb27388eadc3">
+        <item quantity="one">Sembra una copia di {n} altro elemento di questa cassaforte. Watchtower può unirli.</item>
+        <item quantity="other">Sembra una copia di altri {n} elementi di questa cassaforte. Watchtower può unirli.</item>
+    </plurals>
     <string name="t_3b38e20f04ee">Così il tuo server non può sostituire la sua chiave con una propria. Confrontate i numeri di persona o durante una chiamata, oppure scansionate a vicenda i vostri codici.</string>
     <string name="t_e40477f3a1ec">Questa pagina non ha un indirizzo web da salvare.</string>
     <plurals name="t_ea29fc6ad2ba">
@@ -970,6 +999,7 @@
     <string name="t_938f109bdb8a">Questo accesso ha richiesto troppo tempo. Sblocca di nuovo per ricominciare.</string>
     <string name="t_95faa76ae3d2">Lo stato salvato di questo accesso è danneggiato; accedi di nuovo.</string>
     <string name="t_b9aeca2d5897">Questo sito offre l’autenticazione a due fattori. Aggiungi un codice monouso.</string>
+    <string name="t_16fb3eab477c">Questo sito accetta le passkey. Puoi crearne una nelle impostazioni del tuo account sul sito.</string>
     <string name="t_cad9c4dace88">Tu e i tuoi agenti uscirete dalla cassaforte. Se nessun altro la usa, verrà eliminata con tutto il suo contenuto.</string>
     <string name="t_1e2922868b61">Questa cassaforte non può essere condivisa: contiene il login del tuo account Plaintext, con la sua chiave segreta.</string>
     <string name="t_bd0299a63ac9">Nel frattempo questa cassaforte è cambiata. Riprova.</string>
@@ -1068,6 +1098,7 @@
     <string name="t_89e185c01d0d">Il suo contenuto sparisce per sempre. Le password che hai salvato restano nelle tue casseforti.</string>
     <string name="t_45dda0cb4d44">Dove sono le tue casseforti?</string>
     <string name="t_991367efc145">Dove finisce</string>
+    <string name="t_478155808b4c">Quale vuoi tenere?</string>
     <string name="t_47b45c329e6b">Chi l’ha letta, ha salvato o eliminato elementi e ha cambiato chi ha accesso</string>
     <string name="t_780ff71c8f1f">Wi-Fi</string>
     <string name="t_25c835a2db6a">Reti Wi-Fi</string>
@@ -1166,6 +1197,7 @@
     <string name="t_ef3cdda2ce89">qualcosa che il server ha inviato non torna, quindi non è stato modificato nulla</string>
     <string name="t_7df0bf92a043">chiave SSH</string>
     <string name="t_ccc084f7d38e">con tag {tags}</string>
+    <string name="t_8da0ea9e14a9">non si può ignorare</string>
     <string name="t_19f46faf03f7">quella modifica alle chiavi di sicurezza non è valida</string>
     <string name="t_6f2be1fa7eb1">quel codice è scaduto o è già stato usato: mostrane uno nuovo sul nuovo dispositivo</string>
     <string name="t_b809a510dca2">quello non è un codice di verifica di Plaintext</string>
@@ -1302,6 +1334,7 @@
     <string name="t_86049e8260fe">{seats}, il pagamento è scaduto il {date}.</string>
     <string name="t_014b5a6ad2c9">{seats}, non ancora pagato.</string>
     <string name="t_6eaa4fa011b0">{seats}, pagato fino al {date}.</string>
+    <string name="t_ee4a8388cf35">{site} ha subito una violazione di dati il {date}, dopo l’impostazione di questa password. Cambiala.</string>
     <string name="t_05b98ae02b57">{site} in {app}</string>
     <string name="t_5fc8f51e47e7">{team} è stato eliminato.</string>
     <string name="t_2c4868fe865b">{title} non ha nessun codice monouso da compilare.</string>

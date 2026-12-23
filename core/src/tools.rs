@@ -1,11 +1,14 @@
 //! Password generator, one-time codes and Watchtower checks. All local: the only
-//! network check (breached passwords) sends just 5 hex chars of a SHA-1 hash.
+//! network checks are the breached passwords, which send just 5 hex chars of a SHA-1
+//! hash, and the list of breached sites, downloaded whole.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
+use std::rc::Rc;
 
 use serde::{Deserialize, Serialize};
 
 use crate::api::Hex;
+use crate::findings::{self, DAY_MS, SiteBreach, SiteBreaches};
 use crate::item::Item;
 
 const WORDS: &str = include_str!("eff_words.txt");
@@ -196,62 +199,190 @@ pub fn breach_count(range_response: &str, suffix: &str) -> u64 {
         .unwrap_or(0)
 }
 
-#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+#[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq)]
 #[serde(rename_all = "snake_case")]
 pub enum Finding {
+    /// A login's site had a data breach after its password was set (`SiteBreaches`, once the person turned the breach
+    /// check on).
+    BreachedSite,
     Weak,
     Reused,
     /// A login on a plain `http://` address.
     Unsecured,
+    /// A field that says when it runs out has a date that's past or close (`findings::expiring`).
+    Expiring,
+    /// Another item in its vault looks like a copy of it (`findings::copies`).
+    Duplicate,
     /// No one-time code saved for a login (2FA may be available).
     NoTwoFactor,
+    /// A login on a site that takes passkeys to sign in, with none saved.
+    PasskeyAvailable,
 }
 
 impl Finding {
+    pub const ALL: [Finding; 8] = [
+        Finding::BreachedSite,
+        Finding::Weak,
+        Finding::Reused,
+        Finding::Unsecured,
+        Finding::Expiring,
+        Finding::Duplicate,
+        Finding::NoTwoFactor,
+        Finding::PasskeyAvailable,
+    ];
+
     /// Its name in `Item::watchtower_exclusions` (and in JSON).
     pub fn name(&self) -> &'static str {
         match self {
+            Finding::BreachedSite => "breached_site",
             Finding::Weak => "weak",
             Finding::Reused => "reused",
             Finding::Unsecured => "unsecured",
+            Finding::Expiring => "expiring",
+            Finding::Duplicate => "duplicate",
             Finding::NoTwoFactor => "no_two_factor",
+            Finding::PasskeyAvailable => "passkey_available",
         }
+    }
+
+    /// Whether the apps offer *Dismiss* on it.
+    pub fn dismissible(&self) -> bool {
+        !matches!(self, Finding::Weak | Finding::Reused | Finding::Unsecured)
     }
 }
 
-/// Local Watchtower checks over items (archived ones skipped), without the
-/// findings an item dismissed (`Item::watchtower_exclusions`).
-pub fn watchtower<'a, K: Ord>(items: impl IntoIterator<Item = (K, &'a Item)>) -> BTreeMap<K, Vec<Finding>> {
-    check(items).into_iter().filter(|(_, (f, _))| !f.is_empty()).map(|(id, (f, _))| (id, f)).collect()
+/// What dismissing `finding` on an item writes in `Item::watchtower_exclusions`: its name, which leaves it out for good,
+/// or for one that can come true again what it was about: `expiring:2027-03-31` (the next card's date is another one)
+/// and `breached_site:<Unix ms>` (when Have I Been Pwned listed the newest of the breaches here). Empty when there's
+/// nothing of that to dismiss.
+pub fn dismissal(it: &Item, finding: &Finding, now: Now) -> Vec<String> {
+    let name = finding.name();
+    match finding {
+        Finding::Expiring => findings::expiring(it, now.ms).into_iter().map(|d| format!("{name}:{}", date(d))).collect(),
+        Finding::BreachedSite => now.breaches.since_password(it).iter().map(|b| b.added).max().map(|a| format!("{name}:{a}")).into_iter().collect(),
+        _ => vec![name.to_string()],
+    }
 }
 
-/// Each flagged item's findings, and apart from them the ones it dismissed. By whatever key tells the items apart:
-/// with several vaults that's the vault and the id, since a writer of one vault can give an item any id.
-fn check<'a, K: Ord>(items: impl IntoIterator<Item = (K, &'a Item)>) -> BTreeMap<K, (Vec<Finding>, Vec<Finding>)> {
-    let items: Vec<(K, &Item)> = items.into_iter().filter(|(_, i)| !i.archived).collect();
+/// `2027-03-31` for days from 1970 (Howard Hinnant's civil-from-days).
+pub fn date(days: i64) -> String {
+    let z = days + 719_468;
+    let era = z.div_euclid(146_097);
+    let doe = z.rem_euclid(146_097);
+    let yoe = (doe - doe / 1460 + doe / 36_524 - doe / 146_096) / 365;
+    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+    let mp = (5 * doy + 2) / 153;
+    let d = doy - (153 * mp + 2) / 5 + 1;
+    let m = if mp < 10 { mp + 3 } else { mp - 9 };
+    let y = yoe + era * 400 + i64::from(m <= 2);
+    format!("{y:04}-{m:02}-{d:02}")
+}
+
+/// A day (Unix ms anywhere in it, UTC) as a time that's in that day on the clocks from Hawaii to New Zealand's summer,
+/// for the apps to write in the person's own time: 10:00 UTC.
+pub fn on_the_day(ms: u64) -> u64 {
+    ms / DAY_MS * DAY_MS + 36_000_000
+}
+
+/// Whether a last good day (days from 1970) is over: everywhere, so nothing is called expired on its last evening.
+pub fn expired(day: i64, now_ms: u64) -> bool {
+    day < (now_ms.saturating_sub(DAY_MS / 2) / DAY_MS) as i64
+}
+
+/// What Watchtower needs besides the items.
+#[derive(Clone, Copy)]
+pub struct Now<'a> {
+    pub ms: u64,
+    /// Empty while the breach check is off, or its list isn't here yet.
+    pub breaches: &'a SiteBreaches,
+}
+
+/// What `check` says of one item.
+#[derive(Default)]
+struct Found {
+    findings: Vec<Finding>,
+    dismissed: Vec<Finding>,
+    expires: Option<i64>,
+    breach: Option<SiteBreach>,
+    group: Option<Rc<[Hex]>>,
+}
+
+/// Local Watchtower checks over items by their vault and id (archived ones skipped), without the findings an item
+/// dismissed (`Item::watchtower_exclusions`).
+pub fn watchtower<'a>(items: impl IntoIterator<Item = ((Hex, Hex), &'a Item)>, now: Now) -> BTreeMap<(Hex, Hex), Vec<Finding>> {
+    check(items, now).into_iter().filter(|(_, f)| !f.findings.is_empty()).map(|(id, f)| (id, f.findings)).collect()
+}
+
+/// Each flagged item's findings, and apart from them the ones it dismissed. By the vault and the id, since a writer of
+/// one vault can give an item any id.
+fn check<'a>(items: impl IntoIterator<Item = ((Hex, Hex), &'a Item)>, now: Now) -> BTreeMap<(Hex, Hex), Found> {
+    let items: Vec<((Hex, Hex), &Item)> = items.into_iter().filter(|(_, i)| !i.archived).collect();
     let mut seen: BTreeMap<&str, usize> = BTreeMap::new();
+    let mut have_passkeys = BTreeSet::new();
     for (_, i) in &items {
         if !i.password.is_empty() {
             *seen.entry(i.password.as_str()).or_default() += 1;
         }
+        if !i.passkeys.is_empty() {
+            have_passkeys.extend(findings::site_users(i));
+        }
+    }
+    // Copies, unless everyone in the group said it isn't one: a new copy brings the group back.
+    let mut copies: BTreeMap<usize, (Rc<[Hex]>, bool)> = BTreeMap::new();
+    let off = |i: &Item, f: Finding| i.watchtower_exclusions.iter().any(|x| x == f.name());
+    for g in findings::copies(&items.iter().map(|((v, _), i)| (*v, *i)).collect::<Vec<_>>()) {
+        let all_off = g.iter().all(|&i| off(items[i].1, Finding::Duplicate));
+        let ids: Rc<[Hex]> = g.iter().map(|&i| items[i].0.1).collect();
+        copies.extend(g.iter().map(|&i| (i, (ids.clone(), all_off))));
     }
     let mut out = BTreeMap::new();
-    for (id, i) in items {
-        let mut f = Vec::new();
+    for (at, (id, i)) in items.iter().enumerate() {
+        let mut f = Found::default();
+        let mut add = |x: Finding, dismissed: bool| if dismissed || off(i, x) { f.dismissed.push(x) } else { f.findings.push(x) };
+        // The values after the colon in the dismissals of one finding (`dismissal`).
+        let of = |x: Finding| i.watchtower_exclusions.iter().filter_map(move |e| e.strip_prefix(x.name())?.strip_prefix(':'));
+
+        let breaches = now.breaches.since_password(i);
+        let known = of(Finding::BreachedSite).filter_map(|e| e.parse::<u64>().ok()).max();
+        let fresh = breaches.iter().find(|b| known.is_none_or(|k| b.added > k));
+        if let Some(b) = fresh.or(breaches.first()) {
+            f.breach = Some((*b).clone());
+            add(Finding::BreachedSite, fresh.is_none());
+        }
         if !i.password.is_empty() && strength_bits(&i.password) < 50.0 {
-            f.push(Finding::Weak);
+            add(Finding::Weak, false);
         }
         if seen.get(i.password.as_str()).is_some_and(|n| *n > 1) {
-            f.push(Finding::Reused);
+            add(Finding::Reused, false);
         }
         if i.urls.iter().any(|u| u.starts_with("http://")) {
-            f.push(Finding::Unsecured);
+            add(Finding::Unsecured, false);
         }
+        let dates = findings::expiring(i, now.ms);
+        let fresh = dates.iter().find(|d| !of(Finding::Expiring).any(|e| e == date(**d)));
+        if let Some(d) = fresh.or(dates.first()) {
+            f.expires = Some(*d);
+            add(Finding::Expiring, fresh.is_none());
+        }
+        if let Some((group, all_off)) = copies.remove(&at) {
+            f.group = Some(group);
+            // Not `add`, which goes by this item's word alone.
+            if all_off { f.dismissed.push(Finding::Duplicate) } else { f.findings.push(Finding::Duplicate) }
+        }
+        let mut add = |x: Finding| if off(i, x) { f.dismissed.push(x) } else { f.findings.push(x) };
         if i.kind == "login" && i.totp.is_empty() && !i.urls.is_empty() {
-            f.push(Finding::NoTwoFactor);
+            add(Finding::NoTwoFactor);
         }
-        if !f.is_empty() {
-            out.insert(id, f.into_iter().partition(|f| !i.watchtower_exclusions.iter().any(|x| x == f.name())));
+        if i.kind == "login"
+            && i.passkeys.is_empty()
+            && i.unreadable_passkeys() == 0
+            && findings::takes_passkeys(i)
+            && findings::site_users(i).is_disjoint(&have_passkeys)
+        {
+            add(Finding::PasskeyAvailable);
+        }
+        if !f.findings.is_empty() || !f.dismissed.is_empty() {
+            out.insert(*id, f);
         }
     }
     out
@@ -269,17 +400,40 @@ pub struct Flagged<'a, K> {
     pub dismissed: Vec<Finding>,
     /// For a reused password: how many other items share it.
     pub reused_with: u32,
+    /// For `Expiring`: the last day it's good (Unix ms, `on_the_day`).
+    pub expires: Option<u64>,
+    /// For `BreachedSite`: the breach it's about, the newest one.
+    pub breach: Option<SiteBreach>,
+    /// For `Duplicate`: its group, itself too, all in this item's vault. One list for all of them.
+    group: Option<Rc<[Hex]>>,
+}
+
+impl<K> Flagged<'_, K> {
+    /// Whether `expires` is past.
+    pub fn expired(&self, now_ms: u64) -> bool {
+        self.expires.is_some_and(|e| expired((e / DAY_MS) as i64, now_ms))
+    }
+
+    /// For `Duplicate`: the other items of its group.
+    pub fn copies(&self) -> impl Iterator<Item = Hex> {
+        self.group.iter().flat_map(|g| g.iter()).filter(|i| **i != self.id).copied()
+    }
+
+    /// How many `copies` there are.
+    pub fn copy_count(&self) -> usize {
+        self.group.as_ref().map_or(0, |g| g.len() - 1)
+    }
 }
 
 /// Watchtower over several accounts' items (`key` says whose): an item two of
 /// them see (the same vault and id, a vault they share) counts once, as the
-/// first one's, so it isn't "reused" with itself. By title.
-pub fn watch<'a, K>(rows: impl IntoIterator<Item = (K, Hex, Hex, &'a Item)>) -> Vec<Flagged<'a, K>> {
-    let mut seen = std::collections::BTreeSet::new();
+/// first one's, so it isn't "reused" with itself, nor its own copy. By title.
+pub fn watch<'a, K>(rows: impl IntoIterator<Item = (K, Hex, Hex, &'a Item)>, now: Now) -> Vec<Flagged<'a, K>> {
+    let mut seen = BTreeSet::new();
     let rows: Vec<_> = rows.into_iter().filter(|(_, v, i, _)| seen.insert((*v, *i))).collect();
-    let found = check(rows.iter().map(|(_, v, i, it)| ((*v, *i), *it)));
+    let mut found = check(rows.iter().map(|(_, v, i, it)| ((*v, *i), *it)), now);
     // Each password's items (not archived), by id.
-    let mut sharing: BTreeMap<&str, std::collections::BTreeSet<Hex>> = BTreeMap::new();
+    let mut sharing: BTreeMap<&str, BTreeSet<Hex>> = BTreeMap::new();
     for (_, _, id, it) in &rows {
         if !it.archived && !it.password.is_empty() {
             sharing.entry(it.password.as_str()).or_default().insert(*id);
@@ -288,18 +442,48 @@ pub fn watch<'a, K>(rows: impl IntoIterator<Item = (K, Hex, Hex, &'a Item)>) -> 
     let mut out: Vec<_> = rows
         .into_iter()
         .filter_map(|(key, vault, id, item)| {
-            let (findings, dismissed) = found.get(&(vault, id))?.clone();
+            let f = found.remove(&(vault, id))?;
             let reused_with = sharing.get(item.password.as_str()).map_or(0, |s| s.len() as u32 - 1);
-            Some(Flagged { key, vault, id, item, findings, dismissed, reused_with })
+            let expires = f.expires.map(|d| on_the_day(d.max(0) as u64 * DAY_MS));
+            Some(Flagged { key, vault, id, item, findings: f.findings, dismissed: f.dismissed, reused_with, expires, breach: f.breach, group: f.group })
         })
         .collect();
     out.sort_by_cached_key(|f| f.item.title.to_lowercase());
     out
 }
 
+/// The groups of copies among what `watch` flagged (`Finding::Duplicate`), each with the item to keep first: the one
+/// changed last.
+pub fn duplicate_groups<'f, 'a, K>(flagged: &'f [Flagged<'a, K>]) -> Vec<Vec<&'f Flagged<'a, K>>> {
+    let mut groups: BTreeMap<(Hex, Hex), Vec<&Flagged<K>>> = BTreeMap::new();
+    let mut order = vec![];
+    for f in flagged.iter().filter(|f| f.findings.contains(&Finding::Duplicate)) {
+        let key = (f.vault, f.group.as_ref().map_or(f.id, |g| g[0]));
+        if !groups.contains_key(&key) {
+            order.push(key);
+        }
+        groups.entry(key).or_default().push(f);
+    }
+    order
+        .into_iter()
+        .filter_map(|k| groups.remove(&k))
+        .map(|mut g| {
+            g.sort_by_key(|f| std::cmp::Reverse(f.item.updated));
+            g
+        })
+        .collect()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    const V: Hex = Hex([9; 16]);
+
+    fn now(ms: u64) -> Now<'static> {
+        static NONE: std::sync::OnceLock<SiteBreaches> = std::sync::OnceLock::new();
+        Now { ms, breaches: NONE.get_or_init(SiteBreaches::default) }
+    }
 
     #[test]
     fn generator_recipes() {
@@ -359,10 +543,10 @@ mod tests {
         let a = Item { kind: "login".into(), password: "hunter2".into(), urls: vec!["http://old.example".into()], ..Default::default() };
         let b = Item { kind: "login".into(), password: "hunter2".into(), ..Default::default() };
         let c = Item { kind: "login".into(), password: generate(&Recipe::default()), totp: "X".into(), urls: vec!["https://ok".into()], ..Default::default() };
-        let r = watchtower([(Hex([1; 16]), &a), (Hex([2; 16]), &b), (Hex([3; 16]), &c)]);
-        assert_eq!(r[&Hex([1; 16])], vec![Finding::Weak, Finding::Reused, Finding::Unsecured, Finding::NoTwoFactor]);
-        assert_eq!(r[&Hex([2; 16])], vec![Finding::Weak, Finding::Reused]);
-        assert!(!r.contains_key(&Hex([3; 16])));
+        let r = watchtower([((V, Hex([1; 16])), &a), ((V, Hex([2; 16])), &b), ((V, Hex([3; 16])), &c)], now(0));
+        assert_eq!(r[&(V, Hex([1; 16]))], vec![Finding::Weak, Finding::Reused, Finding::Unsecured, Finding::NoTwoFactor]);
+        assert_eq!(r[&(V, Hex([2; 16]))], vec![Finding::Weak, Finding::Reused]);
+        assert!(!r.contains_key(&(V, Hex([3; 16]))));
     }
 
     #[test]
@@ -372,41 +556,41 @@ mod tests {
         let c = Item { title: "c".into(), archived: true, ..a.clone() };
         let (v, w) = (Hex([9; 16]), Hex([8; 16]));
         // `a` through two accounts (a vault both see), `b` in another vault, `c` archived.
-        let r = watch([("one", v, Hex([1; 16]), &a), ("two", v, Hex([1; 16]), &a), ("two", w, Hex([2; 16]), &b), ("two", w, Hex([3; 16]), &c)]);
+        let r = watch([("one", v, Hex([1; 16]), &a), ("two", v, Hex([1; 16]), &a), ("two", w, Hex([2; 16]), &b), ("two", w, Hex([3; 16]), &c)], now(0));
         assert_eq!(r.iter().map(|f| (f.key, f.id, f.reused_with)).collect::<Vec<_>>(), [("two", Hex([2; 16]), 1), ("one", Hex([1; 16]), 1)]);
         assert_eq!(r[0].findings, [Finding::Weak, Finding::Reused]);
         // Alone, it isn't reused.
-        assert_eq!(watch([("one", v, Hex([1; 16]), &a), ("two", v, Hex([1; 16]), &a)])[0].findings, [Finding::Weak]);
+        assert_eq!(watch([("one", v, Hex([1; 16]), &a), ("two", v, Hex([1; 16]), &a)], now(0))[0].findings, [Finding::Weak]);
     }
 
     #[test]
     fn a_dismissed_finding_is_left_out() {
-        for f in [Finding::Weak, Finding::Reused, Finding::Unsecured, Finding::NoTwoFactor] {
-            assert_eq!(serde_json::to_value(&f).unwrap(), f.name());
+        for f in Finding::ALL {
+            assert_eq!(serde_json::to_value(f).unwrap(), f.name());
         }
         let mut a = Item { kind: "login".into(), title: "a".into(), password: "hunter2".into(), urls: vec!["https://a.example".into()], ..Default::default() };
         let mut b = Item { kind: "login".into(), title: "b".into(), password: generate(&Recipe::default()), urls: vec!["https://b.example".into()], ..Default::default() };
-        a.exclude("no_two_factor", true);
-        b.exclude("no_two_factor", true);
-        b.exclude("no_two_factor", true);
+        a.exclude(&Finding::NoTwoFactor, true, now(0));
+        b.exclude(&Finding::NoTwoFactor, true, now(0));
+        b.exclude(&Finding::NoTwoFactor, true, now(0));
         assert_eq!(b.watchtower_exclusions, ["no_two_factor"]);
         let (ia, ib) = (Hex([1; 16]), Hex([2; 16]));
         // `a` keeps its other finding; `b` had only that one, so it's off the list.
-        let r = watchtower([(ia, &a), (ib, &b)]);
-        assert_eq!(r[&ia], [Finding::Weak]);
-        assert!(!r.contains_key(&ib));
+        let r = watchtower([((V, ia), &a), ((V, ib), &b)], now(0));
+        assert_eq!(r[&(V, ia)], [Finding::Weak]);
+        assert!(!r.contains_key(&(V, ib)));
         // `watch` says what each dismissed, and lists one with only that.
-        let w = watch([("k", Hex([9; 16]), ia, &a), ("k", Hex([9; 16]), ib, &b)]);
+        let w = watch([("k", Hex([9; 16]), ia, &a), ("k", Hex([9; 16]), ib, &b)], now(0));
         assert_eq!(w.iter().map(|f| (f.id, f.findings.clone(), f.dismissed.clone())).collect::<Vec<_>>(), [
             (ia, vec![Finding::Weak], vec![Finding::NoTwoFactor]),
             (ib, vec![], vec![Finding::NoTwoFactor]),
         ]);
         // Fixed since (a one-time code saved): nothing left to dismiss, so it's gone.
         b.totp = "JBSWY3DPEHPK3PXP".into();
-        assert!(watch([("k", Hex([9; 16]), ib, &b)]).is_empty());
+        assert!(watch([("k", Hex([9; 16]), ib, &b)], now(0)).is_empty());
         // Shown again.
-        a.exclude("no_two_factor", false);
+        a.exclude(&Finding::NoTwoFactor, false, now(0));
         assert!(a.watchtower_exclusions.is_empty());
-        assert_eq!(watchtower([(ia, &a)])[&ia], [Finding::Weak, Finding::NoTwoFactor]);
+        assert_eq!(watchtower([((V, ia), &a)], now(0))[&(V, ia)], [Finding::Weak, Finding::NoTwoFactor]);
     }
 }
